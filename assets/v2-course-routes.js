@@ -32,8 +32,9 @@ function v2Route(catalog){
       var m = f.match(/[?&]who=(kenton|eddey)/);
       return Object.assign({}, item, {
         file: 'apps/drone/index.html' + (m ? '?who=' + m[1] : ''),
-        displayTitle: '无人机二级航线',
-        summary: '9 个航点：为什么能飞、谁先飞上天、怎么飞好。每站先动手，再盖住说、秒答，最后模拟机考。'
+        displayTitle: '无人机二级 · 三天航线',
+        summary: '三天 12 站边玩边记：动手物理与飞行模拟实验 → 遮住复述 → 5轮跨天来回混测与48张闪卡抽背，含150道真题机考与双摇杆2分钟实操。',
+        updatedAt: '2026-12-01'
       });
     }
     if(/^apps\/midterm-dictation-20261024\.html/.test(f)){
