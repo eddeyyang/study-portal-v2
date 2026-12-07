@@ -9,7 +9,7 @@
    - 哥哥《面积实验室》（kenton_area_preview_20261107）→ apps/v2/geometry/ 图形思考课（2026-11-11，家长交办：原来教得少、光做题，重新设计成先教怎么想）
     另外加进目录的 v2 自有小项目（正式站没有，不在 data/apps.json 里）：
    - 两枚徽章诞生记 → apps/v2/badge-story/（2026-11-04，家长交办：两孩电子徽章的设计、焊接、工序、电路板、USB 编程和以后的方向，约 15 分钟）
-   - 哥哥《白鹭》四幕水墨背诵舱 → apps/v2/bailu/（2026-12-07，五上第22课全文11段渐进有声快背）
+   - 哥哥《22 白鹭 · 四步有声背诵舱》 → apps/v2/bailu/（2026-12-07，五上第22课四抽屉画面骨架记忆法+11段内嵌真人有声背诵+三阶遮字+8组易错字默写；旧版无损备份于 apps/v2/bailu/_prev_2925be6_backup/）
    - 两孩《GESP C++ 一级全真模考与自动批改舱》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步） */
 var V2_EXTRA = [
   { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=kenton', title:'哥哥 · GESP C++ 一级全真模考舱', displayTitle:'GESP C++ 一级 · 全真模考舱',
@@ -18,8 +18,8 @@ var V2_EXTRA = [
   { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=eddey', title:'弟弟 · GESP C++ 一级全真模考舱', displayTitle:'GESP C++ 一级 · 全真模考舱',
     summary:'3套CCF官方真题原卷（首选26年3月摸底卷、25年12月冲刺卷、26年9月复仇卷）：15单选+10判断+2道C++编程题网页直接敲代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'practice', period:'2026-autumn', state:'active', sourceIndex:'v2' },
-  { child:'kenton', subject:'语文', subjectId:'chinese', file:'apps/v2/bailu/index.html?who=kenton', title:'哥哥 · 《白鹭》四幕水墨背诵舱', displayTitle:'《白鹭》 · 四幕水墨背诵舱',
-    summary:'第22课全文11段有声快背：先用“1-4-3-3四幕骨架”与三鸟对比、四部位滑杆、三幅水墨画记住线索，再按彩词→挖空→首字→闭书听接四阶撤提示独立背熟，配真人朗读与9词默写。',
+  { child:'kenton', subject:'语文', subjectId:'chinese', file:'apps/v2/bailu/index.html?who=kenton', title:'22 白鹭 · 四步有声背诵舱', displayTitle:'22 白鹭 · 四步有声背诵舱',
+    summary:'先学四抽屉画面骨架记忆法（1分26秒真人导学+部位图钉+三幅动态画），再做有声分段跟读、三阶遮字提取与8组易错字默写销号（附2页大字速看手卡PDF）。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'reading', period:'2026-autumn', state:'active', sourceIndex:'v2' },
   { child:'both', subject:'综合', subjectId:'explore', file:'apps/v2/badge-story/index.html', title:'两枚徽章诞生记', displayTitle:'两枚徽章诞生记',
     summary:'哥哥《换心不换轨》、弟弟《虫洞之桥》两枚徽章是怎么设计、怎么焊、哪里没成功、下一版怎么用电路板做得更好；还有为什么插上 USB 就能写程序。8 站，约 15 分钟。',

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>《白鹭》 · 四幕水墨背诵舱 · 五上第22课</title>
+<link rel="icon" href="data:,">
+<style id="bailu-shell-base">
+:where(:root){
+  --bg:#FAF7F2;--paper:#FFFDF9;--ink:#23211E;--ink2:#55504A;--ink3:#8C847A;
+  --line:#E9E2D7;--line2:#D8CFC0;--me:#3F7D84;--me-d:#2C5D63;--me-soft:#EBF2F1;
+  --seal:#BF4A30;--seal-soft:#F9EAE4;--good:#2F8A5B;--good-soft:#E3F2EA;
+  --r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+}
+:where(body[data-who="eddey"]){--me:#B4674A;--me-d:#8A4A33;--me-soft:#F5E7E0}
+:where(*,*::before,*::after){box-sizing:border-box}
+:where(html,body){margin:0;padding:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%}
+:where(button,input,select){font:inherit;color:inherit}
+:where(button){cursor:pointer}
+:where(a){color:inherit}
+:where(.hide){display:none!important}
+:where(.top){position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:rgba(250,247,242,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+:where(.ib){flex:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;background:var(--paper);border:1px solid var(--line);text-decoration:none}
+:where(.ib svg){width:20px;height:20px}
+:where(.crumb){flex:1;min-width:0;line-height:1.35}
+:where(.crumb b){display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(.crumb small){display:block;font-size:14px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(.who){flex:none;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);padding:4px 10px 4px 5px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+:where(.who i){font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--me);color:#fff;font-size:14px;font-weight:700}
+:where(.testtag){flex:none;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--seal-soft);color:var(--seal);font-weight:600;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(.top-stop){flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--seal);background:var(--seal-soft);color:var(--seal);font-size:14px;font-weight:600}
+:where(.station-nav){display:flex;flex-wrap:wrap;gap:8px;max-width:960px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left))}
+:where(.station-nav button){flex:1 1 auto;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:where(.station-nav button.on,.station-nav button.active,.station-nav button[aria-current="step"]){background:var(--me);border-color:var(--me-d);color:#fff}
+:where(.station-nav button.done:not(.on)){border-color:var(--me);color:var(--me-d);background:var(--me-soft)}
+:where(main#app){max-width:960px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+:where(h1){font-size:26px;line-height:1.35;margin:6px 0 8px}
+:where(h2){font-size:21px;line-height:1.4;margin:0 0 10px}
+:where(h3){font-size:18px;line-height:1.45;margin:0 0 8px}
+:where(p){margin:0 0 10px;font-size:17px}
+:where(.card,.para-card){background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:0 0 18px;max-width:100%}
+:where(.tag){display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--me-d);background:var(--me-soft);padding:3px 11px;border-radius:999px;margin-bottom:8px}
+:where(.tag.cinnabar){color:var(--seal);background:var(--seal-soft)}
+:where(.btn){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--me-d);background:var(--me);color:#fff;font-weight:600;font-size:16px;text-decoration:none;line-height:1.3}
+:where(.btn svg){width:18px;height:18px;flex:none}
+:where(.btn.ghost){background:var(--paper);color:var(--me-d);border-color:var(--line2)}
+:where(.btn.cinnabar){background:var(--seal);border-color:var(--seal);color:#fff}
+:where(.btn.jade){background:var(--good);border-color:var(--good);color:#fff}
+:where(.btn:disabled){opacity:.45;cursor:not-allowed}
+:where(.row){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:where(.row.between){justify-content:space-between}
+:where(.stage-box){background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0 16px;overflow:hidden;max-width:100%}
+:where(.stage-box svg){display:block;width:100%;max-width:100%;height:auto}
+:where(.stage-box [data-act-id],.stage-box [data-body-part],.stage-box [data-hotspot]){cursor:pointer}
+:where(.act-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 16px}
+:where(.act-card){text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--paper);min-height:48px;display:block;width:100%}
+:where(.act-card.on,.act-card.active){border:2px solid var(--me);background:var(--me-soft)}
+:where(.slider-box){background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;display:grid;gap:14px}
+:where(.slider-row){display:grid;gap:6px}
+:where(.slider-labels){display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);gap:8px;flex-wrap:wrap}
+:where(input[type="range"]){width:100%;max-width:100%;min-height:44px;accent-color:var(--me);margin:0}
+:where(.flip-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+:where(.flip-card){background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:148px;cursor:pointer}
+:where(.flip-card[data-flip-state="1"]){border-color:var(--me);background:var(--me-soft)}
+:where(.flip-card[data-flip-state="2"]){border-color:var(--seal);background:var(--seal-soft)}
+:where(.level-tabs){display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0 16px}
+:where(.level-tabs button,.pill-btn){min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;font-weight:600}
+:where(.level-tabs button.on,.level-tabs button.active,.pill-btn.on,.pill-btn.active){background:var(--me);border-color:var(--me-d);color:#fff}
+:where(.para-text){font-size:21px;line-height:1.95;color:var(--ink);margin:10px 0;word-break:break-word}
+:where(.role-color){border-bottom:2px solid #3F7D84;padding-bottom:1px}
+:where(.role-body){background:#EBF2F1;color:#2C5D63;padding:2px 6px;border-radius:7px}
+:where(.role-turn){background:#F9EAE4;color:#BF4A30;padding:2px 6px;border-radius:7px;font-weight:600}
+:where(.role-freq){background:#E7F0F0;color:#2F6268;padding:2px 6px;border-radius:7px;font-weight:600}
+:where(.role-core){border-bottom:2px dotted #2C5D63}
+:where(.cloze-slot){display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:3.2em;padding:2px 10px;margin:2px 2px;border-radius:8px;border:1.5px dashed var(--me);background:var(--me-soft);color:var(--me-d);font-size:20px;line-height:1.5;vertical-align:baseline;cursor:pointer}
+:where(.cloze-slot.masked){color:var(--me);letter-spacing:.12em}
+:where(.cloze-slot.open){border-style:solid;background:var(--paper);color:var(--ink);font-weight:600}
+:where(.echo-bar){height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0}
+:where(.echo-bar > i){display:block;height:100%;width:0%;background:var(--me);border-radius:999px;transition:width .2s linear}
+:where(.jade-stamp){display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--me);background:var(--me-soft);color:var(--me-d);font-size:14px;font-weight:700}
+:where(.hint-badge){display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--seal);background:var(--seal-soft);color:var(--seal);font-size:14px;font-weight:600}
+:where(.retry-tray){background:var(--paper);border:1.5px solid var(--seal);border-radius:var(--r);padding:18px;margin:18px 0}
+:where(.opts){display:grid;gap:10px;margin-top:10px}
+:where(.opt){min-height:48px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--paper);font-size:17px;line-height:1.5}
+:where(.opt.right){background:var(--good-soft);border-color:var(--good);color:#1F5F3F;font-weight:600}
+:where(.opt.wrong){background:var(--seal-soft);border-color:var(--seal);color:#7A2C1B}
+:where(.fb){border-radius:12px;padding:12px 14px;margin-top:10px;font-size:16px;line-height:1.6}
+:where(.fb.ok){background:var(--good-soft);color:#1F5F3F;border:1px solid var(--good)}
+:where(.fb.hint){background:#F7EFE1;color:#6E471B;border:1px solid #DEC7A4}
+:where(.fb.no){background:var(--seal-soft);color:#7A2C1B;border:1px solid var(--seal)}
+:where(.clause-btn){display:inline;padding:3px 6px;margin:2px 0;border-radius:8px;border:1px solid transparent;background:transparent;font-size:21px;line-height:1.95;text-align:left}
+:where(.clause-btn.stuck){background:var(--seal-soft);border-color:var(--seal);color:var(--seal);font-weight:600}
+:where(.clause-btn.playing){background:var(--me-soft);border-color:var(--me)}
+:where(.seal-strip){display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin:12px 0}
+@media (max-width:560px){
+  :where(.seal-strip){grid-template-columns:repeat(6,minmax(0,1fr))}
+  :where(.card,.para-card){padding:16px}
+  :where(h1){font-size:23px}
+}
+:where(.seal-cell){min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px}
+:where(.seal-cell.independent){background:var(--me);border-color:var(--me-d);color:#fff}
+:where(.seal-cell.hinted){background:var(--seal-soft);border-color:var(--seal);color:var(--seal)}
+:where(.fill-input){min-height:46px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line2);background:var(--paper);font-size:19px;font-weight:600;max-width:100%;width:11em}
+:where(.fill-input:focus){outline:2px solid var(--me);border-color:var(--me)}
+:where(.toast){position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;z-index:80;max-width:90vw;text-align:center}
+:where(.toast.on){opacity:1;transform:translate(-50%,0)}
+</style>
+<link rel="stylesheet" href="bailu.css">
+<script src="../../../assets/v2-records.js" defer></script>
+<script src="content.js" defer></script>
+<script src="art.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body data-who="kenton">
+<header class="top" id="topBar">
+  <a class="ib" id="backLink" href="../../../subject.html?subject=chinese&amp;who=kenton" aria-label="返回语文学科页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="crumb">
+    <b id="crumbTitle">《白鹭》 · 四幕水墨背诵舱</b>
+    <small id="crumbSub">五上第22课 · 郭沫若 · 1-4-3-3 四幕画境有声快背</small>
+  </div>
+  <button type="button" class="top-stop hide" id="topStopBtn" data-action="stop-audio" aria-label="停止朗读">■ 停音</button>
+  <span class="testtag hide" id="testTag">家长测试·不计正式记录</span>
+  <span class="who" id="whoBadge"><i id="whoI">哥</i><span id="whoName">哥哥 · Kenton</span></span>
+</header>
+<nav class="station-nav" id="stationNav" aria-label="五站渐进背诵导航"></nav>
+<main id="app" aria-live="polite">
+  <div class="card"><p>正在展开《白鹭》四幕水墨长卷……</p></div>
+</main>
+<input type="file" id="saveFileInput" class="hide" accept=".json,application/json" aria-hidden="true" tabindex="-1">
+<noscript><p style="padding:24px">这个学习页面需要打开浏览器的 JavaScript 才能使用。</p></noscript>
+</body>
+</html>
