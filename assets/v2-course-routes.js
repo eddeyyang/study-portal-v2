@@ -7,9 +7,13 @@
    - 知识连起来（周末复习册，非 memory 节）→ apps/v2/exam-map/ 考前脑图（2026-11-01）
    - 弟弟 金牌数学 四上第4单元《大数的认识与改写》 → apps/v2/big-numbers/ 大数王国（2026-11-10，家长交办：期中后下一单元预习）
    - 哥哥《面积实验室》（kenton_area_preview_20261107）→ apps/v2/geometry/ 图形思考课（2026-11-11，家长交办：原来教得少、光做题，重新设计成先教怎么想）
-   另外加进目录的 v2 自有小项目（正式站没有，不在 data/apps.json 里）：
-   - 两枚徽章诞生记 → apps/v2/badge-story/（2026-11-04，家长交办：两孩电子徽章的设计、焊接、工序、电路板、USB 编程和以后的方向，约 15 分钟） */
+    另外加进目录的 v2 自有小项目（正式站没有，不在 data/apps.json 里）：
+   - 两枚徽章诞生记 → apps/v2/badge-story/（2026-11-04，家长交办：两孩电子徽章的设计、焊接、工序、电路板、USB 编程和以后的方向，约 15 分钟）
+   - 哥哥《白鹭》四幕水墨背诵舱 → apps/v2/bailu/（2026-12-07，五上第22课全文11段渐进有声快背） */
 var V2_EXTRA = [
+  { child:'kenton', subject:'语文', subjectId:'chinese', file:'apps/v2/bailu/index.html?who=kenton', title:'哥哥 · 《白鹭》四幕水墨背诵舱', displayTitle:'《白鹭》 · 四幕水墨背诵舱',
+    summary:'第22课全文11段有声快背：先用“1-4-3-3四幕骨架”与三鸟对比、四部位滑杆、三幅水墨画记住线索，再按彩词→挖空→首字→闭书听接四阶撤提示独立背熟，配真人朗读与9词默写。',
+    added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'reading', period:'2026-autumn', state:'active', sourceIndex:'v2' },
   { child:'both', subject:'综合', subjectId:'explore', file:'apps/v2/badge-story/index.html', title:'两枚徽章诞生记', displayTitle:'两枚徽章诞生记',
     summary:'哥哥《换心不换轨》、弟弟《虫洞之桥》两枚徽章是怎么设计、怎么焊、哪里没成功、下一版怎么用电路板做得更好；还有为什么插上 USB 就能写程序。8 站，约 15 分钟。',
     added:'2026-11-04', updatedAt:'2026-11-04', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' }
@@ -18,7 +22,8 @@ window.V2CourseRoutes = function(catalog){
   if(!Array.isArray(catalog)) return catalog;
   var routed = v2Route(catalog);
   V2_EXTRA.forEach(function(extra){
-    if(!routed.some(function(x){ return x && String(x.file || '').split(/[?#]/)[0] === extra.file; })) routed.push(Object.assign({}, extra));
+    var ep = String(extra.file || '').split(/[?#]/)[0];
+    if(!routed.some(function(x){ return x && String(x.file || '').split(/[?#]/)[0] === ep; })) routed.push(Object.assign({}, extra));
   });
   // 和 portal-model.js 的 buildCatalog 一样：新的在前，同一天按标题
   return routed.sort(function(a, b){
