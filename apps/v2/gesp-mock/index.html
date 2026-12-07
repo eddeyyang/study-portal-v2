@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>GESP C++ 一级 · 官方真题全真模考与即时判分舱</title>
+<link rel="icon" href="data:,">
+<style id="gesp-shell-base">
+:where(:root){
+  --bg:#FAF7F2;--paper:#FFFDF9;--ink:#23211E;--ink2:#55504A;--ink3:#7A7268;
+  --line:#E9E2D7;--line2:#D8CFC0;
+  --me:#3F7D84;--me-d:#2C5D63;--me-soft:#EBF2F1;
+  --seal:#BF4A30;--seal-soft:#F9EAE4;
+  --good:#2F8A5B;--good-soft:#E3F2EA;
+  --tea:#8A5A2B;--tea-soft:#F6EDE0;
+  --code-bg:#1B2430;--code-fg:#F5F7FA;
+  --r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
+}
+:where(body[data-who="eddey"]){--me:#B4674A;--me-d:#8A4A33;--me-soft:#F5E7E0}
+:where(*,*::before,*::after){box-sizing:border-box}
+:where(html,body){margin:0;padding:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.72;-webkit-text-size-adjust:100%}
+:where(button,input,select,textarea){font:inherit;color:inherit}
+:where(button){cursor:pointer;touch-action:manipulation}
+:where(a){color:inherit;text-decoration:none}
+:where(.hide){display:none!important}
+</style>
+<link rel="stylesheet" href="gesp-mock.css">
+</head>
+<body data-who="kenton">
+<header class="top" id="topBar">
+  <a class="ib" id="backLink" href="../../../subject.html?subject=coding&amp;who=kenton" aria-label="返回门户编程学科页" title="返回编程学科页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="crumb">
+    <b id="crumbTitle">GESP C++ 一级 · 真题模考舱</b>
+    <small id="crumbSub">CCF 官方真卷 · 浏览器 C++ 即时编译与多点判分</small>
+  </div>
+
+  <!-- 考试/自测态顶部快捷控件 -->
+  <div class="top-exam-tools hide" id="topExamTools">
+    <button type="button" class="top-pill timer-pill" id="timerBtn" data-action="toggle-pause" aria-label="暂停或继续计时">
+      <span id="timerText">120:00</span>
+    </button>
+    <button type="button" class="top-pill" id="sheetToggleBtn" data-action="toggle-sheet" aria-label="打开答题卡">
+      答题卡 <span id="sheetCountText">0/27</span>
+    </button>
+    <button type="button" class="top-submit-btn" id="topSubmitBtn" data-action="request-submit">
+      交卷判分
+    </button>
+  </div>
+
+  <!-- 大厅/报告态顶部控件：家长测试开关与身份切换 -->
+  <div class="top-hall-tools" id="topHallTools">
+    <button type="button" class="test-toggle-btn" id="testToggleBtn" data-action="toggle-parent-test" aria-pressed="false" title="切换家长测试模式">
+      测试开关
+    </button>
+  </div>
+
+  <span class="testtag hide" id="testTag">家长测试·不计正式记录</span>
+
+  <button type="button" class="who" id="whoBadge" data-action="open-who-picker" aria-label="切换考生身份">
+    <i id="whoI">哥</i>
+    <span id="whoName">哥哥 · Kenton</span>
+  </button>
+</header>
+
+<main id="app" aria-live="polite">
+  <div class="card loading-card">
+    <p>正在装载 CCF GESP C++ 一级真题库与浏览器判分引擎……</p>
+  </div>
+</main>
+
+<!-- 答题卡抽屉弹层 -->
+<div class="overlay hide" id="sheetOverlay" role="dialog" aria-modal="true" aria-labelledby="sheetDialogTitle">
+  <div class="sheet-drawer">
+    <div class="row between sheet-head">
+      <h2 id="sheetDialogTitle">答题卡导航</h2>
+      <button type="button" class="btn ghost sm" data-action="close-sheet">收起 ✕</button>
+    </div>
+    <div id="sheetDrawerBody"></div>
+  </div>
+</div>
+
+<!-- 页内确认与提示通用弹层 -->
+<div class="overlay hide" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <h2 id="modalTitle">操作确认</h2>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="row end modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- 轻提示 Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 备份导入文件选择器 -->
+<input type="file" id="importFileInput" class="hide" accept=".json,application/json" aria-hidden="true" tabindex="-1">
+
+<noscript><p style="padding:24px;font-size:18px">这个模考软件需要开启浏览器 JavaScript 才能运行 C++ 编译与自动批改。</p></noscript>
+
+<script src="../../../assets/v2-records.js" defer></script>
+<script src="papers.js" defer></script>
+<script src="cpp-judge.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
