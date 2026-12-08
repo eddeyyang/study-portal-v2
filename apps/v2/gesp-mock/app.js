@@ -1127,7 +1127,10 @@
             '<h1>' + esc(meta.call) + '的 GESP C++ 一级真题考场</h1>' +
             '<p class="muted" style="margin:0">按推荐顺序循序攻克 · 编程题支持网页直接编译运行自测输入与 10 组边界测试点自动判分</p>' +
           '</div>' +
-          '<button type="button" class="btn ghost sm" data-action="open-who-picker">切换考生（当前：' + esc(meta.call) + '）</button>' +
+          '<div class="row">' +
+            '<a class="btn soft sm" href="../gesp-lab/index.html?who=' + esc(WHO) + '">📖 先去「讲透巧背与8段冲刺舱」打底 →</a>' +
+            '<button type="button" class="btn ghost sm" data-action="open-who-picker">切换考生（当前：' + esc(meta.call) + '）</button>' +
+          '</div>' +
         '</div>' +
         '<div class="papers-grid">'
     );

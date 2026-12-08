@@ -83,16 +83,23 @@
   <div class="card">
     <h2>📅 今日计划 <span class="muted small" id="todayDate"></span></h2>
     <div class="countdown" style="margin-bottom:14px">
-      <div><div class="big" id="cdNum">—</div><div class="muted small">天后 GESP 9 月认证（9/12）</div></div>
+      <div><div class="big" id="cdNum">—</div><div class="muted small">天后 GESP 12 月认证（12/26 · 12/16报名截止）</div></div>
       <div id="stageNow" class="pill"></div>
     </div>
     <div id="todayTasks"><div class="muted">加载中…</div></div>
     <div class="muted small" id="todayNote" style="margin-top:8px"></div>
   </div>
 
+  <!-- 未来多日规划与待补漏空位日历 -->
+  <div class="card">
+    <h2>🗓 未来多日规划与待补漏空位日历（12.08 – 12.16）</h2>
+    <p class="muted small" style="margin-top:-6px">主线任务已配齐软件直达入口；标「待补漏空位」的位置先留空，每天批完校内作业生成专项后再推送补齐。完整跨科日程请看 <a href="school_day.html" style="color:#2563eb;font-weight:700">《每日课程与补漏日程表》→</a></p>
+    <div id="upcomingCalList"></div>
+  </div>
+
   <!-- 阶段进度 -->
   <div class="card">
-    <h2>🧭 五阶段进度</h2>
+    <h2>🧭 三阶段冲刺进度</h2>
     <div class="stages" id="stageList"></div>
   </div>
 
@@ -104,8 +111,8 @@
 
   <!-- 报考雷达 -->
   <div class="card">
-    <h2>📊 9 月报考判断（雷达 / 评分）</h2>
-    <p class="muted small" style="margin-top:-6px">每个维度 0-100，由家长投喂训练记录后逐步更新。当前若标『起点估计』表示还没真实数据。</p>
+    <h2>📊 报考判断（雷达 / 评分）</h2>
+    <p class="muted small" style="margin-top:-6px">每个维度 0-100，结合《讲透巧背舱》8段乱序再刷正确率与 12.12–13《全真模考舱》闭卷实测分（≥68分硬线）综合拍板。</p>
     <div class="two" id="radarBox"></div>
   </div>
 
@@ -137,7 +144,7 @@
   <!-- 数据投喂模板 -->
   <div class="card">
     <h2>📥 怎么投喂数据给 AI</h2>
-    <p class="small muted">每次训练后，把下面这段复制、填好，发回会话，AI 就能更新正确率 / 高频错因 / 报考建议 / 下周重点。</p>
+    <p class="small muted">每次训练后，可在《讲透巧背舱 · 冲刺日历与评估》点「一键复制今日变化战报」，或把下面这段复制填好发回会话。</p>
     <details>
       <summary>训练记录模板（点开复制）</summary>
 <pre id="tmplTrain">日期：
@@ -186,6 +193,7 @@ async function main(){
   document.getElementById("first3").innerHTML = "✅ 先做这 3 件事：<br>" +
     PLAN.first3Things.map((t,i)=>(i+1)+". "+esc(t)).join("<br>");
   renderToday();
+  renderUpcomingCal();
   renderStages();
   await renderCourse();
   renderRadar();
@@ -202,12 +210,11 @@ function tasksForDate(dateStr){
   // 找阶段
   let stage = PLAN.stages.find(s => dateStr>=s.start && dateStr<=s.end);
   if(!stage) return { tasks: [], note: "" };
-  // 阶段5 特例：考试日 / 考前3天 / 每日默认
+  // 阶段特例：考试日 / 考前3天 / 每日默认
   if(stage.examDay && stage.examDay.date===dateStr) return { tasks: stage.examDay.tasks, note:"", title:"🎓 考试日" };
   if(stage.preExam && stage.preExam.days.includes(dateStr)) return { tasks: stage.preExam.tasks, note:"考前 3 天：只复习、不学新、保睡眠。", title:"考前 3 天" };
   let base = stage.weekly[wd] || stage.weekly["default"] || [];
   base = base.slice();
-  // 核桃课落位：模板里默认放周六(6)，按 kehuClassDay 搬到指定日
   const classIdx = base.findIndex(t => t.m==="核桃编程课");
   const classTask = classIdx>=0 ? base.splice(classIdx,1)[0] : null;
   if(wd === (PLAN.kehuClassDay!=null?PLAN.kehuClassDay:6)){
@@ -216,20 +223,29 @@ function tasksForDate(dateStr){
   return { tasks: base, note:"", title:"" };
 }
 
+function renderTaskRowHtml(t){
+  const emptyStyle = t.empty ? 'style="border:1.5px dashed #d97706;background:#fffbeb"' : '';
+  const actionLink = t.href ? `<a class="btn" style="margin-left:auto;padding:5px 10px;font-size:13px" href="${esc(t.href)}">打开 →</a>` : (t.empty ? '<span class="pill warn" style="margin-left:auto">留空待补漏</span>' : '');
+  return `<div class="task-row" ${emptyStyle}>
+    <span class="min">${t.min?("⏱"+t.min+"′"):"📌"}</span>
+    <span class="m">${esc(t.m)}</span>
+    <span class="c" style="flex:1">${esc(t.c)}</span>
+    ${actionLink}
+  </div>`;
+}
+
 function renderToday(){
-  const today = fmt(new Date());
+  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai"}).format(new Date());
   const start = PLAN.range.start, end = PLAN.range.end;
   document.getElementById("todayDate").textContent =
-    "（今天 " + today + " " + WD[new Date().getDay()] + "）";
-  // 倒计时
+    "（今天 " + today + " " + WD[parseD(today).getDay()] + "）";
   const cd = diffDays(today, PLAN.examDate);
   document.getElementById("cdNum").textContent = cd>=0 ? cd : "已过";
-  // 当前阶段
   let showDate = today, prefix = "";
   if(today < start){ showDate = start; prefix = "（开营从 "+start+" 起，先看第一天）"; }
   else if(today > end){
     document.getElementById("stageNow").textContent = "备考期已结束";
-    document.getElementById("todayTasks").innerHTML = '<div class="muted">9/12 考试窗口已过。复盘结果、规划 12 月下一级。</div>';
+    document.getElementById("todayTasks").innerHTML = '<div class="muted">本轮认证已结束，复盘结果并规划下一阶段。</div>';
     return;
   }
   const stage = PLAN.stages.find(s => showDate>=s.start && showDate<=s.end);
@@ -238,13 +254,24 @@ function renderToday(){
   const box = document.getElementById("todayTasks");
   if(!tasks.length){ box.innerHTML = '<div class="muted">今天休息 / 自由探索。</div>'; }
   else {
-    box.innerHTML = (title?('<div class="pill warn" style="margin-bottom:8px">'+esc(title)+'</div>'):"") +
-      tasks.map(t=>`<div class="task-row">
-        <span class="min">${t.min?("⏱"+t.min+"′"):"📍"}</span>
-        <span class="m">${esc(t.m)}</span>
-        <span class="c">${esc(t.c)}</span></div>`).join("");
+    box.innerHTML = (title?('<div class="pill ok" style="margin-bottom:8px">'+esc(title)+'</div>'):"") +
+      tasks.map(renderTaskRowHtml).join("");
   }
   document.getElementById("todayNote").textContent = (prefix? prefix+" ":"") + (note||"");
+}
+
+function renderUpcomingCal(){
+  const el = document.getElementById("upcomingCalList");
+  if(!el || !CAL || !CAL.overrides) return;
+  const dates = Object.keys(CAL.overrides).sort();
+  el.innerHTML = dates.map(d => {
+    const ov = CAL.overrides[d];
+    const wd = WD[parseD(d).getDay()];
+    return `<div style="border:1px solid #e6eaf0;border-radius:12px;padding:12px 14px;margin-bottom:10px">
+      <div style="font-weight:700;margin-bottom:8px">${esc(d)}（${wd}）· ${esc(ov.title||"")}</div>
+      ${(ov.tasks||[]).map(renderTaskRowHtml).join("")}
+    </div>`;
+  }).join("");
 }
 
 function renderStages(){

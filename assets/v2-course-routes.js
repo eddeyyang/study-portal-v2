@@ -10,8 +10,15 @@
     另外加进目录的 v2 自有小项目（正式站没有，不在 data/apps.json 里）：
    - 两枚徽章诞生记 → apps/v2/badge-story/（2026-11-04，家长交办：两孩电子徽章的设计、焊接、工序、电路板、USB 编程和以后的方向，约 15 分钟）
    - 哥哥《22 白鹭 · 四步有声背诵舱》 → apps/v2/bailu/（2026-12-07，五上第22课四抽屉画面骨架记忆法+11段内嵌真人有声背诵+三阶遮字+8组易错字默写；旧版无损备份于 apps/v2/bailu/_prev_2925be6_backup/）
-   - 两孩《GESP C++ 一级全真模考与自动批改舱》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步） */
+   - 两孩《GESP C++ 一级全真模考与自动批改舱》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步）
+   - 两孩《GESP C++ 一级讲透巧背与八段冲刺舱》 → apps/v2/gesp-lab/（2026-12-08，大白话SVG图解微课 + 6大记忆抽屉24张巧背闪卡三阶遮字 + 8段80题讲背练一体与选项打乱再刷 + 12月每日规划与补漏日历） */
 var V2_EXTRA = [
+  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=kenton', title:'哥哥 · GESP C++ 讲透巧背与八段冲刺舱', displayTitle:'GESP C++ 一级 · 讲透巧背与八段冲刺舱',
+    summary:'大白话生活图解微课 + 22轨真人老师导讲 + 6大记忆抽屉巧背口诀（三阶遮字+卡壳循环抽背+双胞胎快判）+ 8段80题（逐题记忆口诀、大白话拆解、同型小追问与乱序再刷），联动12月每日补漏日历与全真模考舱。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
+  { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=eddey', title:'弟弟 · GESP C++ 讲透巧背与八段冲刺舱', displayTitle:'GESP C++ 一级 · 讲透巧背与八段冲刺舱',
+    summary:'专攻乘号排雷、大括号围墙、循环差1与双指令收尾4站图解实验 + 6大记忆抽屉巧背口诀（三阶遮字+卡壳抽背）+ 8段80题讲背练一体（配逐题大白话拆解与乱序再刷），联动12月每日补漏日历与全真模考舱。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
   { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=kenton', title:'哥哥 · GESP C++ 一级全真模考舱', displayTitle:'GESP C++ 一级 · 全真模考舱',
     summary:'3套CCF官方真题原卷（首选26年3月摸底卷、25年12月冲刺卷、26年9月复仇卷）：15单选+10判断+2道C++编程题网页直接敲代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'practice', period:'2026-autumn', state:'active', sourceIndex:'v2' },

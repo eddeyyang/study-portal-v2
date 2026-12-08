@@ -786,6 +786,22 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   }
+
+  /* V2 未来多日主线与待补漏空位规划日历面板 */
+  .v2-plan-board { border: 1.5px solid #d5ccbe; background: #fffdf9; }
+  .v2-plan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .v2-plan-head h2 { margin: 0; font-size: 18px; color: #1f1e1b; }
+  .v2-plan-head p { margin: 4px 0 0; font-size: 13.5px; color: #55504a; line-height: 1.55; }
+  .v2-plan-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; margin-top: 10px; }
+  .v2-day-chip { text-align: left; padding: 10px 11px; border-radius: 12px; border: 1.5px solid #e6dfd3; background: #faf7f2; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color .15s ease, background .15s ease; }
+  .v2-day-chip:hover { border-color: #3f7d84; }
+  .v2-day-chip.is-selected { border-color: #3f7d84; background: #e8f2f2; box-shadow: 0 0 0 2px rgba(63, 125, 132, .16); }
+  .v2-day-chip b { font-size: 14px; color: #1f1e1b; display: flex; justify-content: space-between; align-items: center; }
+  .v2-day-chip small { font-size: 12.5px; color: #55504a; line-height: 1.4; display: block; }
+  .v2-gap-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff4df; color: #9a5b13; border: 1px dashed #d89b48; align-self: flex-start; margin-top: 2px; }
+  .v2-ready-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e3f2ea; color: #1e6b52; align-self: flex-start; margin-top: 2px; }
+  .learning-task.gap-empty { border: 1.5px dashed #d89b48 !important; background: #fffaf0 !important; }
+  .task-badge.gap-empty { background: #fff0d4 !important; color: #9a5b13 !important; border: 1px dashed #d89b48; }
 </style>
 <link rel="stylesheet" href="assets/portal-support.css">
 </head>
@@ -816,6 +832,8 @@
   </nav>
   <div class="week-strip" id="weekStrip" aria-label="本周日期"></div>
   <div class="today-wrap"><button class="today-button" id="todayButton" type="button">回到今天</button></div>
+
+  <section class="section-card v2-plan-board" id="v2PlanBoard" aria-labelledby="v2PlanTitle" hidden></section>
 
   <div class="phase" id="phase"></div>
   <div id="alerts" aria-live="polite"></div>
@@ -968,6 +986,7 @@
 </main>
 
 <script src="data/fall-2026-learning-anchors.js"></script>
+<script src="data/v2-daily-plan.js"></script>
 <script src="assets/schedule-evidence.js"></script>
 <script src="assets/schedule-bookings.js"></script>
 <script>
@@ -2084,6 +2103,45 @@
     const datedRequired = DATE_REQUIRED_LEARNING_TASKS[value]?.[child] || [];
     datedRequired.forEach((task) => tasks.push({ ...task }));
 
+    const v2DayEntry = Array.isArray(window.V2_DAILY_PLAN?.days)
+      ? window.V2_DAILY_PLAN.days.find((d) => d.date === value)
+      : null;
+    const v2ChildPlan = v2DayEntry?.[child];
+    if (v2ChildPlan) {
+      (v2ChildPlan.readyTasks || []).forEach((t) => {
+        if (!tasks.some((item) => item.id === t.id)) {
+          tasks.push({ ...t, kind: "must" });
+        }
+      });
+      (v2ChildPlan.gapSlots || []).forEach((g) => {
+        if (tasks.some((item) => item.id === g.id)) return;
+        if (g.status === "ready" && g.href) {
+          tasks.push({
+            id: g.id,
+            kind: "must",
+            badge: `今日补漏 · ${g.subject}`,
+            minutes: g.minutes || 12,
+            duration: g.duration || "约12分钟",
+            text: g.plannedTopic,
+            note: g.filledNote || "当日查漏补缺专项已生成上线。",
+            goal: g.goal || "把当天真实错因讲清并独立做对同类变式。",
+            href: g.href
+          });
+        } else {
+          tasks.push({
+            id: g.id,
+            kind: "gap-empty",
+            badge: `待补漏空位 · ${g.subject}`,
+            minutes: 0,
+            duration: "留空待生成",
+            text: `预留规划：${g.plannedTopic}`,
+            note: g.placeholderNote || "空位已预留：待当日批改后生成补漏专项并推送上线。",
+            isPlaceholder: true
+          });
+        }
+      });
+    }
+
     const breakInfo = schoolBreak(value);
     if (breakInfo && !(value >= "2027-02-19" && value <= "2027-02-21")) {
       tasks.push({ id: `rest:${value}`, kind: "recall", badge: "假期", minutes: 0, duration: "不计时", text: "今天不追赶进度：户外、睡眠、自由阅读优先。", note: "过期的非核心任务直接删除，不挪到明天。" });
@@ -2114,9 +2172,9 @@
       if (used + task.minutes > cap) continue;
       tasks.push(task);
       used += task.minutes;
-      if (tasks.filter((item) => item.kind !== "must").length >= maxExtra) break;
+      if (tasks.filter((item) => item.kind !== "must" && !item.isPlaceholder).length >= maxExtra) break;
     }
-    if (!tasks.some((item) => item.kind !== "must")) {
+    if (!tasks.some((item) => item.kind !== "must" && !item.isPlaceholder)) {
       const fallback = fallbackTask(child, value);
       if (fallback.minutes <= cap) tasks.push(fallback);
     }
@@ -2193,23 +2251,25 @@
       renderSelectedExecution();
     };
 
+    const activeCheckableTasks = tasks.filter((t) => !t.isPlaceholder);
     const updateProgress = () => {
       const current = load(key);
       const checks = current.checks || {};
-      const done = tasks.filter((task) => checks[task.id]).length;
-      progress.textContent = `今日 ${done}/${tasks.length}`;
+      const done = activeCheckableTasks.filter((task) => checks[task.id]).length;
+      progress.textContent = `今日 ${done}/${activeCheckableTasks.length}`;
     };
 
     list.replaceChildren();
     if (!tasks.length) list.append(make("li", "task-empty", "今天没有额外学习任务。"));
     tasks.forEach((task) => {
       const current = load(key);
-      const checked = Boolean((current.checks || {})[task.id]);
-      const li = make("li", "learning-task");
+      const checked = !task.isPlaceholder && Boolean((current.checks || {})[task.id]);
+      const li = make("li", `learning-task${task.isPlaceholder ? " gap-empty" : ""}`);
       const input = document.createElement("input");
       input.type = "checkbox";
       input.checked = checked;
-      input.setAttribute("aria-label", `完成：${task.text}`);
+      input.disabled = Boolean(task.isPlaceholder);
+      input.setAttribute("aria-label", task.isPlaceholder ? `待补漏空位：${task.text}` : `完成：${task.text}`);
       const copy = make("span", `task-copy${checked ? " done" : ""}`);
       const meta = make("span", "task-meta");
       meta.append(make("em", `task-badge ${task.kind}`, task.badge), make("em", "task-badge", task.duration || `${task.minutes}分钟`));
@@ -2221,15 +2281,17 @@
         open.href = task.href;
         copy.append(open);
       }
-      input.addEventListener("change", () => {
-        const next = load(key);
-        next.checks = next.checks || {};
-        next.checks[task.id] = input.checked;
-        save(key, next);
-        if (input.checked && task.id.startsWith("repair:")) save(repairKey(child), {});
-        copy.classList.toggle("done", input.checked);
-        updateProgress();
-      });
+      if (!task.isPlaceholder) {
+        input.addEventListener("change", () => {
+          const next = load(key);
+          next.checks = next.checks || {};
+          next.checks[task.id] = input.checked;
+          save(key, next);
+          if (input.checked && task.id.startsWith("repair:")) save(repairKey(child), {});
+          copy.classList.toggle("done", input.checked);
+          updateProgress();
+        });
+      }
       li.append(input, copy);
       list.append(li);
     });
@@ -2409,6 +2471,48 @@
     };
   }
 
+  function renderV2PlanBoard() {
+    const board = document.getElementById("v2PlanBoard");
+    const planData = window.V2_DAILY_PLAN;
+    if (!board || !planData || !Array.isArray(planData.days)) return;
+    board.hidden = false;
+    board.replaceChildren();
+
+    const head = make("div", "v2-plan-head");
+    const copy = make("div", "");
+    const h2 = make("h2", "", "🗓 未来多日主线与每日补漏规划日历（12.08 – 12.20）");
+    h2.id = "v2PlanTitle";
+    const sub = make("p", "", "点任意一天直接切换查看当日清单：每天主线（GESP 8段推进、12.12-13闭卷实测、校内复习）已排定；标「待补漏空位」处先留空，每天批完作业生成补漏内容后推送即自动填上。");
+    copy.append(h2, sub);
+    head.append(copy);
+    board.append(head);
+
+    const strip = make("div", "v2-plan-strip");
+    planData.days.forEach((d) => {
+      const kEmpty = (d.kenton?.gapSlots || []).filter((g) => g.status !== "ready").length;
+      const eEmpty = (d.eddey?.gapSlots || []).filter((g) => g.status !== "ready").length;
+      const totalEmpty = kEmpty + eEmpty;
+      const btn = make("button", `v2-day-chip${d.date === currentDate ? " is-selected" : ""}`);
+      btn.type = "button";
+      const topLine = make("b", "");
+      topLine.append(document.createTextNode(`${d.date.slice(5).replace("-", ".")} ${d.weekday}`));
+      const cleanHeadline = d.dayTheme.replace(/（[^）]*）/g, "").split("+")[0].trim();
+      const summary = make("small", "", cleanHeadline);
+      const tag = make(
+        "span",
+        totalEmpty > 0 ? "v2-gap-tag" : "v2-ready-tag",
+        totalEmpty > 0 ? `主线已排 · ${totalEmpty}处补漏留空` : "今日主线已全部就绪"
+      );
+      btn.append(topLine, summary, tag);
+      btn.onclick = () => {
+        currentDate = d.date;
+        render();
+      };
+      strip.append(btn);
+    });
+    board.append(strip);
+  }
+
   function render() {
     const today = beijingToday();
     const dow = dayIndex(currentDate);
@@ -2450,6 +2554,7 @@
       : "";
     focusLine.innerHTML = `<b>今天最重要：</b>${plan.focus}${onlineFocus}`;
     renderWeekStrip();
+    renderV2PlanBoard();
     renderTomorrowBrief();
     renderLanes(plan);
     renderPickup(plan);
