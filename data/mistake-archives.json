@@ -1,8 +1,27 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-10-25",
+  "updatedAt": "2026-12-08",
   "privacy": "Public-safe mistake and review records. No original screenshots, real names, school data, credentials, or private answer sheets.",
   "kenton": [
+    {
+      "id": "kenton-eng-math-core-clinic-20261208",
+      "title": "哥哥 · 英数错题每日复习课",
+      "subject": "数学",
+      "topic": "五上多边形面积与周练8/10 + 英语U6U7共7个重点7天复习",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "source": "近期数学小卷20-24、周练8/10与英语U6U7错题整理",
+      "status": "not_mastered",
+      "statusLabel": "7天每日复习",
+      "needReview": true,
+      "summary": "包含钝角三角形在三角形外画高与梯形定义、面积相等求高与底高同时扩大的面积变化、平行线间找等面积三角形与方格实际厘米长度、组合图形审题与速度单位写法，以及英语didn't并列否定句、介词后动词加-ing与过去式拼写、书信人称一致。",
+      "reviewSteps": [
+        "按7天复习计划每次15–18分钟学懂1个数学重点+1个英语重点。",
+        "动手操作交互SVG图解并答对「跟我想一步」小追问。",
+        "分三步默记知识要点，再完成原题重做+同类练习（隔天或综合测验连续2次独立全对即为已掌握）。"
+      ],
+      "file": "apps/v2/core-clinic/index.html?who=kenton"
+    },
     {
       "id": "kenton-math-mistakes-20261024",
       "title": "哥哥 · 数学错题本",
@@ -82,6 +101,25 @@
     }
   ],
   "eddey": [
+    {
+      "id": "eddey-eng-math-core-clinic-20261208",
+      "title": "弟弟 · 英数错题每日复习课",
+      "subject": "数学",
+      "topic": "四上计算简算/质量换算/分数变化/大数与计数 + 英语U6U7共8个重点7天复习",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "source": "近期数学小练8/16/20/21、几何与简算卷、周练8/9及英语U6U7错题整理",
+      "status": "not_mastered",
+      "statusLabel": "7天每日复习",
+      "needReview": true,
+      "summary": "包含吨和千克复名数拆成两部分换算与不同单位排大小抄回原数、递等式改错每步重新算与A被B除列式、简便计算三种常用方法与运算律名称、总数变化时分母一起变化与多问标序号、十位数四位分级与按顺序连线计数，以及英语and前后并列动作、see/sea、photos复数、ui发音与过去时动词还原。",
+      "reviewSteps": [
+        "按7天复习计划每次15–18分钟学懂1个数学重点+1个英语重点。",
+        "先操作交互图解理解算理与语法规则，再分三步默记要点。",
+        "完成原题重做+同类练习，隔天或综合测验连续2次独立全对即为已掌握。"
+      ],
+      "file": "apps/v2/core-clinic/index.html?who=eddey"
+    },
     {
       "id": "eddey-math-mistakes-20261024",
       "title": "弟弟 · 数学错题本",

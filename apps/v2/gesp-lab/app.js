@@ -1,9 +1,9 @@
-/* GESP C++ 一级 · 讲透巧背与八段冲刺舱 主交互引擎（Study Portal V2）
-   核心闭环：
-   1. 动手讲透台（4拍微课：生活图解 + 大白话 + 半步小问 + 互动实验 + 小老师复述）
-   2. 巧背闪卡舱（6大抽屉24卡 + 三阶遮字抽背 + Leitner卡壳3张后重考队列 + 12组双胞胎闪电防混）
-   3. 8段冲刺题库（段前90秒微课与速背热身 → ①首刷[含半步线索/巧背口诀/大白话拆解/同型遮答案追问] → ②错题开口讲 → ③ABCD选项乱序混刷）
-   4. 冲刺日历与评估（联动 data/v2-daily-plan.js 每日规划与待补漏空位 + 报名前客观评估 + V2Records 自动上报）
+/* GESP C++ 一级 · 核心考点与八段分类练习 主交互脚本（Study Portal V2）
+   主要模块：
+   1. 重点概念图解（概念图解 + 核心规则说明 + 引导小练习 + 互动演示 + 开口复述）
+   2. 6类考点背记卡（6类24张背记卡 + 分三步默记 + 未掌握卡片循环抽背 + 12组易混概念辨析）
+   3. 8段分类题库（段前重点导学与背记卡复习 → ①首轮练习[含提示线索/记忆要点/详细解析/同型追问] → ②错题复述 → ③ABCD选项乱序巩固）
+   4. 学习日历与评估（联动 data/v2-daily-plan.js 每日规划 + 报名前达标评估 + V2Records 自动记录）
 */
 (function () {
   'use strict';
@@ -223,7 +223,7 @@
       })
       .catch(function (err) {
         audioStateLog.lastError = String(err);
-        showToast('语音包暂未加载成功，可直接阅读下方大白话图解');
+        showToast('语音暂未加载成功，可直接阅读下方图文讲解');
       });
   }
 
@@ -239,7 +239,7 @@
     var url = '../../audio/v2-gesp-lab/' + encodeURIComponent(key) + '.mp3';
     var dock = document.getElementById('audioDock');
     var dockTitle = document.getElementById('audioDockTitle');
-    if (dockTitle) dockTitle.textContent = titleText || '老师大白话导讲中';
+    if (dockTitle) dockTitle.textContent = titleText || '老师语音讲解中';
     if (dock) dock.classList.remove('hide');
 
     var el = document.getElementById('teacherAudio');
@@ -332,16 +332,16 @@
     b3Mode: 'le', b3N: 4, b3Step: 0,
     b4HasSecondLine: false, b4Checked: false, b4WhileStep: 0,
 
-    // Tab 2: 巧背闪卡舱状态
+    // Tab 2: 6类考点背记卡状态
     memMode: 'drawers',    // 'drawers' | 'queue' | 'twins'
     activeDrawer: initDrawer && MEM.MEMORY_DRAWERS.some(function (d) { return d.id === initDrawer; }) ? initDrawer : 'drawer1',
-    clozeLevel: 1,         // 0: 看全貌, 1: 遮关键数词, 2: 仅留首字, 3: 全遮盲背
+    clozeLevel: 1,         // 0: 看完整内容, 1: 空出关键词, 2: 只看开头提示, 3: 独立默背
     revealedBlanks: {},    // { 'm1-0-1': true }
     leitnerQueue: [],      // [cardId, ...]
     leitnerShowAll: false,
     twinAnswers: {},       // { t1: 0|1 }
 
-    // Tab 3: 8段冲刺题库状态
+    // Tab 3: 8段分类题库状态
     bankView: (initSeg >= 1 && initSeg <= 8) ? 'warmup' : 'grid', // 'grid' | 'warmup' | 'quiz' | 'explain' | 'preview'
     activeSeg: (initSeg >= 1 && initSeg <= 8) ? initSeg : 1,
     warmupCloze: 1,
@@ -409,7 +409,7 @@
     if (bL) bL.textContent = labsDoneCount + '/4';
     if (bM) bM.textContent = masteredCount + '/24卡';
     if (bB) bB.textContent = segDoneCount + '/8段';
-    if (bD) bD.textContent = segDoneCount >= 6 ? '可拍板' : '12月日历';
+    if (bD) bD.textContent = segDoneCount >= 6 ? '达标评估' : '12月日历';
   }
 
   function syncUrl() {
@@ -423,7 +423,7 @@
     } catch (e) {}
   }
 
-  /* ==================== 5. 三阶遮字渲染辅助（Fading Cloze Engine） ==================== */
+  /* ==================== 5. 分三步默记填空渲染辅助 ==================== */
   function fmtInline(s) {
     return esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>');
   }
@@ -437,25 +437,25 @@
         return '<b>' + inner + '</b>';
       }
       if (state.revealedBlanks[bid]) {
-        return '<span class="cloze-blank revealed" data-action="toggle-blank" data-bid="' + bid + '" title="再点一下重新遮住">' + inner + '</span>';
+        return '<span class="cloze-blank revealed" data-action="toggle-blank" data-bid="' + bid + '" title="再点一下重新隐去">' + inner + '</span>';
       }
-      var maskLabel = '点开自查';
+      var maskLabel = '点击核对';
       if (level === 1) {
-        maskLabel = '遮 ' + Math.max(2, inner.length) + ' 字 · 点看';
+        maskLabel = '空 ' + Math.max(2, inner.length) + ' 字 · 点看';
       } else if (level === 2) {
         var firstChar = inner.trim().charAt(0);
-        maskLabel = firstChar + '……（留首字）';
+        maskLabel = firstChar + '……（开头提示）';
       } else {
-        maskLabel = '？？？全盲背';
+        maskLabel = '？？？独立默背';
       }
       return '<span class="cloze-blank" data-action="toggle-blank" data-bid="' + bid + '">' + maskLabel + '</span>';
     });
   }
 
-  /* ==================== 6. Tab 1: 动手讲透台（4拍微课 + 8站互动实验） ==================== */
+  /* ==================== 6. Tab 1: 重点概念图解与专题互动 ==================== */
   var A1_CASES = [
     {
-      name: '关卡①：continue 后面的语句执行吗？',
+      name: '示例①：continue 后面的语句会执行吗？',
       lines: [
         'int tnt = 0;',
         'for (int i = 1; i <= 4; i++) {',
@@ -465,39 +465,39 @@
         '}'
       ],
       steps: [
-        { ln: 0, i: '-', tnt: 0, out: '', note: '初始化计数器 tnt = 0，准备进循环跳绳 4 圈。' },
-        { ln: 2, i: 1, tnt: 0, out: '', note: '第1圈 i=1：判断 i==2 为假，不触发 continue。' },
-        { ln: 4, i: 1, tnt: 1, out: '1 ', note: '顺着执行 tnt+=1（变1），屏幕打印 1。' },
-        { ln: 2, i: 2, tnt: 1, out: '1 ', note: '第2圈 i=2：踩中 continue！第4、5行被直接跳过！马上进入 i=3！', skip: [3, 4] },
-        { ln: 4, i: 3, tnt: 2, out: '1 3 ', note: '第3圈 i=3：不触发 continue，tnt 变 2，打印 3。' },
-        { ln: 4, i: 4, tnt: 3, out: '1 3 4 ', note: '第4圈 i=4：tnt 变 3，打印 4。4圈跑完收工！' }
+        { ln: 0, i: '-', tnt: 0, out: '', note: '初始化计数变量 tnt = 0，准备执行 4 轮 for 循环。' },
+        { ln: 2, i: 1, tnt: 0, out: '', note: '第1轮 i=1：判断 i==2 为假，不执行 continue。' },
+        { ln: 4, i: 1, tnt: 1, out: '1 ', note: '继续向下执行 tnt+=1（变为1），屏幕输出 1。' },
+        { ln: 2, i: 2, tnt: 1, out: '1 ', note: '第2轮 i=2：条件成立执行 continue！本轮第4、5行被跳过，直接进入 i=3！', skip: [3, 4] },
+        { ln: 4, i: 3, tnt: 2, out: '1 3 ', note: '第3轮 i=3：不执行 continue，tnt 变为 2，输出 3。' },
+        { ln: 4, i: 4, tnt: 3, out: '1 3 4 ', note: '第4轮 i=4：tnt 变为 3，输出 4。4轮循环执行完毕！' }
       ],
-      predictQ: '先盲猜 10 秒：当 i == 2 踩中 continue 时，第4行 tnt += 1 和第5行 cout 还会执行吗？',
-      predictOpts: ['还会执行', '本圈后面全跳过，直接去下一圈 i=3'],
+      predictQ: '先思考判断：当 i == 2 执行 continue 时，第4行 tnt += 1 和第5行 cout 还会执行吗？',
+      predictOpts: ['还会执行', '本轮后面语句跳过，直接进入下一轮 i=3'],
       predictAns: 1
     },
     {
-      name: '关卡②：if-else 删掉 continue 会串进 else 吗？',
+      name: '示例②：if-else 中去掉 continue 会进入 else 吗？',
       lines: [
         'for (int i = 1; i <= 3; i++) {',
-        '    if (i == 2) { /* 删掉 continue 留空 */ }',
+        '    if (i == 2) { /* 去掉 continue 留空 */ }',
         '    else cout << i << " ";',
         '}'
       ],
       steps: [
-        { ln: 0, i: '-', tnt: '-', out: '', note: '看清结构：cout 被包在 else 房间里面！' },
-        { ln: 2, i: 1, tnt: '-', out: '1 ', note: 'i=1：if(1==2)为假，走 else 输出 1。' },
-        { ln: 1, i: 2, tnt: '-', out: '1 ', note: 'i=2：进了 if 门！if 与 else 水火不容，绝不会串进 else！', skip: [2] },
-        { ln: 2, i: 3, tnt: '-', out: '1 3 ', note: 'i=3：走 else 输出 3。删掉 continue 结果照样是 1 3！' }
+        { ln: 0, i: '-', tnt: '-', out: '', note: '观察结构：cout 语句位于 else 分支内部。' },
+        { ln: 2, i: 1, tnt: '-', out: '1 ', note: 'i=1：if(1==2) 为假，执行 else 分支输出 1。' },
+        { ln: 1, i: 2, tnt: '-', out: '1 ', note: 'i=2：进入 if 分支；if 与 else 二选一互斥，不会再进入 else！', skip: [2] },
+        { ln: 2, i: 3, tnt: '-', out: '1 3 ', note: 'i=3：执行 else 分支输出 3。去掉 continue 后输出结果仍为 1 3。' }
       ],
-      predictQ: '先盲猜 10 秒：把上面代码里的 continue 删掉后，i == 2 时会串进 else 输出 2 吗？',
-      predictOpts: ['会串进 else 输出 2', '不会！进了 if 就绝不可能进 else'],
+      predictQ: '先思考判断：把上面代码里的 continue 去掉后，i == 2 时会进入 else 输出 2 吗？',
+      predictOpts: ['会进入 else 输出 2', '不会，进入 if 分支后就不会执行 else 分支'],
       predictAns: 1
     },
     {
-      name: '关卡③：哨兵初值 -999 撞上门锁',
+      name: '示例③：while 结束标志初值设为 -999 的情况',
       lines: [
-        'int x = -999; // 危险初值！',
+        'int x = -999; // 初值与结束标志相同！',
         'int cnt = 0;',
         'while (x != -999) {',
         '    cin >> x;',
@@ -505,69 +505,69 @@
         '}'
       ],
       steps: [
-        { ln: 0, i: 'x=-999', tnt: 0, out: '', note: '进门前先把 x 设成了哨兵值 -999。' },
-        { ln: 2, i: 'x=-999', tnt: 0, out: '', note: 'while 先查票：(-999 != -999) 当场为假！大门锁死！', skip: [3, 4] },
-        { ln: 5, i: 'x=-999', tnt: 0, out: 'cnt=0', note: '循环体 0 次都没跑就直接结束！所以初值绝不能设成哨兵值。' }
+        { ln: 0, i: 'x=-999', tnt: 0, out: '', note: '进入循环前先把 x 初始化成了结束标志 -999。' },
+        { ln: 2, i: 'x=-999', tnt: 0, out: '', note: 'while 先判断条件：(-999 != -999) 为假，不能进入循环体！', skip: [3, 4] },
+        { ln: 5, i: 'x=-999', tnt: 0, out: 'cnt=0', note: '循环体 1 次都没执行就直接结束，因此初值不能设成结束标志。' }
       ],
-      predictQ: '先盲猜 10 秒：x 初值设为 -999 后，这个 while 循环会读入用户输入吗？',
-      predictOpts: ['会先读入一次再判断', '0 次！在 while 门口第一次检查就被拦住了'],
+      predictQ: '先思考判断：x 初值设为 -999 后，这个 while 循环会执行 cin 读入数据吗？',
+      predictOpts: ['会先读入一次再判断', '0 次，第一次判断 while 条件为假就直接跳过循环'],
       predictAns: 1
     }
   ];
 
   var A3_DRILLS = [
     {
-      stem: '反选快练①：关于算术与输出，以下哪项表述【最不合适】？',
-      opts: ['A. int + double 会自动升级成 double 计算', 'B. cout 输出 bool 默认打印数字 1 或 0', 'C. 10 % 0.5 可以正常算出余数 0'],
+      stem: '反选练习①：关于算术运算与输出，以下哪项表述【最不合适】？',
+      opts: ['A. int + double 会自动提升为 double 计算', 'B. cout 输出 bool 默认打印数字 1 或 0', 'C. 10 % 0.5 可以正常算出余数 0'],
       ans: 2,
-      why: '抓虫成功！% 左右两边严禁出现小数 0.5，会直接编译报错，所以 C 最不合适！'
+      why: '判断正确！取模运算符 % 左右两边都不能出现浮点数 0.5，会直接编译报错，所以 C 最不合适。'
     },
     {
-      stem: '反选快练②：以下四个名字中，哪一个【不能】作为 C++ 变量名？',
+      stem: '反选练习②：以下四个标识符中，哪一个【不能】作为 C++ 变量名？',
       opts: ['A. _ans_2', 'B. Double', 'C. my-sum'],
       ans: 2,
-      why: '抓虫成功！my-sum 中间是减号 -，不是下划线 _，不能做变量名！'
+      why: '判断正确！my-sum 中间是减号 -，不是下划线 _，不能作为合法变量名。'
     },
     {
-      stem: '反选快练③：要让循环恰好执行 n 次（n>0），以下写法【错误】的是？',
+      stem: '反选练习③：要让循环恰好执行 n 次（n>0），以下写法【错误】的是？',
       opts: ['A. for(int i=0; i<n; i++)', 'B. for(int i=0; i<=n; i++)', 'C. for(int i=1; i<=n; i++)'],
       ans: 1,
-      why: '抓虫成功！0 配 <= n 会从 0 数到 n，一共跑 n+1 次，多跑了 1 次！'
+      why: '判断正确！从 i=0 循环到 i<=n 会依次取 0 到 n，一共执行 n+1 次，多执行了 1 次。'
     }
   ];
 
   var A4_CASES = [
     {
-      title: '抓虫①：取模运算符 % 的类型铁律',
-      q: '下面左右两份代码，哪一份一定【不会】编译报错？',
+      title: '对比①：取模运算符 % 的操作数类型要求',
+      q: '下面左右两段代码，哪一段【不会】发生编译报错？',
       left: ['double a = 10.0, b = 3.0;', 'cout << a % b;'],
       right: ['int a = -10, b = 3;', 'cout << a % b; // 输出 -1'],
       ans: 1,
-      why: '左边用了 double 浮点数做 % 取模，直接编译报错；右边两边都是 int 整数，合法且符号跟左边 -10 一致输出 -1！'
+      why: '左边对 double 浮点数使用 % 取模，会直接编译报错；右边两个操作数都是 int 整数，语法正确且余数与被除数 -10 同号输出 -1。'
     },
     {
-      title: '抓虫②：if 括号里的单等号 = vs 双等号 ==',
-      q: '想在 x 等于 0 时打印 ZERO，哪一份代码写对了？',
+      title: '对比②：if 条件中的赋值号 = 与相等比较 ==',
+      q: '想在 x 等于 0 时输出 ZERO，哪一段代码写对了？',
       left: ['int x = 5;', 'if (x = 0) cout << "ZERO";'],
       right: ['int x = 5;', 'if (x == 0) cout << "ZERO";'],
       ans: 1,
-      why: '左边写了单等号 x = 0，把 x 强行改成了 0 且条件恒为假；右边双等号 x == 0 才是真正的比较相等！'
+      why: '左边写了单等号 x = 0，把 0 赋给 x 且条件值变为 0（假）；右边写双等号 x == 0 才是判断相等。'
     },
     {
-      title: '抓虫③：if 圆括号后面的“幽灵分号”',
-      q: '当 score = 40（不及格）时，哪一份代码【不会】误打印出 PASS？',
+      title: '对比③：if 条件圆括号后面多写分号 ;',
+      q: '当 score = 40（不及格）时，哪一段代码【不会】错误输出 PASS？',
       left: ['int score = 40;', 'if (score >= 60);', '    cout << "PASS";'],
       right: ['int score = 40;', 'if (score >= 60)', '    cout << "PASS";'],
       ans: 1,
-      why: '左边 if(score>=60); 末尾多了个幽灵分号，导致 if 当场结束，40 分也会打印 PASS；右边没有多余分号才正常控制！'
+      why: '左边 if(score>=60); 末尾多写了分号，使 if 控制了空语句，40 分也会输出 PASS；右边没有多余分号才能正常控制 cout。'
     },
     {
-      title: '抓虫④：switch 多分支滑梯挡板',
-      q: '当 day = 1 时只想输出 Mon，哪一份代码不会连 Tue 一起打出来？',
+      title: '对比④：switch 多分支语句中的 break',
+      q: '当 day = 1 时只想输出 Mon，哪一段代码不会把 Tue 也连带输出？',
       left: ['switch(day) {', '  case 1: cout << "Mon"; break;', '  case 2: cout << "Tue"; break;', '}'],
       right: ['switch(day) {', '  case 1: cout << "Mon";', '  case 2: cout << "Tue";', '}'],
       ans: 0,
-      why: '左边每个 case 末尾都插了 break 挡板，打完 Mon 立刻跳出；右边漏了 break，会一路穿透打出 MonTue！'
+      why: '左边每个 case 末尾都写了 break;，输出 Mon 后立即跳出 switch；右边漏写了 break，会继续向下执行输出 MonTue。'
     }
   ];
 
@@ -585,8 +585,8 @@
     return (
       '<div class="tutor-ribbon">' +
         '<div class="tutor-head">' +
-          '<span class="tutor-eyebrow">📖 第一步 · 先看生活图解与大白话（看不懂先听老师讲）</span>' +
-          '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + lab.audioKey + '" data-title="' + esc(lab.title) + '">🔊 听老师用大白话讲一遍</button>' +
+          '<span class="tutor-eyebrow">📖 第一步 · 先看概念图解与规则说明（可点播老师语音）</span>' +
+          '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + lab.audioKey + '" data-title="' + esc(lab.title) + '">🔊 听老师讲解本节要点</button>' +
         '</div>' +
         '<div class="tutor-grid">' +
           '<div class="svg-stage">' + svgHtml + '</div>' +
@@ -617,7 +617,7 @@
     var checked = !!(profile.labsDone && profile.labsDone[labId]);
     return (
       '<div class="teachback-box">' +
-        '<div class="teachback-title">🎤 第四步 · 小老师开口复述过关（防“眼睛看懂、上考场又忘”）</div>' +
+        '<div class="teachback-title">🎤 第四步 · 开口复述巩固（能用自己的话讲清楚才算真正掌握）</div>' +
         '<label>' +
           '<input type="checkbox" data-action="toggle-lab-done" data-lab="' + labId + '" ' + (checked ? 'checked' : '') + '>' +
           '<span>' + esc(promptText) + '</span>' +
@@ -665,28 +665,28 @@
           '<div class="code-box">' + codeHtml + '</div>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn primary" data-action="a1-step" data-val="next">单步执行下一步 ▶ (' + (state.a1Step + 1) + '/' + c.steps.length + ')</button>' +
-            '<button type="button" class="btn" data-action="a1-step" data-val="reset">重置走表</button>' +
+            '<button type="button" class="btn" data-action="a1-step" data-val="reset">重置步骤</button>' +
           '</div>' +
-          '<div class="callout ok"><b>当前步慢动作解说：</b>' + esc(st.note) + '</div>' +
+          '<div class="callout ok"><b>当前步骤说明：</b>' + esc(st.note) + '</div>' +
         '</div>' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:6px;">📝 草稿纸变量追踪表（考场照这样列 3 列）</div>' +
+          '<div style="font-weight:800;margin-bottom:6px;">📝 草稿纸变量追踪表（考试时按这样列 3 列逐步算）</div>' +
           '<table class="trace-table">' +
             '<thead><tr><th>步骤</th><th>循环变量</th><th>计数器</th><th>屏幕输出</th></tr></thead>' +
             '<tbody>' + rows + '</tbody>' +
           '</table>' +
         '</div>' +
       '</div>' +
-      renderTeachback('a1', '我能不看屏幕当小老师讲清：continue 跳过哪几行、和 break 有什么区别、为什么哨兵初值不能设 -999。')
+      renderTeachback('a1', '我能不看屏幕清楚讲出：continue 跳过哪几行、与 break 有什么区别、为什么 while 结束标志不能作为变量初值。')
     );
   }
 
   function renderLabA2() {
     var subs = [
-      { id: 'mod', label: '① 负数取模与%禁小数' },
-      { id: 'chain', label: '② 连不等式 3<X<5 骗局' },
-      { id: 'io', label: '③ scanf 截断 & bool 打 1/0' },
-      { id: 'punct', label: '④ 中文胖标点报错' }
+      { id: 'mod', label: '① 负数取模与 % 仅限整数' },
+      { id: 'chain', label: '② 连写不等式 3<X<5 求值' },
+      { id: 'io', label: '③ scanf 截断 & bool 输出 1/0' },
+      { id: 'punct', label: '④ 中文全角标点报错' }
     ];
     var body = '';
     if (state.a2Sub === 'mod') {
@@ -696,24 +696,24 @@
       body =
         '<div class="stage-grid">' +
           '<div>' +
-            '<div style="font-weight:800;margin-bottom:8px;">亲手拖动滑块，验证“余数正负永远认左脸”</div>' +
+            '<div style="font-weight:800;margin-bottom:8px;">拖动滑块修改数值，观察余数正负号与左边被除数的关系</div>' +
             '<div class="slider-row"><span>左边被除数 a = <b>' + a + '</b></span><input type="range" min="-99" max="99" value="' + a + '" data-action="a2-a"></div>' +
             '<div class="slider-row"><span>右边除数 b = <b>' + b + '</b></span><input type="range" min="2" max="15" value="' + b + '" data-action="a2-b"></div>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn sm ' + (!state.a2ModFloat ? 'primary' : '') + '" data-action="a2-float" data-val="0">除数用整数 ' + b + '</button>' +
-              '<button type="button" class="btn sm ' + (state.a2ModFloat ? 'danger' : '') + '" data-action="a2-float" data-val="1">试着把除数改成小数 0.5</button>' +
+              '<button type="button" class="btn sm ' + (state.a2ModFloat ? 'danger' : '') + '" data-action="a2-float" data-val="1">尝试把除数改成小数 0.5</button>' +
             '</div>' +
           '</div>' +
           '<div>' +
             (state.a2ModFloat
-              ? '<div class="code-box"><div class="code-line error-line"><span class="ln">1</span><span>cout &lt;&lt; ' + a + ' % 0.5; // 红灯编译报错！</span></div></div>' +
-                '<div class="callout err"><b>编译器红牌：</b><code>%</code> 左右必须全是整数！碰上 <code>0.5</code> 直接编译失败。但 <code>' + a + ' + 0.5</code> 会自动升级算出 <code>' + (a + 0.5) + '</code>，不会报错！</div>'
+              ? '<div class="code-box"><div class="code-line error-line"><span class="ln">1</span><span>cout &lt;&lt; ' + a + ' % 0.5; // 编译报错！</span></div></div>' +
+                '<div class="callout err"><b>编译错误提示：</b><code>%</code> 左右两边都必须是整数！出现 <code>0.5</code> 会直接编译失败。而 <code>' + a + ' + 0.5</code> 会自动提升为浮点数算出 <code>' + (a + 0.5) + '</code>，不会报错。</div>'
               : '<div class="code-box">' +
                   '<div class="code-line ok-line"><span class="ln">1</span><span>(' + a + ') % ' + b + '   ==&gt;  ' + rem + '</span></div>' +
                   '<div class="code-line"><span class="ln">2</span><span>(' + (-a) + ') % ' + b + '  ==&gt;  ' + oppRem + '</span></div>' +
                   '<div class="code-line"><span class="ln">3</span><span>正负对称相加：(' + rem + ') + (' + oppRem + ') = ' + (rem + oppRem) + '</span></div>' +
                 '</div>' +
-                '<div class="callout ok"><b>巧背口诀：</b>先算正数余几，正负号<b>永远照抄左边被除数 a</b>！一正一负对称取模相加必抵消为 0！</div>') +
+                '<div class="callout ok"><b>运算规则：</b>先按正数求余数，余数的正负号<b>始终与左边被除数 a 相同</b>；一正一负对称取模相加结果为 0。</div>') +
           '</div>' +
         '</div>';
     } else if (state.a2Sub === 'chain') {
@@ -724,16 +724,16 @@
       body =
         '<div class="stage-grid">' +
           '<div>' +
-            '<div style="font-weight:800;margin-bottom:8px;">拖动 X 的值（哪怕拖到 15 或 0），看连写为什么永远得 1</div>' +
+            '<div style="font-weight:800;margin-bottom:8px;">拖动 X 的值（例如拖到 15 或 0），观察连写不等式为何结果恒为 1</div>' +
             '<div class="slider-row"><span>当前 X = <b>' + x + '</b></span><input type="range" min="0" max="15" value="' + x + '" data-action="a2-x"></div>' +
-            '<div class="callout warn">当前 X = <b>' + x + '</b>（' + (realOk ? '确实在3和5之间' : '明明不在3和5之间！') + '），看右边第一行错误连写算出了几？</div>' +
+            '<div class="callout warn">当前 X = <b>' + x + '</b>（' + (realOk ? '确实在 3 和 5 之间' : '并不在 3 和 5 之间') + '），对比右边错误连写与正确写法的结果：</div>' +
           '</div>' +
           '<div>' +
             '<div class="code-box">' +
               '<div class="code-line error-line"><span class="ln">错</span><span>(3 &lt; ' + x + ') &lt; 5  ==&gt;  ' + s1 + ' &lt; 5  ==&gt;  恒等于 ' + s2 + '！</span></div>' +
-              '<div class="code-line ok-line"><span class="ln">对</span><span>3 &lt; ' + x + ' &amp;&amp; ' + x + ' &lt; 5  ==&gt;  真实结果 = ' + realOk + '</span></div>' +
+              '<div class="code-line ok-line"><span class="ln">对</span><span>3 &lt; ' + x + ' &amp;&amp; ' + x + ' &lt; 5  ==&gt;  正确结果 = ' + realOk + '</span></div>' +
             '</div>' +
-            '<div class="callout ok"><b>一眼看穿：</b>第一步 <code>3 &lt; X</code> 只能变成 <code>0</code> 或 <code>1</code>，拿 0 或 1 跟 5 比永远小于 5！所以区间判断必须用 <code>&amp;&amp;</code> 拆开！</div>' +
+            '<div class="callout ok"><b>原理解析：</b>第一步 <code>3 &lt; X</code> 的结果只会是 <code>0</code> 或 <code>1</code>，再拿 0 或 1 与 5 比较永远小于 5。判断区间必须用 <code>&amp;&amp;</code> 拆成两个条件。</div>' +
           '</div>' +
         '</div>';
     } else if (state.a2Sub === 'io') {
@@ -742,19 +742,19 @@
       body =
         '<div class="stage-grid">' +
           '<div>' +
-            '<div style="font-weight:800;margin-bottom:8px;">切换键盘输入的小数，看 scanf("%d") 当场急刹车</div>' +
+            '<div style="font-weight:800;margin-bottom:8px;">切换键盘输入的小数，观察 scanf("%d") 遇到小数点停止读取</div>' +
             '<div class="btn-row">' +
               ['3.6', '9.99', '12.8', '-5.9'].map(function (v) {
                 return '<button type="button" class="btn sm ' + (raw === v ? 'primary' : '') + '" data-action="a2-scanf" data-val="' + v + '">输入 ' + v + '</button>';
               }).join('') +
             '</div>' +
-            '<div class="callout me"><b>顺手锁死 cout 打 bool：</b><br><code>bool ok = (-5); cout &lt;&lt; ok;</code><br>非零都是真，屏幕输出数字 <b><code>1</code></b>，绝不是英文 <code>true</code>！</div>' +
+            '<div class="callout me"><b>同时记住 cout 输出 bool：</b><br><code>bool ok = (-5); cout &lt;&lt; ok;</code><br>非零数值转为 bool 均为真，屏幕默认输出数字 <b><code>1</code></b>，不是单词 <code>true</code>。</div>' +
           '</div>' +
           '<div>' +
             '<div class="code-box">' +
               '<div class="code-line"><span class="ln">1</span><span>键盘输入字符流："' + raw + '"</span></div>' +
-              '<div class="code-line active"><span class="ln">2</span><span>scanf("%d", &amp;a); // 撞见小数点 . 立刻刹车！</span></div>' +
-              '<div class="code-line ok-line"><span class="ln">3</span><span>变量 a 实际存入 ==&gt; ' + parsedInt + '（绝不四舍五入！）</span></div>' +
+              '<div class="code-line active"><span class="ln">2</span><span>scanf("%d", &amp;a); // 读到小数点 . 立即停止！</span></div>' +
+              '<div class="code-line ok-line"><span class="ln">3</span><span>变量 a 实际存入 ==&gt; ' + parsedInt + '（直接截断，不四舍五入）</span></div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -762,18 +762,18 @@
       body =
         '<div class="stage-grid">' +
           '<div>' +
-            '<div style="font-weight:800;margin-bottom:8px;">对比中文胖分号 vs 英文瘦分号</div>' +
+            '<div style="font-weight:800;margin-bottom:8px;">对比中文全角分号与英文半角分号</div>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn sm ' + (state.a2CnPunct ? 'danger' : '') + '" data-action="a2-punct" data-val="1">混入中文胖分号 ；</button>' +
-              '<button type="button" class="btn sm ' + (!state.a2CnPunct ? 'ok' : '') + '" data-action="a2-punct" data-val="0">换成标准英文分号 ;</button>' +
+              '<button type="button" class="btn sm ' + (state.a2CnPunct ? 'danger' : '') + '" data-action="a2-punct" data-val="1">混入中文全角分号 ；</button>' +
+              '<button type="button" class="btn sm ' + (!state.a2CnPunct ? 'ok' : '') + '" data-action="a2-punct" data-val="0">使用英文半角分号 ;</button>' +
             '</div>' +
           '</div>' +
           '<div>' +
             '<div class="code-box">' +
-              '<div class="code-line ' + (state.a2CnPunct ? 'error-line' : 'ok-line') + '"><span class="ln">1</span><span>int a = 10' + (state.a2CnPunct ? '；  // ← 中文全角分号报错！' : ';   // ← 英文半角分号通过！') + '</span></div>' +
+              '<div class="code-line ' + (state.a2CnPunct ? 'error-line' : 'ok-line') + '"><span class="ln">1</span><span>int a = 10' + (state.a2CnPunct ? '；  // ← 中文全角分号导致编译报错！' : ';   // ← 英文半角分号正常通过！') + '</span></div>' +
             '</div>' +
             '<div class="callout ' + (state.a2CnPunct ? 'err' : 'ok') + '">' +
-              (state.a2CnPunct ? '<b>编译报错：Invalid Character（非法字符）！</b> 选择题一问 Invalid Character，十拿九稳选“中文标点符号”。' : '<b>编译绿灯通过！</b> 考场写代码全程锁死英文输入法。') +
+              (state.a2CnPunct ? '<b>编译报错：Invalid Character（非法字符）！</b> 选择题考查 Invalid Character 时，通常就是代码中混入了中文全角标点符号。' : '<b>编译正常通过！</b> 写代码时请保持英文半角输入状态。') +
             '</div>' +
           '</div>' +
         '</div>';
@@ -786,7 +786,7 @@
         }).join('') +
       '</div>' +
       body +
-      renderTeachback('a2', '我能一口气背出 4 条冷规则：%禁小数且认左脸、3<X<5恒为1、scanf("%d")撞点截断、中文标点报 Invalid Character。')
+      renderTeachback('a2', '我能准确说出 4 条语法要点：% 仅限整数且余数与被除数同号、3<X<5 恒为 1、scanf("%d") 遇小数点截断、中文全角标点会报 Invalid Character。')
     );
   }
 
@@ -798,22 +798,22 @@
     return (
       '<div class="stage-grid">' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:8px;">左半场：开启编译器 X 光镜，划掉 // 吃字陷阱</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">左侧练习：识别行内单行注释 //，看清实际执行的算式</div>' +
           '<div class="code-box">' +
             '<div class="code-line"><span class="ln">1</span><span>int a = 5, b = 2;</span></div>' +
             '<div class="code-line ' + (rev ? 'active' : '') + '"><span class="ln">2</span><span>cout &lt;&lt; a %' + (rev ? '<span class="comment-eat">// b + 1</span>' : '// b + 1') + '</span></div>' +
             '<div class="code-line ' + (rev ? 'active' : '') + '"><span class="ln">3</span><span>        a * b;</span></div>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn primary" data-action="a3-toggle">' + (rev ? '恢复考卷伪装原貌' : '🔦 开启编译器 X 光（划掉 // 到行末）') + '</button>' +
+            '<button type="button" class="btn primary" data-action="a3-toggle">' + (rev ? '恢复原题排版' : '✏️ 划掉 // 到本行末尾，查看实际代码') + '</button>' +
           '</div>' +
           (rev
-            ? '<div class="callout ok"><b>真相大白：</b><code>// b + 1</code> 整段消失，上下两行直接拼成 <code>cout &lt;&lt; a % a * b;</code> → <code>5 % 5 * 2 = 0 * 2 = 0</code>！</div>'
-            : '<div class="callout warn">先眯眼找第 2 行百分号后面藏着什么？自己心算输出几，再点 X 光按钮核对！</div>') +
+            ? '<div class="callout ok"><b>实际算式：</b><code>// b + 1</code> 整段被编译器忽略，上下两行组合成 <code>cout &lt;&lt; a % a * b;</code> → <code>5 % 5 * 2 = 0 * 2 = 0</code>。</div>'
+            : '<div class="callout warn">先观察第 2 行百分号后面的 <code>//</code>，心算输出结果是多少，再点击上方按钮核对。</div>') +
         '</div>' +
         '<div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">' +
-            '<b>右半场：反选题圈词三连练 (' + (dIdx + 1) + '/3)</b>' +
+            '<b>右侧练习：反选题审题圈词练习 (' + (dIdx + 1) + '/3)</b>' +
             '<div class="pill-row">' +
               A3_DRILLS.map(function (_, i) {
                 return '<button type="button" class="btn sm ' + (i === dIdx ? 'primary' : '') + '" data-action="a3-drill-tab" data-val="' + i + '">第' + (i + 1) + '题</button>';
@@ -836,7 +836,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      renderTeachback('a3', '我养成了两个考场条件反射：读文字题先圈“错误/不能/最不合适”，读代码题先拿笔划掉 // 到行尾。')
+      renderTeachback('a3', '我养成了两个审题习惯：读选择题先圈出“错误/不能/最不合适”，读代码题先用笔划掉 // 到本行末尾。')
     );
   }
 
@@ -861,7 +861,7 @@
               return '<div class="' + cls + '"><span class="ln">左' + (li + 1) + '</span><span>' + esc(l) + '</span></div>';
             }).join('') +
           '</div>' +
-          '<div class="btn-row"><button type="button" class="btn ' + (picked === 0 ? (item.ans === 0 ? 'ok' : 'danger') : '') + '" style="width:100%;" data-action="a4-pick" data-val="0">我判【左边代码】正确</button></div>' +
+          '<div class="btn-row"><button type="button" class="btn ' + (picked === 0 ? (item.ans === 0 ? 'ok' : 'danger') : '') + '" style="width:100%;" data-action="a4-pick" data-val="0">选择【左边代码】正确</button></div>' +
         '</div>' +
         '<div>' +
           '<div class="code-box">' +
@@ -871,13 +871,13 @@
               return '<div class="' + cls + '"><span class="ln">右' + (li + 1) + '</span><span>' + esc(l) + '</span></div>';
             }).join('') +
           '</div>' +
-          '<div class="btn-row"><button type="button" class="btn ' + (picked === 1 ? (item.ans === 1 ? 'ok' : 'danger') : '') + '" style="width:100%;" data-action="a4-pick" data-val="1">我判【右边代码】正确</button></div>' +
+          '<div class="btn-row"><button type="button" class="btn ' + (picked === 1 ? (item.ans === 1 ? 'ok' : 'danger') : '') + '" style="width:100%;" data-action="a4-pick" data-val="1">选择【右边代码】正确</button></div>' +
         '</div>' +
       '</div>' +
       (picked !== undefined
-        ? '<div class="callout ' + (picked === item.ans ? 'ok' : 'err') + '"><b>' + (picked === item.ans ? '裁判判罚精准！' : '掉进双胞胎陷阱啦！') + '</b> ' + esc(item.why) + '</div>'
+        ? '<div class="callout ' + (picked === item.ans ? 'ok' : 'err') + '"><b>' + (picked === item.ans ? '判断正确！' : '注意区分细节：') + '</b> ' + esc(item.why) + '</div>'
         : '') +
-      renderTeachback('a4', '4 组双胞胎陷阱（double取模、if单等号、if幽灵分号、switch漏break）我全都能一眼揪出并讲清原因。')
+      renderTeachback('a4', '4 组易混代码（浮点数取模、if 误写单等号、if 后多写分号、switch 漏写 break）我都能准确分辨并说明原因。')
     );
   }
 
@@ -887,24 +887,24 @@
     return (
       '<div class="stage-grid">' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:8px;">亲手排雷：把数学连写改成 C++ 星号乘法</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">动手修改：把省略乘号的数学写法改成规范 C++ 乘法</div>' +
           '<div class="code-box">' +
             '<div class="code-line"><span class="ln">1</span><span>int a = 3, b = 4, c = 2, d = 5;</span></div>' +
             '<div class="code-line ' + (comp ? (fixed ? 'ok-line' : 'error-line') : 'active') + '"><span class="ln">2</span><span>int ans = ' + (fixed ? 'a * b + c * d;' : 'ab + cd;') + '</span></div>' +
             '<div class="code-line"><span class="ln">3</span><span>cout &lt;&lt; ans &lt;&lt; endl;</span></div>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn ' + (fixed ? 'ok' : 'warn') + '" data-action="b1-fix">' + (fixed ? '✓ 已补齐星号乘号 *' : '🔧 点我亲手补上乘号 *') + '</button>' +
+            '<button type="button" class="btn ' + (fixed ? 'ok' : 'warn') + '" data-action="b1-fix">' + (fixed ? '✓ 已补齐乘法运算符 *' : '🔧 点击补上乘法运算符 *') + '</button>' +
             '<button type="button" class="btn primary" data-action="b1-compile">▶ 点击本地编译测试</button>' +
           '</div>' +
           (comp
             ? '<div class="callout ' + (fixed ? 'ok' : 'err') + '">' +
-                (fixed ? '<b>编译绿灯通过！</b> 电脑算出 3*4 + 2*5 = <b>22</b>，25 分稳稳到手！' : '<b>编译失败（CE = 0分）：</b><code>error: \'ab\' was not declared in this scope</code>（电脑找不到叫 ab 的盒子！）') +
+                (fixed ? '<b>编译正常通过！</b> 程序计算出 3*4 + 2*5 = <b>22</b>。' : '<b>编译失败（CE = 0分）：</b><code>error: \'ab\' was not declared in this scope</code>（编译器找不到名为 ab 的变量）') +
               '</div>'
             : '') +
         '</div>' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:8px;">三道数学式改 C++ 闪电快练</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">三道数学算式转 C++ 表达式练习</div>' +
           B1_DRILLS.map(function (d, idx) {
             var p = state.b1DrillAns[idx];
             return (
@@ -925,7 +925,7 @@
           }).join('') +
         '</div>' +
       '</div>' +
-      renderTeachback('b1', '我记住写 C++ 乘法（字母乘字母、数字乘括号）一颗 * 也不能省，写完必点本地编译核对！')
+      renderTeachback('b1', '我记住了 C++ 中字母乘字母、数字乘括号都不能省略 *，写完代码先点本地编译检查。')
     );
   }
 
@@ -933,37 +933,37 @@
     var m = state.b2Mode;
     return (
       '<div class="btn-row" style="margin-top:0;margin-bottom:14px;">' +
-        '<button type="button" class="btn sm ' + (m === 'bug' ? 'danger' : '') + '" data-action="b2-mode" data-val="bug">❌ 原错写法（墙外用墙内 b）</button>' +
-        '<button type="button" class="btn sm ' + (m === 'inside' ? 'ok' : '') + '" data-action="b2-mode" data-val="inside">✓ 修法①：把 if 搬进玻璃房内</button>' +
-        '<button type="button" class="btn sm ' + (m === 'outside' ? 'ok' : '') + '" data-action="b2-mode" data-val="outside">✓ 修法②：把 int b 造在玻璃房外</button>' +
+        '<button type="button" class="btn sm ' + (m === 'bug' ? 'danger' : '') + '" data-action="b2-mode" data-val="bug">❌ 错误写法（在大括号外访问块内变量 b）</button>' +
+        '<button type="button" class="btn sm ' + (m === 'inside' ? 'ok' : '') + '" data-action="b2-mode" data-val="inside">✓ 改法①：把 if 判断放进循环大括号内</button>' +
+        '<button type="button" class="btn sm ' + (m === 'outside' ? 'ok' : '') + '" data-action="b2-mode" data-val="outside">✓ 改法②：把 int b 定义在循环大括号外</button>' +
       '</div>' +
       '<div class="stage-grid">' +
         '<div>' +
           '<div class="code-box">' +
-            '<div class="code-line ok-line"><span class="ln">1</span><span>int cnt = 0; // 计数器提前造在门外！</span></div>' +
-            (m === 'outside' ? '<div class="code-line ok-line"><span class="ln">2</span><span>int b = 0;   // b 也造在大房间外面！</span></div>' : '') +
+            '<div class="code-line ok-line"><span class="ln">1</span><span>int cnt = 0; // 计数变量定义在循环外部</span></div>' +
+            (m === 'outside' ? '<div class="code-line ok-line"><span class="ln">2</span><span>int b = 0;   // 变量 b 也定义在循环外部</span></div>' : '') +
             '<div class="code-line"><span class="ln">3</span><span>for (int i = 1; i &lt;= n; i++) {</span></div>' +
-            '<div class="code-line"><span class="ln">4</span><span>    ' + (m === 'outside' ? 'cin &gt;&gt; b;' : 'int b; cin &gt;&gt; b; // 房内新建 b') + '</span></div>' +
-            (m === 'inside' ? '<div class="code-line ok-line"><span class="ln">5</span><span>    if (b % 10 == 1) cnt++; // 趁 b 还活着在房内判断！</span></div>' : '') +
-            '<div class="code-line"><span class="ln">6</span><span>} // ← 右大括号自动销毁门</span></div>' +
-            (m !== 'inside' ? '<div class="code-line ' + (m === 'bug' ? 'error-line' : 'ok-line') + '"><span class="ln">7</span><span>if (b % 10 == 1) cnt++; // 在门外用 b</span></div>' : '') +
+            '<div class="code-line"><span class="ln">4</span><span>    ' + (m === 'outside' ? 'cin &gt;&gt; b;' : 'int b; cin &gt;&gt; b; // 在大括号内定义局部变量 b') + '</span></div>' +
+            (m === 'inside' ? '<div class="code-line ok-line"><span class="ln">5</span><span>    if (b % 10 == 1) cnt++; // 在 b 的作用域内完成判断</span></div>' : '') +
+            '<div class="code-line"><span class="ln">6</span><span>} // ← 右大括号结束块内局部变量作用域</span></div>' +
+            (m !== 'inside' ? '<div class="code-line ' + (m === 'bug' ? 'error-line' : 'ok-line') + '"><span class="ln">7</span><span>if (b % 10 == 1) cnt++; // 在循环大括号外访问 b</span></div>' : '') +
             '<div class="code-line"><span class="ln">8</span><span>cout &lt;&lt; cnt;</span></div>' +
           '</div>' +
         '</div>' +
         '<div>' +
           '<div class="scope-room">' +
-            '<div style="font-size:15px;font-weight:800;color:var(--me-d);margin-bottom:8px;">🏠 for { ... } 玻璃围墙内部</div>' +
-            '<span class="var-chip">' + (m === 'outside' ? '借用门外的 b（安全✓）' : 'int b（只活在玻璃房里）') + '</span>' +
+            '<div style="font-size:15px;font-weight:800;color:var(--me-d);margin-bottom:8px;">🏠 for { ... } 循环体作用域内部</div>' +
+            '<span class="var-chip">' + (m === 'outside' ? '使用外部定义的 b（合法✓）' : 'int b（仅在此大括号内有效）') + '</span>' +
           '</div>' +
           '<div class="scope-outside">' +
-            '<div style="font-size:15px;font-weight:800;color:var(--ink2);margin-bottom:8px;">🌳 跨出右大括号 } 后的墙外世界</div>' +
+            '<div style="font-size:15px;font-weight:800;color:var(--ink2);margin-bottom:8px;">🌳 右大括号 } 之后的循环外部作用域</div>' +
             (m === 'bug'
-              ? '<span class="var-chip ghost">💥 b 已经销毁消失！墙外写 b 当场编译报错 0 分！</span>'
-              : '<span class="var-chip" style="border-color:var(--ok);color:var(--ok);">✓ 作用域完全合法，编译绿灯通过！</span>') +
+              ? '<span class="var-chip ghost">💥 局部变量 b 已超出作用域销毁，此处使用 b 会直接编译报错！</span>'
+              : '<span class="var-chip" style="border-color:var(--ok);color:var(--ok);">✓ 变量都在有效作用域内，编译正常通过！</span>') +
           '</div>' +
         '</div>' +
       '</div>' +
-      renderTeachback('b2', '我能讲清楚：{ } 里面新建的变量一出门就销毁，要在循环外打印的 sum/cnt 必须造在 { } 外面！')
+      renderTeachback('b2', '我能讲清楚：{ } 内部定义的局部变量出了右大括号就失效，需要在循环外输出的 sum/cnt 必须定义在 { } 外面并赋初值 0。')
     );
   }
 
@@ -984,15 +984,15 @@
 
     return (
       '<div class="btn-row" style="margin-top:0;margin-bottom:14px;">' +
-        '<button type="button" class="btn sm ' + (mode === 'le' ? 'danger' : '') + '" data-action="b3-mode" data-val="le">❌ 混搭易错：i=0; i&lt;=n</button>' +
-        '<button type="button" class="btn sm ' + (mode === 'lt' ? 'ok' : '') + '" data-action="b3-mode" data-val="lt">✓ 黄金配对①：0 配 &lt; n</button>' +
-        '<button type="button" class="btn sm ' + (mode === 'one' ? 'ok' : '') + '" data-action="b3-mode" data-val="one">✓ 黄金配对②：1 配 &lt;= n</button>' +
+        '<button type="button" class="btn sm ' + (mode === 'le' ? 'danger' : '') + '" data-action="b3-mode" data-val="le">❌ 易错混用：i=0; i&lt;=n</button>' +
+        '<button type="button" class="btn sm ' + (mode === 'lt' ? 'ok' : '') + '" data-action="b3-mode" data-val="lt">✓ 标准写法①：i=0; i&lt;n</button>' +
+        '<button type="button" class="btn sm ' + (mode === 'one' ? 'ok' : '') + '" data-action="b3-mode" data-val="one">✓ 标准写法②：i=1; i&lt;=n</button>' +
       '</div>' +
       '<div class="slider-row">' +
         '<span>题目要求恰好执行 n = <b>' + n + ' 次</b></span>' +
         '<input type="range" min="3" max="7" value="' + n + '" data-action="b3-n">' +
       '</div>' +
-      '<div class="code-box"><div class="code-line ' + (isBug ? 'error-line' : 'ok-line') + '"><span class="ln">1</span><span>' + esc(headerCode) + '   // 实际会亮 ' + vals.length + ' 盏灯！</span></div></div>' +
+      '<div class="code-box"><div class="code-line ' + (isBug ? 'error-line' : 'ok-line') + '"><span class="ln">1</span><span>' + esc(headerCode) + '   // 实际会执行 ' + vals.length + ' 次</span></div></div>' +
       '<div class="lantern-row">' +
         vals.map(function (v, idx) {
           var lit = idx < activeCount;
@@ -1001,16 +1001,16 @@
         }).join('') +
       '</div>' +
       '<div class="btn-row">' +
-        '<button type="button" class="btn primary" data-action="b3-step" data-val="next">点亮下一盏 ▶ (' + activeCount + '/' + vals.length + ')</button>' +
-        '<button type="button" class="btn" data-action="b3-step" data-val="all">一口气亮完数一数</button>' +
-        '<button type="button" class="btn" data-action="b3-step" data-val="reset">熄灯重置</button>' +
+        '<button type="button" class="btn primary" data-action="b3-step" data-val="next">执行下一次 ▶ (' + activeCount + '/' + vals.length + ')</button>' +
+        '<button type="button" class="btn" data-action="b3-step" data-val="all">全部执行完数次数</button>' +
+        '<button type="button" class="btn" data-action="b3-step" data-val="reset">重置计数</button>' +
       '</div>' +
       '<div class="callout ' + (isBug ? 'err' : 'ok') + '">' +
         (isBug
-          ? '<b>警报！多亮了一盏红灯！</b> 要求跑 ' + n + ' 次，但从 0 数到 ' + n + ' 一共跑了 <b>' + vals.length + ' 次</b>！'
-          : '<b>严丝合缝！</b> 从 ' + vals[0] + ' 数到 ' + vals[vals.length - 1] + '，不多不少正好 <b>' + n + ' 次</b>！') +
+          ? '<b>注意：多执行了 1 次！</b> 题目要求执行 ' + n + ' 次，但从 0 循环到 ' + n + ' 一共执行了 <b>' + vals.length + ' 次</b>。'
+          : '<b>次数完全正确！</b> 从 ' + vals[0] + ' 循环到 ' + vals[vals.length - 1] + '，恰好执行 <b>' + n + ' 次</b>。') +
       '</div>' +
-      renderTeachback('b3', '我锁死了两套循环配对口诀：“0 配尖角 < n，1 配等号 <= n，0 配等号必多 1”！')
+      renderTeachback('b3', '我掌握了两种标准循环边界：从 0 到 n-1 用 i = 0; i < n，从 1 到 n 用 i = 1; i <= n；写 i = 0; i <= n 会多执行 1 次。')
     );
   }
 
@@ -1018,49 +1018,49 @@
     var has2 = state.b4HasSecondLine;
     var chk = state.b4Checked;
     var wSteps = [
-      { ln: 0, n: 10, msg: '开始：n = 10。' },
-      { ln: 2, n: 7, msg: '第1轮：10 > 3 成立，n 减去 3 变成 7。' },
-      { ln: 2, n: 4, msg: '第2轮：7 > 3 成立，n 减去 3 变成 4（还没完，4 依然大于 3！）。' },
-      { ln: 2, n: 1, msg: '第3轮：4 > 3 成立，n 减去 3 变成 1；再查 1 > 3 为假，跳出 while！' },
-      { ln: 4, n: 1, msg: '🔦 聚光灯照亮最底下一行：循环门外还有 cout << n;，最终输出 1！' }
+      { ln: 0, n: 10, msg: '初始状态：n = 10。' },
+      { ln: 2, n: 7, msg: '第1轮：10 > 3 成立，n 减去 3 变为 7。' },
+      { ln: 2, n: 4, msg: '第2轮：7 > 3 成立，n 减去 3 变为 4（注意此时 4 仍然大于 3）。' },
+      { ln: 2, n: 1, msg: '第3轮：4 > 3 成立，n 减去 3 变为 1；再判断 1 > 3 为假，结束 while 循环。' },
+      { ln: 4, n: 1, msg: '📌 查看循环外最后一行：执行 cout << n;，最终输出 1。' }
     ];
     var ws = wSteps[Math.min(state.b4WhileStep, wSteps.length - 1)];
 
     return (
       '<div class="stage-grid">' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:8px;">① 模拟考场黑盒评测机：双指令漏一行直接 0 分</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">① 多行输出检查：漏写一行输出会被评测系统判 0 分</div>' +
           '<div class="callout warn" style="margin-top:0;margin-bottom:10px;">题目要求：① 第一行输出总分 <code>sum</code>；② <b>第二行输出 <code>YES</code> 或 <code>NO</code></b>。</div>' +
           '<div class="code-box">' +
             '<div class="code-line"><span class="ln">1</span><span>cout &lt;&lt; sum &lt;&lt; endl;</span></div>' +
             (has2
               ? '<div class="code-line ok-line"><span class="ln">2</span><span>if (sum &gt;= 60) cout &lt;&lt; "YES"; else cout &lt;&lt; "NO";</span></div>'
-              : '<div class="code-line error-line"><span class="ln">2</span><span>// 算完总分开心太早，漏写了第二行！</span></div>') +
+              : '<div class="code-line error-line"><span class="ln">2</span><span>// 只输出了第一行总分，漏写了第二行输出！</span></div>') +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn ' + (has2 ? 'ok' : 'warn') + '" data-action="b4-toggle2">' + (has2 ? '✓ 已补齐第2行输出' : '🔧 补上第2行 YES/NO') + '</button>' +
-            '<button type="button" class="btn primary" data-action="b4-judge">▶ 提交黑盒评测机判分</button>' +
+            '<button type="button" class="btn ' + (has2 ? 'ok' : 'warn') + '" data-action="b4-toggle2">' + (has2 ? '✓ 已补齐第2行输出' : '🔧 补上第2行 YES/NO 输出') + '</button>' +
+            '<button type="button" class="btn primary" data-action="b4-judge">▶ 提交自动评测核对</button>' +
           '</div>' +
           (chk
             ? '<div class="callout ' + (has2 ? 'ok' : 'err') + '">' +
-                (has2 ? '<b>AC 满分（25/25分）！</b> 输出 2 行与标准答案逐行吻合！' : '<b>WA 零分（0/25分）！</b> 标准答案有 2 行，你只输出 1 行，机器不给半分辛苦分！') +
+                (has2 ? '<b>评测通过（25/25分）！</b> 输出共 2 行，与标准输出逐行一致。' : '<b>答案错误（0/25分）！</b> 标准输出有 2 行，程序只输出了 1 行，自动评测按不匹配判 0 分。') +
               '</div>'
             : '') +
         '</div>' +
         '<div>' +
-          '<div style="font-weight:800;margin-bottom:8px;">② 聚光灯追踪：永远追到代码最底下最后一行</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">② 循环结束值追踪：一直推算到代码最后一行</div>' +
           '<div class="code-box">' +
-            ['int n = 10;', 'while (n > 3) {', '    n -= 3;', '}', 'cout << n; // ← 千万别漏看门外末行！'].map(function (l, i) {
+            ['int n = 10;', 'while (n > 3) {', '    n -= 3;', '}', 'cout << n; // ← 注意循环外的最后一行输出'].map(function (l, i) {
               return '<div class="code-line ' + (ws.ln === i ? 'active' : '') + '"><span class="ln">' + (i + 1) + '</span><span>' + esc(l) + '</span></div>';
             }).join('') +
           '</div>' +
           '<div class="btn-row">' +
-            '<button type="button" class="btn primary" data-action="b4-wstep">单步聚光灯追踪 ▶ (当前 n=' + ws.n + ')</button>' +
+            '<button type="button" class="btn primary" data-action="b4-wstep">单步追踪下一步 ▶ (当前 n=' + ws.n + ')</button>' +
           '</div>' +
           '<div class="callout ok">' + esc(ws.msg) + '</div>' +
         '</div>' +
       '</div>' +
-      renderTeachback('b4', '我记住读题先圈①②双指令、交卷前数输出行数，读代码一定要追到最底下最后一行！')
+      renderTeachback('b4', '我记住了审题先标出有几行输出、交卷前逐行核对，做代码阅读题一直追踪到最后一行语句。')
     );
   }
 
@@ -1085,14 +1085,13 @@
         '<div class="hero-copy">' +
           '<div class="pill-row" style="margin-bottom:8px;">' +
             '<span class="pill">' + esc(meta.tag) + '</span>' +
-            '<span class="pill ok">双孩档案 100% 物理隔离</span>' +
+            '<span class="pill ok">双人学习记录独立保存</span>' +
           '</div>' +
-          '<h1>' + esc(meta.name) + ' · C++ 深入浅出互动讲透台</h1>' +
+          '<h1>' + esc(meta.name) + ' · C++ 重点概念图解与互动练习</h1>' +
           '<p>' + esc(meta.baseline) + '</p>' +
         '</div>' +
         '<div class="hero-side">' +
-          '<a class="twin-bridge" href="../gesp-mock/index.html?who=' + WHO + '">去隔壁「官方真题全真模考舱」实测 →</a>' +
-          '<a class="btn sm" href="../../../materials/gesp-cpp-level1-memory-guide.pdf" target="_blank" rel="noopener">🖨 打开 A4 大字巧背手卡 PDF</a>' +
+          '<a class="twin-bridge" href="../gesp-mock/index.html?who=' + WHO + '">前往「历年真题模拟测试」练习 →</a>' +
         '</div>' +
       '</section>' +
 
@@ -1104,7 +1103,7 @@
               '<div>' +
                 '<div class="lab-pick-top">' +
                   '<span class="lab-pick-title">' + esc(l.title) + '</span>' +
-                  (done ? '<span class="pill ok" style="padding:1px 8px;">已通关</span>' : '') +
+                  (done ? '<span class="pill ok" style="padding:1px 8px;">已完成</span>' : '') +
                 '</div>' +
                 '<div class="lab-pick-sub" style="margin-top:4px;">' + esc(l.sub) + '</div>' +
               '</div>' +
@@ -1115,13 +1114,13 @@
 
       '<div class="card">' +
         renderTutorRibbon(curLab) +
-        '<div style="font-weight:800;font-size:17px;color:var(--me-d);margin-bottom:12px;">🔬 第三步 · 亲手调参操作实验（眼见为实）</div>' +
+        '<div style="font-weight:800;font-size:17px;color:var(--me-d);margin-bottom:12px;">🔬 第三步 · 动手操作互动演示</div>' +
         stageBody +
       '</div>'
     );
   }
 
-  /* ==================== 7. Tab 2: 巧背闪卡舱（怎么背 + 三阶遮字 + Leitner抽背 + 双胞胎快判） ==================== */
+  /* ==================== 7. Tab 2: 6类考点背记卡（分类整理 + 分三步默记 + 循环抽背 + 易混概念辨析） ==================== */
   function initLeitnerQueue(filterShakyOnly) {
     var list = MEM.MEMORY_CARDS.map(function (c) { return c.id; });
     if (filterShakyOnly) {
@@ -1141,8 +1140,8 @@
             '<b>' + esc(card.title) + '</b>' +
             '<span class="pill neutral">关联第 ' + card.segIds.join('、') + ' 段</span>' +
           '</div>' +
-          '<div style="font-size:14.5px;color:var(--warn);margin-bottom:8px;"><b>⚠️ 平时易背混：</b>' + esc(card.painPoint) + '</div>' +
-          '<div class="mem-mnemonic">🧠 巧背口诀：' + esc(card.mnemonic) + '</div>' +
+          '<div style="font-size:14.5px;color:var(--warn);margin-bottom:8px;"><b>⚠️ 易错提醒：</b>' + esc(card.painPoint) + '</div>' +
+          '<div class="mem-mnemonic">🧠 ' + esc(card.mnemonic) + '</div>' +
           '<ul class="mem-facts" style="margin-top:12px;">' +
             card.facts.map(function (f, li) {
               return '<li>' + formatClozeText(f, card.id, li, clozeLevel) + '</li>';
@@ -1155,9 +1154,9 @@
             '<div class="twin-good">' + esc(card.twin.good) + '</div>' +
           '</div>' +
           '<div class="btn-row" style="margin-top:12px;">' +
-            '<button type="button" class="btn sm ' + (st === 'mastered' ? 'ok' : '') + '" data-action="mark-card" data-cid="' + card.id + '" data-st="mastered">' + (st === 'mastered' ? '✓ 已背熟过关' : '我能脱口背出 ✓') + '</button>' +
-            '<button type="button" class="btn sm ' + (st === 'shaky' ? 'warn' : '') + '" data-action="mark-card" data-cid="' + card.id + '" data-st="shaky">有点易混 · 待回炉 ↻</button>' +
-            '<button type="button" class="btn sm" data-action="jump-seg-from-card" data-seg="' + card.segIds[0] + '">去刷第' + card.segIds[0] + '段题 →</button>' +
+            '<button type="button" class="btn sm ' + (st === 'mastered' ? 'ok' : '') + '" data-action="mark-card" data-cid="' + card.id + '" data-st="mastered">' + (st === 'mastered' ? '✓ 已掌握' : '已熟记掌握 ✓') + '</button>' +
+            '<button type="button" class="btn sm ' + (st === 'shaky' ? 'warn' : '') + '" data-action="mark-card" data-cid="' + card.id + '" data-st="shaky">还需巩固 ↻</button>' +
+            '<button type="button" class="btn sm" data-action="jump-seg-from-card" data-seg="' + card.segIds[0] + '">练习第' + card.segIds[0] + '段题 →</button>' +
           '</div>' +
         '</div>' +
       '</article>'
@@ -1172,20 +1171,19 @@
       '<section class="card hero-card">' +
         '<div class="hero-copy">' +
           '<div class="pill-row" style="margin-bottom:8px;">' +
-            '<span class="pill ok">已背熟 ' + masteredCount + ' / 24 张</span>' +
-            (shakyCount > 0 ? '<span class="pill warn">待回炉 ' + shakyCount + ' 张</span>' : '') +
-            '<span class="pill">先画面挂钩 → 再遮字提取 → 再双胞胎防混</span>' +
+            '<span class="pill ok">已掌握 ' + masteredCount + ' / 24 张</span>' +
+            (shakyCount > 0 ? '<span class="pill warn">待巩固 ' + shakyCount + ' 张</span>' : '') +
+            '<span class="pill">分类梳理 → 分三步默记 → 正误对比辨析</span>' +
           '</div>' +
-          '<h1>GESP 一级必背六大抽屉 · 巧背方法与抽背训练舱</h1>' +
-          '<p>硬背条文转头就忘！这里把所有要背的硬件、ASCII、格式符、取模、逻辑和防坑点理成 <b>6 个画面抽屉</b>，配好<b>巧背口诀、三阶遮字抽背和双胞胎找茬</b>，背的时候和做题训练一条线打通。</p>' +
+          '<h1>GESP C++ 一级 · 6类核心考点背记卡</h1>' +
+          '<p>把一级常考的计算机基础、数据类型与 ASCII 码、输入输出格式控制符、算术与取模规则、关系与逻辑运算、分支循环作用域整理为 <b>6 类共 24 张背记卡</b>，配合<b>分三步默记与易混概念辨析</b>扎实掌握。</p>' +
         '</div>' +
         '<div class="hero-side">' +
           '<div class="btn-row" style="margin-top:0;">' +
-            '<button type="button" class="btn sm ' + (state.memMode === 'drawers' ? 'primary' : '') + '" data-action="mem-mode" data-val="drawers">📂 6大抽屉巧背卡</button>' +
-            '<button type="button" class="btn sm ' + (state.memMode === 'queue' ? 'primary' : '') + '" data-action="mem-mode" data-val="queue">🔥 卡壳循环抽背</button>' +
-            '<button type="button" class="btn sm ' + (state.memMode === 'twins' ? 'primary' : '') + '" data-action="mem-mode" data-val="twins">⚡ 12组双胞胎快判</button>' +
+            '<button type="button" class="btn sm ' + (state.memMode === 'drawers' ? 'primary' : '') + '" data-action="mem-mode" data-val="drawers">📂 6类考点背记卡</button>' +
+            '<button type="button" class="btn sm ' + (state.memMode === 'queue' ? 'primary' : '') + '" data-action="mem-mode" data-val="queue">🔥 循环默背自测</button>' +
+            '<button type="button" class="btn sm ' + (state.memMode === 'twins' ? 'primary' : '') + '" data-action="mem-mode" data-val="twins">⚡ 12组易混辨析</button>' +
           '</div>' +
-          '<a class="btn sm" href="../../../materials/gesp-cpp-level1-memory-guide.pdf" target="_blank" rel="noopener">🖨 打印 2 页大字巧背口诀手卡 PDF</a>' +
         '</div>' +
       '</section>';
 
@@ -1193,11 +1191,11 @@
       if (!state.leitnerQueue.length) {
         return topHero +
           '<div class="card" style="text-align:center;padding:36px 24px;">' +
-            '<h2>🎉 本轮抽背队列已全部脱口而出过关！</h2>' +
-            '<p style="color:var(--ink2);margin:10px 0 18px;">凡是刚才点过“有点混”的卡都已经排到后面反复考到你会为止。</p>' +
+            '<h2>🎉 本轮默背队列已全部通过！</h2>' +
+            '<p style="color:var(--ink2);margin:10px 0 18px;">刚才标记“还需巩固”的卡片也已完成复测。</p>' +
             '<div class="btn-row" style="justify-content:center;">' +
-              '<button type="button" class="btn primary" data-action="restart-queue" data-shaky="0">重抽全部 24 张卡</button>' +
-              '<button type="button" class="btn" data-action="mem-mode" data-val="twins">去测 12 组双胞胎闪电快判 →</button>' +
+              '<button type="button" class="btn primary" data-action="restart-queue" data-shaky="0">重新默背全部 24 张卡</button>' +
+              '<button type="button" class="btn" data-action="mem-mode" data-val="twins">去做 12 组易混概念辨析 →</button>' +
             '</div>' +
           '</div>';
       }
@@ -1206,25 +1204,25 @@
       return topHero +
         '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
-            '<span class="pill warn">队列剩余 ' + state.leitnerQueue.length + ' 张 · 卡壳卡会自动插回 3 张之后再考你！</span>' +
-            '<button type="button" class="btn sm" data-action="restart-queue" data-shaky="1">只抽未背熟的卡</button>' +
+            '<span class="pill warn">队列剩余 ' + state.leitnerQueue.length + ' 张 · 未记熟的卡片会自动排到 3 张之后再次练习</span>' +
+            '<button type="button" class="btn sm" data-action="restart-queue" data-shaky="1">只测未掌握的卡</button>' +
           '</div>' +
           '<h2 style="margin-bottom:8px;">' + esc(qCard.title) + '</h2>' +
-          '<div class="callout warn" style="margin-top:0;"><b>先闭麦回想口诀与关键数字：</b>（' + esc(qCard.painPoint) + '）</div>' +
+          '<div class="callout warn" style="margin-top:0;"><b>先独立回想核心规则与关键数值：</b>（' + esc(qCard.painPoint) + '）</div>' +
           '<ul class="mem-facts" style="margin:16px 0;">' +
             qCard.facts.map(function (f, li) {
               return '<li>' + formatClozeText(f, qCard.id, li, state.leitnerShowAll ? 0 : 3) + '</li>';
             }).join('') +
           '</ul>' +
           (state.leitnerShowAll
-            ? '<div class="mem-mnemonic" style="margin-bottom:12px;">🧠 核对口诀：' + esc(qCard.mnemonic) + '</div>' +
+            ? '<div class="mem-mnemonic" style="margin-bottom:12px;">🧠 ' + esc(qCard.mnemonic) + '</div>' +
               '<div class="twin-trap" style="margin-bottom:14px;"><div class="twin-bad">' + esc(qCard.twin.bad) + '</div><div class="twin-good">' + esc(qCard.twin.good) + '</div></div>' +
               '<div class="btn-row">' +
-                '<button type="button" class="btn ok" data-action="queue-verdict" data-ok="1">✓ 全说对了，移出队列！</button>' +
-                '<button type="button" class="btn warn" data-action="queue-verdict" data-ok="0">↻ 刚才卡壳/背漏了，塞回 3 张后再考我</button>' +
+                '<button type="button" class="btn ok" data-action="queue-verdict" data-ok="1">✓ 全部答对，移出队列</button>' +
+                '<button type="button" class="btn warn" data-action="queue-verdict" data-ok="0">↻ 刚才有遗漏，排到 3 张后再测一次</button>' +
               '</div>'
             : '<div class="btn-row">' +
-                '<button type="button" class="btn primary" data-action="queue-reveal">我已经开口背了一遍 → 揭晓答案核对</button>' +
+                '<button type="button" class="btn primary" data-action="queue-reveal">我已默背一遍 → 显示答案核对</button>' +
               '</div>') +
         '</div>';
     }
@@ -1234,8 +1232,8 @@
       return topHero +
         '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">' +
-            '<h2>⚡ 12 组最高频易混双胞胎闪电快判（专治背串了！）</h2>' +
-            '<span class="pill ok">当前命中 ' + twinRight + ' / ' + MEM.TWIN_DRILLS.length + '</span>' +
+            '<h2>⚡ 12 组高频易混概念辨析练习</h2>' +
+            '<span class="pill ok">当前答对 ' + twinRight + ' / ' + MEM.TWIN_DRILLS.length + '</span>' +
           '</div>' +
           '<div style="display:grid;gap:14px;">' +
             MEM.TWIN_DRILLS.map(function (t, idx) {
@@ -1247,7 +1245,7 @@
                     '<button type="button" class="opt-btn ' + (p !== undefined ? (t.ans === 0 ? 'correct' : (p === 0 ? 'wrong' : '')) : '') + '" data-action="pick-twin" data-tid="' + t.id + '" data-val="0"><span class="opt-key">左</span><span>' + esc(t.left) + '</span></button>' +
                     '<button type="button" class="opt-btn ' + (p !== undefined ? (t.ans === 1 ? 'correct' : (p === 1 ? 'wrong' : '')) : '') + '" data-action="pick-twin" data-tid="' + t.id + '" data-val="1"><span class="opt-key">右</span><span>' + esc(t.right) + '</span></button>' +
                   '</div>' +
-                  (p !== undefined ? '<div style="margin-top:8px;font-size:15px;font-weight:700;color:' + (p === t.ans ? 'var(--ok)' : 'var(--err)') + ';">' + (p === t.ans ? '✓ 稳准狠！' : '✗ 记混啦！') + ' ' + esc(t.why) + '</div>' : '') +
+                  (p !== undefined ? '<div style="margin-top:8px;font-size:15px;font-weight:700;color:' + (p === t.ans ? 'var(--ok)' : 'var(--err)') + ';">' + (p === t.ans ? '✓ 回答正确！' : '✗ 注意区分：') + ' ' + esc(t.why) + '</div>' : '') +
                 '</div>'
               );
             }).join('') +
@@ -1255,7 +1253,7 @@
         '</div>';
     }
 
-    // Default: 6 Drawers view
+    // Default: 6 Categories view
     var curDrawer = MEM.MEMORY_DRAWERS.find(function (d) { return d.id === state.activeDrawer; }) || MEM.MEMORY_DRAWERS[0];
     var dCards = MEM.MEMORY_CARDS.filter(function (c) { return c.drawerId === curDrawer.id; });
 
@@ -1267,7 +1265,7 @@
           return (
             '<button type="button" class="drawer-btn ' + (d.id === curDrawer.id ? 'active' : '') + '" data-action="select-drawer" data-did="' + d.id + '">' +
               '<b>' + esc(d.num + ' · ' + d.title) + '</b>' +
-              '<small>' + esc(d.segHint) + ' · 已熟 ' + dm + '/' + dc.length + '</small>' +
+              '<small>' + esc(d.segHint) + ' · 已掌握 ' + dm + '/' + dc.length + '</small>' +
             '</button>'
           );
         }).join('') +
@@ -1275,20 +1273,20 @@
 
       '<div class="tutor-ribbon">' +
         '<div class="tutor-head">' +
-          '<span class="tutor-eyebrow">🧭 ' + esc(curDrawer.num + '怎么背：' + curDrawer.tipTitle) + '</span>' +
-          '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + curDrawer.audioKey + '" data-title="' + esc(curDrawer.num + ' · ' + curDrawer.title) + '">🔊 听老师带背本抽屉口诀</button>' +
+          '<span class="tutor-eyebrow">🧭 ' + esc(curDrawer.num + ' · ' + curDrawer.tipTitle) + '</span>' +
+          '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + curDrawer.audioKey + '" data-title="' + esc(curDrawer.num + ' · ' + curDrawer.title) + '">🔊 听老师梳理本类考点</button>' +
         '</div>' +
         '<div class="metaphor-box">' + esc(curDrawer.tipBody) + '</div>' +
       '</div>' +
 
       '<div class="cloze-toolbar">' +
-        '<span style="font-weight:800;font-size:15.5px;">三阶遮字训练开关（点虚线框可单个揭晓）：</span>' +
+        '<span style="font-weight:800;font-size:15.5px;">分三步默记（点击虚线框可逐个核对）：</span>' +
         '<div class="cloze-modes">' +
           [
-            { lv: 0, label: '0 看全貌先理清' },
-            { lv: 1, label: '① 一阶遮关键数/词' },
-            { lv: 2, label: '② 二阶仅留首字' },
-            { lv: 3, label: '③ 三阶全遮盲背' }
+            { lv: 0, label: '0 看完整内容' },
+            { lv: 1, label: '① 空出关键词' },
+            { lv: 2, label: '② 只看开头提示' },
+            { lv: 3, label: '③ 独立默背' }
           ].map(function (m) {
             return '<button type="button" class="btn sm ' + (state.clozeLevel === m.lv ? 'primary' : '') + '" data-action="set-cloze" data-lv="' + m.lv + '">' + esc(m.label) + '</button>';
           }).join('') +
@@ -1300,7 +1298,7 @@
       '</div>';
   }
 
-  /* ==================== 8. Tab 3: 8段冲刺题库（段前微课速背 → 首刷 → 开口解释 → 乱序再刷） ==================== */
+  /* ==================== 8. Tab 3: 8段分类题库（段前导学 → 首轮练习 → 错题复述 → 乱序巩固） ==================== */
   function shuffleArray(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -1374,13 +1372,13 @@
       '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
           '<button type="button" class="btn sm" data-action="back-bank">← 返回 8 段总览</button>' +
-          '<span class="pill">' + esc(seg.dayLabel + ' · 开刷前先理清原理与记忆口诀') + '</span>' +
+          '<span class="pill">' + esc(seg.dayLabel + ' · 做题前先复习本段核心规则') + '</span>' +
         '</div>' +
 
         '<div class="tutor-ribbon">' +
           '<div class="tutor-head">' +
             '<span class="tutor-eyebrow">📖 ' + esc(seg.miniTitle) + '</span>' +
-            '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + seg.audioKey + '" data-title="' + esc(seg.title) + '">🔊 听老师 60 秒讲透本段重点</button>' +
+            '<button type="button" class="btn sm voice-btn" data-action="play-voice" data-key="' + seg.audioKey + '" data-title="' + esc(seg.title) + '">🔊 听老师讲解本段重点</button>' +
           '</div>' +
           '<div class="tutor-grid">' +
             '<div class="svg-stage">' + svgHtml + '</div>' +
@@ -1389,11 +1387,11 @@
         '</div>' +
 
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
-          '<h2 style="font-size:19px;">🧠 本段配套必背口诀热身（先遮字过一眼，做题零卡壳）</h2>' +
+          '<h2 style="font-size:19px;">🧠 本段配套考点背记卡复习</h2>' +
           '<div class="pill-row">' +
-            '<button type="button" class="btn sm ' + (state.warmupCloze === 0 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="0">看全貌</button>' +
-            '<button type="button" class="btn sm ' + (state.warmupCloze === 1 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="1">遮关键词自测</button>' +
-            '<button type="button" class="btn sm ' + (state.warmupCloze === 3 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="3">全遮盲背</button>' +
+            '<button type="button" class="btn sm ' + (state.warmupCloze === 0 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="0">0 看完整内容</button>' +
+            '<button type="button" class="btn sm ' + (state.warmupCloze === 1 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="1">① 空出关键词</button>' +
+            '<button type="button" class="btn sm ' + (state.warmupCloze === 3 ? 'primary' : '') + '" data-action="warmup-cloze" data-lv="3">③ 独立默背</button>' +
           '</div>' +
         '</div>' +
 
@@ -1414,8 +1412,8 @@
         '</div>' +
 
         '<div class="btn-row" style="justify-content:space-between;">' +
-          '<button type="button" class="btn" data-action="back-bank">稍后再刷</button>' +
-          '<button type="button" class="btn primary" data-action="start-seg" data-seg="' + seg.id + '" data-mode="first">理清背熟了 → 立刻开始本段 10 题首刷 ▶</button>' +
+          '<button type="button" class="btn" data-action="back-bank">稍后练习</button>' +
+          '<button type="button" class="btn primary" data-action="start-seg" data-seg="' + seg.id + '" data-mode="first">复习完成 → 开始本段 10 题首练 ▶</button>' +
         '</div>' +
       '</div>'
     );
@@ -1436,7 +1434,7 @@
     return (
       '<div class="card">' +
         '<div class="quiz-header">' +
-          '<span>' + esc(seg.title) + ' · ' + (state.quizMode === 'first' ? '步骤① 首刷测底' : '步骤③ 选项乱序混题再刷') + '</span>' +
+          '<span>' + esc(seg.title) + ' · ' + (state.quizMode === 'first' ? '步骤① 首轮练习' : '步骤③ 选项乱序再测') + '</span>' +
           '<span>第 ' + (state.quizIdx + 1) + ' / ' + total + ' 题 · <span class="pill">' + esc(q.tag) + '</span></span>' +
         '</div>' +
         '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
@@ -1453,8 +1451,8 @@
         (!isAnswered
           ? '<div style="margin-bottom:10px;">' +
               (state.quizHintShown
-                ? '<div class="callout warn" style="margin-top:0;"><b>💡 半步记忆线索：</b>' + fmtInline(q.hint) + '</div>'
-                : '<button type="button" class="btn sm warn" data-action="show-quiz-hint">💡 看不懂题或有点拿不准？先点我看半步记忆线索</button>') +
+                ? '<div class="callout warn" style="margin-top:0;"><b>💡 解题提示：</b>' + fmtInline(q.hint) + '</div>'
+                : '<button type="button" class="btn sm warn" data-action="show-quiz-hint">💡 需要提示？点击查看解题提示</button>') +
             '</div>'
           : '') +
 
@@ -1477,23 +1475,23 @@
 
         (isAnswered
           ? '<div class="callout ' + (isRight ? 'ok' : 'err') + '">' +
-              '<b>' + (isRight ? (state.quizHintShown ? '✓ 看线索后想对了！（已记入待强化池，等下再独立讲一遍更稳）' : '✓ 独立一次答对！') : '✗ 这题踩坑啦（已自动收进本段错题讲练池）！') + '</b>' +
+              '<b>' + (isRight ? (state.quizHintShown ? '✓ 看提示后答对了（已加入待巩固错题组，稍后独立讲一遍更扎实）' : '✓ 独立一次答对！') : '✗ 这题答错了（已自动收入本段错题订正列表）') + '</b>' +
             '</div>' +
             '<div class="deep-explain-panel">' +
               '<div class="deep-explain-row hook">' +
-                '<b>🧠 这题怎么背才不混：</b>' + fmtInline(q.hook) +
+                '<b>🧠 核心考点小结：</b>' + fmtInline(q.hook) +
               '</div>' +
               '<div class="deep-explain-row kid">' +
                 ((!isRight || state.quizKidOpen)
-                  ? '<b>👶 大白话慢动作拆解：</b><div style="margin-top:6px;white-space:pre-line;">' + fmtInline(q.kidExplain) + '</div>'
-                  : '<button type="button" class="btn sm" data-action="open-quiz-kid">👶 想看更详细的大白话比喻拆解？点我展开</button>') +
+                  ? '<b>📖 分步详细解析：</b><div style="margin-top:6px;white-space:pre-line;">' + fmtInline(q.kidExplain) + '</div>'
+                  : '<button type="button" class="btn sm" data-action="open-quiz-kid">📖 查看分步详细解析</button>') +
               '</div>' +
               (q.variant
                 ? '<div class="deep-explain-row variant">' +
-                    '<div><b>🎯 遮答案同型小追问（验真懂）：</b>' + fmtInline(q.variant.q) + '</div>' +
+                    '<div><b>🎯 同类变式追问（巩固检验）：</b>' + fmtInline(q.variant.q) + '</div>' +
                     (state.quizVariantOpen
-                      ? '<div style="margin-top:6px;font-weight:700;color:var(--ok);">揭晓：' + fmtInline(q.variant.a) + '</div>'
-                      : '<button type="button" class="btn sm" style="margin-top:8px;" data-action="open-quiz-variant">心里想好了 → 点开核对追问答案</button>') +
+                      ? '<div style="margin-top:6px;font-weight:700;color:var(--ok);">参考答案：' + fmtInline(q.variant.a) + '</div>'
+                      : '<button type="button" class="btn sm" style="margin-top:8px;" data-action="open-quiz-variant">先想出答案 → 点击核对</button>') +
                   '</div>'
                 : '') +
             '</div>' +
@@ -1513,7 +1511,7 @@
     if (!qs.length) {
       return (
         '<div class="card">' +
-          '<div class="callout ok" style="margin-top:0;">🎉 本段首刷全部独立一次做对，零错题！</div>' +
+          '<div class="callout ok" style="margin-top:0;">🎉 本段首练全部独立一次做对，没有错题！</div>' +
           '<div class="btn-row"><button type="button" class="btn primary" data-action="back-bank">返回 8 段总览</button></div>' +
         '</div>'
       );
@@ -1526,8 +1524,8 @@
     return (
       '<div class="card">' +
         '<div class="quiz-header">' +
-          '<span>步骤② 错题“当小老师”开口理清关（第 ' + (idx + 1) + ' / ' + qs.length + ' 道待讲题）</span>' +
-          '<span class="pill warn">先看口诀与线索 → 开口讲出道理 → 过同型追问</span>' +
+          '<span>步骤② 错题开口复述订正（第 ' + (idx + 1) + ' / ' + qs.length + ' 道待巩固题）</span>' +
+          '<span class="pill warn">复习考点与提示 → 开口讲清原理 → 完成同类追问</span>' +
         '</div>' +
         '<div class="q-stem">' + q.id + '. ' + fmtInline(q.stem) + '</div>' +
         (q.code
@@ -1535,8 +1533,8 @@
               q.code.split('\n').map(function (l, i) { return '<div class="code-line"><span class="ln">' + (i + 1) + '</span><span>' + esc(l) + '</span></div>'; }).join('') +
             '</div>'
           : '') +
-        '<div class="callout me"><b>🧠 先把这条巧背口诀读顺：</b>' + fmtInline(q.hook) + '</div>' +
-        '<div class="callout warn"><b>💡 半步引导提示：</b>' + fmtInline(q.hint) + '</div>' +
+        '<div class="callout me"><b>🧠 先复习本道题的考点小结：</b>' + fmtInline(q.hook) + '</div>' +
+        '<div class="callout warn"><b>💡 解题提示：</b>' + fmtInline(q.hint) + '</div>' +
         (showFull
           ? '<div class="callout ok">' +
               '<b>标准答案：' + ['A', 'B', 'C', 'D'][q.ans] + '. ' + fmtInline(q.opts[q.ans]) + '</b>' +
@@ -1544,20 +1542,20 @@
             '</div>' +
             (q.variant
               ? '<div class="callout warn">' +
-                  '<div><b>🎯 顺手过一道同型追问：</b>' + fmtInline(q.variant.q) + '</div>' +
+                  '<div><b>🎯 同类变式追问：</b>' + fmtInline(q.variant.q) + '</div>' +
                   (state.explainVariantOpen
                     ? '<div style="margin-top:6px;font-weight:700;color:var(--ok);">答案：' + fmtInline(q.variant.a) + '</div>'
-                    : '<button type="button" class="btn sm" style="margin-top:8px;" data-action="open-explain-variant">点开核对追问答案</button>') +
+                    : '<button type="button" class="btn sm" style="margin-top:8px;" data-action="open-explain-variant">点击核对追问答案</button>') +
                 '</div>'
               : '')
           : '<div class="btn-row">' +
-              '<button type="button" class="btn primary" data-action="explain-unlock" data-qid="' + q.id + '">🎤 我已开口把原理和口诀讲清楚 → 解锁完整大白话解析</button>' +
+              '<button type="button" class="btn primary" data-action="explain-unlock" data-qid="' + q.id + '">🎤 我已开口把原理讲清楚 → 查看完整解析</button>' +
             '</div>') +
         '<div class="btn-row">' +
           (idx > 0 ? '<button type="button" class="btn" data-action="explain-nav" data-val="-1">◀ 上一道</button>' : '') +
           (idx + 1 < qs.length
             ? '<button type="button" class="btn primary" data-action="explain-nav" data-val="1">下一道待讲错题 ▶</button>'
-            : '<button type="button" class="btn ok" data-action="start-seg" data-seg="' + state.activeSeg + '" data-mode="retest">全部理清了 → 开启步骤③ 选项打乱混题再刷！</button>') +
+            : '<button type="button" class="btn ok" data-action="start-seg" data-seg="' + state.activeSeg + '" data-mode="retest">全部订正完成 → 开始步骤③ 选项乱序再测 ▶</button>') +
           '<button type="button" class="btn" data-action="back-bank">返回总览</button>' +
         '</div>' +
       '</div>'
@@ -1569,10 +1567,10 @@
     return (
       '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">' +
-          '<h2>📋 全量 80 题巧背口诀与大白话拆解清单（家长抽背 / 速查版）</h2>' +
+          '<h2>📋 全部 80 题考点小结与详细解析清单</h2>' +
           '<div class="btn-row" style="margin-top:0;">' +
-            '<button type="button" class="btn sm" data-action="copy-bank">复制本段 10 题与口诀</button>' +
-            '<button type="button" class="btn sm primary" data-action="back-bank">返回 8 段训练卡</button>' +
+            '<button type="button" class="btn sm" data-action="copy-bank">复制本段 10 题与解析</button>' +
+            '<button type="button" class="btn sm primary" data-action="back-bank">返回 8 段题库</button>' +
           '</div>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:0;margin-bottom:18px;">' +
@@ -1590,7 +1588,7 @@
                   q.opts.map(function (o, i) { return '<span style="margin-right:16px;"><b>' + ['A', 'B', 'C', 'D'][i] + '.</b> ' + fmtInline(o) + '</span>'; }).join('') +
                 '</div>' +
                 '<div style="font-size:15.5px;color:var(--ok);margin-top:4px;"><b>答案：' + ['A', 'B', 'C', 'D'][q.ans] + '</b> ｜ <b>' + fmtInline(q.hook) + '</b></div>' +
-                '<div style="font-size:15px;color:var(--ink2);margin-top:4px;">大白话拆解：' + fmtInline(q.kidExplain) + '</div>' +
+                '<div style="font-size:15px;color:var(--ink2);margin-top:4px;">解析：' + fmtInline(q.kidExplain) + '</div>' +
               '</div>'
             );
           }).join('') +
@@ -1620,22 +1618,22 @@
           '<div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
               '<span class="pill">' + esc(seg.dayLabel) + ' · 10题</span>' +
-              (isFocus ? '<span class="pill err">本轨靶向重点</span>' : '') +
+              (isFocus ? '<span class="pill err">本阶段重点巩固</span>' : '') +
             '</div>' +
             '<div class="seg-title">' + esc(seg.title) + '</div>' +
             '<p class="seg-desc">' + esc(seg.desc) + '</p>' +
           '</div>' +
           '<div>' +
             '<div class="pill-row" style="margin-bottom:10px;">' +
-              (hasFirst ? '<span class="pill">首刷 ' + firstPct + '%</span>' : '<span class="pill neutral">待首刷</span>') +
-              (hasFirst && wrongCount > 0 ? '<span class="pill warn">开口讲 ' + expCount + '/' + wrongCount + '</span>' : '') +
-              (hasRetest ? '<span class="pill ok">乱序再刷 ' + retestPct + '%</span>' : '') +
+              (hasFirst ? '<span class="pill">首练 ' + firstPct + '%</span>' : '<span class="pill neutral">待首练</span>') +
+              (hasFirst && wrongCount > 0 ? '<span class="pill warn">错题复述 ' + expCount + '/' + wrongCount + '</span>' : '') +
+              (hasRetest ? '<span class="pill ok">乱序再测 ' + retestPct + '%</span>' : '') +
             '</div>' +
             '<div class="btn-row" style="margin-top:0;">' +
-              '<button type="button" class="btn sm" style="width:100%;" data-action="open-warmup" data-seg="' + seg.id + '">📖 先看段前90秒微课与速背口诀</button>' +
-              '<button type="button" class="btn sm primary" style="flex:1;" data-action="start-seg" data-seg="' + seg.id + '" data-mode="first">' + (hasFirst ? '重测首刷' : '① 首刷10题') + '</button>' +
+              '<button type="button" class="btn sm" style="width:100%;" data-action="open-warmup" data-seg="' + seg.id + '">📖 先看本段重点导学与背记卡</button>' +
+              '<button type="button" class="btn sm primary" style="flex:1;" data-action="start-seg" data-seg="' + seg.id + '" data-mode="first">' + (hasFirst ? '重做首练' : '① 首练10题') + '</button>' +
               (hasFirst && wrongCount > 0 ? '<button type="button" class="btn sm warn" data-action="start-explain" data-seg="' + seg.id + '">② 讲错题</button>' : '') +
-              (hasFirst && wrongCount > 0 ? '<button type="button" class="btn sm ok" data-action="start-seg" data-seg="' + seg.id + '" data-mode="retest">③ 乱序再刷</button>' : '') +
+              (hasFirst && wrongCount > 0 ? '<button type="button" class="btn sm ok" data-action="start-seg" data-seg="' + seg.id + '" data-mode="retest">③ 乱序再测</button>' : '') +
             '</div>' +
           '</div>' +
         '</div>'
@@ -1646,21 +1644,21 @@
       '<section class="card hero-card">' +
         '<div class="hero-copy">' +
           '<div class="pill-row" style="margin-bottom:8px;">' +
-            '<span class="pill">80 道必背母题 × 逐题巧背口诀 + 大白话拆解 + 同型追问</span>' +
-            '<span class="pill ok">再刷自动打乱 ABCD 选项防背位置</span>' +
+            '<span class="pill">80 道典型练习题 × 考点小结 + 分步解析 + 变式追问</span>' +
+            '<span class="pill ok">再测自动打乱 ABCD 选项防记位置</span>' +
           '</div>' +
-          '<h1>GESP 一级八段冲刺题库（讲 · 背 · 练一条线闭环）</h1>' +
-          '<p>每段 10 题（约 12 分钟）：先花 90 秒看<b>段前图解微课与本段速背口诀</b> → <b>① 首刷测底</b>（卡壳有半步线索、答完当场配巧背口诀与大白话拆解）→ <b>② 错题当小老师开口讲</b> → <b>③ 选项打乱混题再刷</b>。</p>' +
+          '<h1>GESP C++ 一级 · 八段 80 题分类题库</h1>' +
+          '<p>每段 10 题（约 12 分钟）：先看<b>本段重点导学与背记卡</b> → <b>① 首轮练习</b>（含提示线索、考点小结与分步解析）→ <b>② 错题开口讲清原理</b> → <b>③ 选项乱序再测</b>。</p>' +
         '</div>' +
         '<div class="hero-side">' +
-          '<button type="button" class="btn sm" data-action="open-preview">📋 查看全量 80 题口诀与解析清单</button>' +
+          '<button type="button" class="btn sm" data-action="open-preview">📋 查看全部 80 题与解析清单</button>' +
         '</div>' +
       '</section>' +
       '<div class="seg-grid">' + segCards + '</div>'
     );
   }
 
-  /* ==================== 9. Tab 4: 冲刺日历（含预留补漏空位）与报名前变化评估 ==================== */
+  /* ==================== 9. Tab 4: 学习日历（含预留补漏空位）与报名前达标评估 ==================== */
   function renderDashboardTab() {
     var meta = MEM.CHILD_LAB_META[WHO];
     var segIds = Object.keys(profile.segResults || {});
@@ -1681,13 +1679,13 @@
     var lift = (avgFirst !== null && avgRetest !== null) ? (avgRetest - avgFirst) : null;
 
     var verdictCls = 'warn';
-    var verdictText = '进度积累中：按下方日历每天推 1 段“微课巧背→首刷→开口讲→乱序再刷”，12月12–13日进隔壁《全真模考舱》闭卷考首套官方原卷检验 68 分硬线。';
+    var verdictText = '进度积累中：按下方日历每天完成 1 段“导学复习→首练→错题复述→乱序再测”，12月12–13日前往《历年真题模拟测试》闭卷完成首套官方真题，检验是否达到 68 分参考线。';
     if (doneSegs >= 6 && avgRetest !== null && avgRetest >= 85 && labsDone >= 3) {
       verdictCls = 'ok';
-      verdictText = '绿灯达标信号：8段母题乱序再刷已站稳 85%+！只要 12月12–13日《全真模考舱》闭卷实测跨过 68 分硬线，即可在 12月16日截止前放心报考！';
+      verdictText = '达标提示：8段分类题乱序再测正确率已稳定在 85%+！若 12月12–13日《历年真题模拟测试》闭卷成绩超过 68 分参考线，即可在 12月16日截止前放心报考。';
     } else if (doneSegs >= 4 && avgRetest !== null && avgRetest < 70) {
       verdictCls = 'err';
-      verdictText = '黄红提醒：解释后乱序再刷仍低于 70%，说明基础规则还在靠猜。建议先把 6 大记忆抽屉口诀背熟，不急着盲报，稳扎下一季更划算。';
+      verdictText = '巩固提醒：错题复述后乱序再测仍低于 70%，说明部分基础语法还不熟练。建议先把 6 类核心考点背记卡记牢，扎实打好基础再决定报考。';
     }
 
     var rowsHtml = BANK.SEGMENTS.map(function (seg) {
@@ -1696,12 +1694,13 @@
       var eStr = r ? (r.wrongIds.length === 0 ? '一次全对' : ((r.explainedIds || []).length + '/' + r.wrongIds.length)) : '-';
       var reStr = (r && typeof r.retestScore === 'number')
         ? (r.retestScore + '/' + r.retestTotal + ' (' + Math.round((r.retestScore / r.retestTotal) * 100) + '%)')
-        : (r && r.wrongIds.length === 0 ? '100%' : '待乱序再刷');
+        : (r && r.wrongIds.length === 0 ? '100%' : '待乱序再测');
       return '<tr><td>' + esc(seg.title) + '</td><td>' + fStr + '</td><td>' + eStr + '</td><td>' + reStr + '</td></tr>';
     }).join('');
 
     var plan = window.V2_DAILY_PLAN;
-    var todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+    var _dNow = new Date();
+    var todayIso = _dNow.getFullYear() + '-' + String(_dNow.getMonth() + 1).padStart(2, '0') + '-' + String(_dNow.getDate()).padStart(2, '0');
     var calHtml = '';
     if (plan && Array.isArray(plan.days)) {
       calHtml =
@@ -1758,32 +1757,32 @@
     return (
       '<section class="card hero-card">' +
         '<div class="hero-copy">' +
-          '<h1>' + esc(meta.name) + ' · 报名前能力跃升评估与冲刺日历</h1>' +
-          '<p>用「首刷 → 小老师开口解释 → 选项乱序再刷」的真实提分差值说话，拒绝盲目刷题假熟。</p>' +
+          '<h1>' + esc(meta.name) + ' · 学习进度评估与练习日历</h1>' +
+          '<p>通过「首轮练习 → 错题开口复述 → 选项乱序再测」的正确率对比，客观检验知识点是否真正掌握。</p>' +
         '</div>' +
         '<div class="hero-side">' +
           '<div class="btn-row" style="margin-top:0;">' +
-            '<button type="button" class="btn sm primary" data-action="copy-report">📋 一键复制今日变化战报</button>' +
-            '<button type="button" class="btn sm" data-action="reset-profile">清空当前档案测试记录</button>' +
+            '<button type="button" class="btn sm primary" data-action="copy-report">📋 复制学习进度小结</button>' +
+            '<button type="button" class="btn sm" data-action="reset-profile">重置当前档案进度</button>' +
           '</div>' +
         '</div>' +
       '</section>' +
 
       '<div class="callout ' + verdictCls + '" style="margin-top:0;margin-bottom:20px;">' +
-        '<b>🎯 报名前客观判定：</b>' + esc(verdictText) +
+        '<b>🎯 阶段评估参考：</b>' + esc(verdictText) +
       '</div>' +
 
       '<div class="kpi-grid">' +
-        '<div class="kpi-card"><div class="kpi-label">动手讲透台通关</div><div class="kpi-val">' + labsDone + ' / 4</div><div class="kpi-sub">看图解 + 动手 + 复述</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">巧背闪卡背熟数</div><div class="kpi-val">' + masteredCards + ' / 24</div><div class="kpi-sub">6 大记忆抽屉口诀</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">首刷平均正确率</div><div class="kpi-val">' + (avgFirst !== null ? avgFirst + '%' : '--') + '</div><div class="kpi-sub">已完成 ' + doneSegs + '/8 段</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">乱序再刷正确率</div><div class="kpi-val" style="color:var(--ok);">' + (avgRetest !== null ? avgRetest + '%' : '--') + '</div><div class="kpi-sub">' + (lift !== null ? (lift >= 0 ? '较首刷跃升 +' + lift + '%' : '波动 ' + lift + '%') : '验证真懂不背位置') + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">重点概念图解完成</div><div class="kpi-val">' + labsDone + ' / 4</div><div class="kpi-sub">图解 + 演示 + 复述</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">考点背记卡已掌握</div><div class="kpi-val">' + masteredCards + ' / 24</div><div class="kpi-sub">6 类核心考点背记卡</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">首练平均正确率</div><div class="kpi-val">' + (avgFirst !== null ? avgFirst + '%' : '--') + '</div><div class="kpi-sub">已完成 ' + doneSegs + '/8 段</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">乱序再测正确率</div><div class="kpi-val" style="color:var(--ok);">' + (avgRetest !== null ? avgRetest + '%' : '--') + '</div><div class="kpi-sub">' + (lift !== null ? (lift >= 0 ? '较首练提升 +' + lift + '%' : '波动 ' + lift + '%') : '验证掌握程度') + '</div></div>' +
       '</div>' +
 
       '<div class="card">' +
-        '<h2 style="margin-bottom:10px;">📊 8 段题库「首刷 → 开口解释 → 乱序再刷」明细账</h2>' +
+        '<h2 style="margin-bottom:10px;">📊 8 段分类题库「首练 → 错题复述 → 乱序再测」记录表</h2>' +
         '<table class="trace-table">' +
-          '<thead><tr><th>题库段落</th><th>① 首刷成绩</th><th>② 开口讲清</th><th>③ 乱序再刷</th></tr></thead>' +
+          '<thead><tr><th>题库段落</th><th>① 首练成绩</th><th>② 错题复述</th><th>③ 乱序再测</th></tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table>' +
       '</div>' +
@@ -1874,7 +1873,7 @@
       MODE = computeMode();
       profile = loadProfile(WHO);
       render();
-      showToast(MODE === 'test' ? '已切到家长测试沙盒（不污染孩子正式记录）' : '已切回孩子正式学习记录模式');
+      showToast(MODE === 'test' ? '已切换至家长测试模式（不计正式记录）' : '已切回孩子正式学习记录模式');
     } else if (act === 'play-voice') {
       playTeacherVoice(actEl.dataset.key, actEl.dataset.title);
     } else if (act === 'replay-audio') {
@@ -2184,31 +2183,31 @@
         if (q.code) lines.push(q.code);
         lines.push(q.opts.map(function (o, i) { return ['A', 'B', 'C', 'D'][i] + '.' + o; }).join('  '));
         lines.push('答案：' + ['A', 'B', 'C', 'D'][q.ans] + ' ｜ ' + q.hook);
-        lines.push('大白话拆解：' + q.kidExplain + '\n');
+        lines.push('解析：' + q.kidExplain + '\n');
       });
-      copyText(lines.join('\n'), '已复制本段 10 题、巧背口诀与大白话拆解！');
+      copyText(lines.join('\n'), '已复制本段 10 题与详细解析！');
     } else if (act === 'copy-report') {
       var childLabs = MEM.CHILD_LAB_META[WHO].labs;
       var lDone = childLabs.filter(function (l) { return profile.labsDone && profile.labsDone[l.id]; }).length;
       var mDone = Object.keys(profile.cardsStatus || {}).filter(function (k) { return profile.cardsStatus[k] === 'mastered'; }).length;
       var rep = [
-        '【GESP C++ 讲透巧背与八段冲刺战报 · ' + MEM.CHILD_LAB_META[WHO].name + '】',
+        '【GESP C++ 一级 · 核心考点与八段分类练习进度 · ' + MEM.CHILD_LAB_META[WHO].name + '】',
         '日期：' + new Date().toISOString().slice(0, 10) + '（模式：' + MODE + '）',
-        '动手讲透台通关：' + lDone + '/4 ｜ 巧背闪卡背熟：' + mDone + '/24',
+        '重点概念图解完成：' + lDone + '/4 ｜ 考点背记卡已掌握：' + mDone + '/24',
         '8段题库进度：'
       ];
       BANK.SEGMENTS.forEach(function (s) {
         var r = profile.segResults[s.id];
         if (r) {
-          rep.push('- ' + s.title + '：首刷 ' + r.firstScore + '/' + r.firstTotal + '，开口讲 ' + (r.explainedIds || []).length + '/' + r.wrongIds.length + '，乱序再刷 ' + (typeof r.retestScore === 'number' ? (r.retestScore + '/' + r.retestTotal) : '待测') + '，待巩固题号：[' + r.wrongIds.join(',') + ']');
+          rep.push('- ' + s.title + '：首练 ' + r.firstScore + '/' + r.firstTotal + '，错题复述 ' + (r.explainedIds || []).length + '/' + r.wrongIds.length + '，乱序再测 ' + (typeof r.retestScore === 'number' ? (r.retestScore + '/' + r.retestTotal) : '待测') + '，待巩固题号：[' + r.wrongIds.join(',') + ']');
         }
       });
-      copyText(rep.join('\n'), '已复制变化战报！');
+      copyText(rep.join('\n'), '已复制学习进度小结！');
     } else if (act === 'reset-profile') {
       profile = defaultProfile(WHO);
       saveProfile();
       playTone('tap');
-      showToast('已清空当前档案测试记录');
+      showToast('已重置当前档案进度');
       render();
     }
   });

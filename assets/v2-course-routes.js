@@ -9,24 +9,37 @@
    - 哥哥《面积实验室》（kenton_area_preview_20261107）→ apps/v2/geometry/ 图形思考课（2026-11-11，家长交办：原来教得少、光做题，重新设计成先教怎么想）
     另外加进目录的 v2 自有小项目（正式站没有，不在 data/apps.json 里）：
    - 两枚徽章诞生记 → apps/v2/badge-story/（2026-11-04，家长交办：两孩电子徽章的设计、焊接、工序、电路板、USB 编程和以后的方向，约 15 分钟）
-   - 哥哥《22 白鹭 · 四步有声背诵舱》 → apps/v2/bailu/（2026-12-07，五上第22课四抽屉画面骨架记忆法+11段内嵌真人有声背诵+三阶遮字+8组易错字默写；旧版无损备份于 apps/v2/bailu/_prev_2925be6_backup/）
-   - 两孩《GESP C++ 一级全真模考与自动批改舱》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步）
-   - 两孩《GESP C++ 一级讲透巧背与八段冲刺舱》 → apps/v2/gesp-lab/（2026-12-08，大白话SVG图解微课 + 6大记忆抽屉24张巧背闪卡三阶遮字 + 8段80题讲背练一体与选项打乱再刷 + 12月每日规划与补漏日历） */
+   - 哥哥《22 白鹭 · 四步有声背诵课》 → apps/v2/bailu/（2026-12-07，五上第22课四部分画面记忆+11段内嵌真人有声背诵+分三步默记+8组易错字默写；旧版无损备份于 apps/v2/bailu/_prev_2925be6_backup/）
+   - 两孩《GESP C++ 一级真题模拟与自动批改》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步）
+   - 两孩《GESP C++ 一级 · 核心考点与八段分类练习》 → apps/v2/gesp-lab/（2026-12-08，重点概念SVG图解 + 6类核心考点24张背记卡 + 8段80题分类练习与选项打乱重练 + 12月每日复习日历）
+   - 两孩《英数错题每日复习课》 → apps/v2/core-clinic/（2026-12-08，整理近期英数错题为哥哥7个重点、弟弟8个重点；按7天每天15-18分钟学懂1个数学重点+1个英语重点，含15组交互SVG图解与31轨真人语音） */
 var V2_EXTRA = [
-  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=kenton', title:'哥哥 · GESP C++ 讲透巧背与八段冲刺舱', displayTitle:'GESP C++ 一级 · 讲透巧背与八段冲刺舱',
-    summary:'大白话生活图解微课 + 22轨真人老师导讲 + 6大记忆抽屉巧背口诀（三阶遮字+卡壳循环抽背+双胞胎快判）+ 8段80题（逐题记忆口诀、大白话拆解、同型小追问与乱序再刷），联动12月每日补漏日历与全真模考舱。',
+  { child:'kenton', subject:'数学', subjectId:'math', file:'apps/v2/core-clinic/index.html?who=kenton&subject=math', title:'哥哥 · 英数错题每日复习课（数学与英语）', displayTitle:'英数错题每日复习课 · 数学与英语',
+    summary:'把近期数学小卷20-24与周练8/10、英语U6U7错题整理成7个重点（钝角三角形在三角形外画高与梯形定义、面积相等求高与底高同时扩大、平行线间等面积三角形与方格实际长度、组合图形审题与速度单位写法等）：每天15-18分钟学透1个数学重点+1个英语重点，配交互图解与真人语音讲解。',
     added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
-  { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=eddey', title:'弟弟 · GESP C++ 讲透巧背与八段冲刺舱', displayTitle:'GESP C++ 一级 · 讲透巧背与八段冲刺舱',
-    summary:'专攻乘号排雷、大括号围墙、循环差1与双指令收尾4站图解实验 + 6大记忆抽屉巧背口诀（三阶遮字+卡壳抽背）+ 8段80题讲背练一体（配逐题大白话拆解与乱序再刷），联动12月每日补漏日历与全真模考舱。',
+  { child:'kenton', subject:'英语', subjectId:'english', file:'apps/v2/core-clinic/index.html?who=kenton&subject=english', title:'哥哥 · 英数错题每日复习课（英语与数学）', displayTitle:'英数错题每日复习课 · 英语与数学',
+    summary:'针对U6U7错题重点讲解：didn\'t并列否定句两个动词都用原形、did疑问句动词还原与句末问号、介词后动词加-ing、taught/caught与discovered过去式拼写、were发音辨析、书信人称一致与写完逐词指读检查；配真人美音示范与隔天独立复测。',
     added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
-  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=kenton', title:'哥哥 · GESP C++ 一级全真模考舱', displayTitle:'GESP C++ 一级 · 全真模考舱',
-    summary:'3套CCF官方真题原卷（首选26年3月摸底卷、25年12月冲刺卷、26年9月复仇卷）：15单选+10判断+2道C++编程题网页直接敲代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
+  { child:'eddey', subject:'数学', subjectId:'math', file:'apps/v2/core-clinic/index.html?who=eddey&subject=math', title:'弟弟 · 英数错题每日复习课（数学与英语）', displayTitle:'英数错题每日复习课 · 数学与英语',
+    summary:'把近期数学错题整理成5个数学重点+3个英语重点（吨和千克复名数拆成两部分换算与不同单位排大小抄回原数、递等式改错每步重算与“A被B除”列式、简便计算三种常用方法与运算律名称、总数变化时分母一起变化、十位数四位分级与按顺序连线计数）：每天15-18分钟学懂1个数学重点+1个英语重点。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
+  { child:'eddey', subject:'英语', subjectId:'english', file:'apps/v2/core-clinic/index.html?who=eddey&subject=english', title:'弟弟 · 英数错题每日复习课（英语与数学）', displayTitle:'英数错题每日复习课 · 英语与数学',
+    summary:'针对U6U7错题重点讲解：阅读填表and前后填同类动作短语、同音词see与sea区分、无生命-o名词复数加-s（photos）、juice/fruit/suit中ui的发音、by+交通工具不加冠词，以及一般过去时时间词判断与Did/didn\'t后动词用原形；配真人美音示范与隔天独立复测。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
+  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=kenton', title:'哥哥 · GESP C++ 一级核心考点与八段练习', displayTitle:'GESP C++ 一级 · 核心考点与八段练习',
+    summary:'重点概念图解 + 22轨真人语音讲解 + 6类核心考点背记卡（分三步默记+易混对比练习）+ 8段80题分类练习（逐题解析、同类追问与选项打乱重做），联动12月每日复习日历与真题模拟考。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
+  { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-lab/index.html?who=eddey', title:'弟弟 · GESP C++ 一级核心考点与八段练习', displayTitle:'GESP C++ 一级 · 核心考点与八段练习',
+    summary:'包含乘法运算符*书写、大括号局部变量作用域、循环边界条件与多行输出检查4个互动演示 + 6类核心考点背记卡（分三步默记）+ 8段80题分类练习（逐题解析与选项打乱重做），联动12月每日复习日历与真题模拟考。',
+    added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
+  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=kenton', title:'哥哥 · GESP C++ 一级真题模拟考', displayTitle:'GESP C++ 一级 · 真题模拟考',
+    summary:'3套CCF官方真题原卷（26年3月卷、25年12月卷、26年9月卷）：15单选+10判断+2道C++编程题网页直接写代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'practice', period:'2026-autumn', state:'active', sourceIndex:'v2' },
-  { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=eddey', title:'弟弟 · GESP C++ 一级全真模考舱', displayTitle:'GESP C++ 一级 · 全真模考舱',
-    summary:'3套CCF官方真题原卷（首选26年3月摸底卷、25年12月冲刺卷、26年9月复仇卷）：15单选+10判断+2道C++编程题网页直接敲代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
+  { child:'eddey', subject:'编程', subjectId:'coding', file:'apps/v2/gesp-mock/index.html?who=eddey', title:'弟弟 · GESP C++ 一级真题模拟考', displayTitle:'GESP C++ 一级 · 真题模拟考',
+    summary:'3套CCF官方真题原卷（26年3月卷、25年12月卷、26年9月卷）：15单选+10判断+2道C++编程题网页直接写代码测样例、交卷10测试点自动判分，独立保存历次答卷与错题本并自动同步家长端。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'practice', period:'2026-autumn', state:'active', sourceIndex:'v2' },
-  { child:'kenton', subject:'语文', subjectId:'chinese', file:'apps/v2/bailu/index.html?who=kenton', title:'22 白鹭 · 四步有声背诵舱', displayTitle:'22 白鹭 · 四步有声背诵舱',
-    summary:'先学四抽屉画面骨架记忆法（1分26秒真人导学+部位图钉+三幅动态画），再做有声分段跟读、三阶遮字提取与8组易错字默写销号（附2页大字速看手卡PDF）。',
+  { child:'kenton', subject:'语文', subjectId:'chinese', file:'apps/v2/bailu/index.html?who=kenton', title:'22 白鹭 · 四步有声背诵课', displayTitle:'22 白鹭 · 四步有声背诵课',
+    summary:'先按课文四部分画面理清结构（1分26秒真人导读+部位点读+三幅插画），再做有声分段跟读、分三步默记与8组易错字默写巩固。',
     added:'2026-12-07', updatedAt:'2026-12-07', kind:'lesson', group:'reading', period:'2026-autumn', state:'active', sourceIndex:'v2' },
   { child:'both', subject:'综合', subjectId:'explore', file:'apps/v2/badge-story/index.html', title:'两枚徽章诞生记', displayTitle:'两枚徽章诞生记',
     summary:'哥哥《换心不换轨》、弟弟《虫洞之桥》两枚徽章是怎么设计、怎么焊、哪里没成功、下一版怎么用电路板做得更好；还有为什么插上 USB 就能写程序。8 站，约 15 分钟。',
@@ -37,7 +50,7 @@ window.V2CourseRoutes = function(catalog){
   var routed = v2Route(catalog);
   V2_EXTRA.forEach(function(extra){
     var ep = String(extra.file || '').split(/[?#]/)[0];
-    if(!routed.some(function(x){ return x && (x.child || '') === (extra.child || '') && String(x.file || '').split(/[?#]/)[0] === ep; })) routed.push(Object.assign({}, extra));
+    if(!routed.some(function(x){ return x && (x.child || '') === (extra.child || '') && (x.subjectId || '') === (extra.subjectId || '') && String(x.file || '').split(/[?#]/)[0] === ep; })) routed.push(Object.assign({}, extra));
   });
   // 和 portal-model.js 的 buildCatalog 一样：新的在前，同一天按标题
   return routed.sort(function(a, b){

@@ -1,0 +1,325 @@
+{
+  "generated": "2026-12-08",
+  "count": 31,
+  "voices": {
+    "zh": "zh-CN-XiaoxiaoNeural",
+    "en": "en-US-AriaNeural"
+  },
+  "rate": {
+    "zh": "-8%",
+    "en": "-10%"
+  },
+  "note": "全部31轨采用规范课本术语与自然日常讲解语音，实测时长有效。",
+  "items": {
+    "km1-coach": {
+      "file": "km1-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "钝角三角形夹着钝角的两条短边，它们对应的高一定画在三角形外面。动笔前先用尺把短边往外画虚线延长，再从对面顶点向延长线作垂线并标上直角符号。还要记准课本定义：三角形的高是从顶点到对边垂足之间的线段，梯形是只有一组对边平行的四边形。",
+      "bytes": 165456,
+      "seconds": 27.576,
+      "ok": true
+    },
+    "km2-coach": {
+      "file": "km2-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "两个三角形面积相等求高时，公式两边的除以二可以直接抵消，直接用已知的底乘高，再除以另一个底就行，千万别多乘一个二。遇到底和高同时扩大三倍，面积会扩大三乘三等于九倍，拿底是一、高是二的小数字代进去算一下就能验证。",
+      "bytes": 144000,
+      "seconds": 24.0,
+      "ok": true
+    },
+    "km3-coach": {
+      "file": "km3-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "在梯形和平行线里找面积相等的三角形，按两类顺序去找就不容易漏：先找等底同高的两个，再找同底等高的一个，合起来一共三个。遇到方格纸求面积，列算式前先在图旁边写出实际的厘米长度，不要把格数和厘米数混在一起相乘。",
+      "bytes": 143856,
+      "seconds": 23.976,
+      "ok": true
+    },
+    "km4-coach": {
+      "file": "km4-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "做组合图形面积题前，先拿笔把题目问的空白或阴影圈出来。算出阴影面积一百三十平方毫米后还要看清题意，用总面积四百减去一百三十才是空白面积。算分段平均数看清前三个月只乘三，写速度得数时检查复合单位，写成千米每时或米每分，中文和英文字母不要混着写。",
+      "bytes": 174096,
+      "seconds": 29.016,
+      "ok": true
+    },
+    "ke1-coach": {
+      "file": "ke1-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "一般过去时改否定句，主语后面的一个 didn't 就能管住后面两个并列的动作，两个动词都要变回原形，同时把连接词 and 改成 or，不要重复写第二个 didn't。写特殊疑问句时看到助动词 did，后面的实义动词也要变回原形，句末记得加上问号。",
+      "bytes": 147600,
+      "seconds": 24.6,
+      "ok": true
+    },
+    "ke2-coach": {
+      "file": "ke2-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "看到 of、at、in、for 这些介词，后面接动词时要加 ing 变成动名词。背不规则过去式时注意区分：原形里有字母 a 的 teach 和 catch 变成 aught；而 discover 是规则动词，先完整写好原形末尾的 er 再加 ed，不要漏掉字母。另外注意 were 的发音和 her 里的元音相同，与 where 不同。",
+      "bytes": 174240,
+      "seconds": 29.04,
+      "ok": true
+    },
+    "ke3-coach": {
+      "file": "ke3-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "写给未来的自己这封信时，开头定好对未来的自己说 you，整篇每一句的主语都要保持一致用 you，不要写到一半换回 I。表达为谁感到骄傲，固定搭配是 be proud of。写完或抄写完后，用手指指着每个单词从头读十秒钟，就能及时发现漏抄的半句话。",
+      "bytes": 149040,
+      "seconds": 24.84,
+      "ok": true
+    },
+    "em1-coach": {
+      "file": "em1-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "简便计算记住三种常用方法：第一，单独出现的公因数先补写乘一，把三项完整放进括号里；第二，看到二十二、三十三可以拆成十一的倍数来找公因数；第三，遇到二十五和一百二十五，先写出拆数配对的那一步不跳步。还要分清：全是乘号只改括号位置叫乘法结合律，有加减号拆开分别相乘再合起来才叫乘法分配律。",
+      "bytes": 200160,
+      "seconds": 33.36,
+      "ok": true
+    },
+    "em2-coach": {
+      "file": "em2-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "记住常用算式四百除以二十五等于十六。做递等式和带余数除法时，只要改动了其中一个数，下面每一步和验算都要从头重新算一遍。每算完一步先估一下得数大小，比如减法得数一定比被减数小。做文字题先看有没有被字，写着四十六被谁除，四十六就是被除数，要写在除号最前面。",
+      "bytes": 181008,
+      "seconds": 30.168,
+      "ok": true
+    },
+    "em3-coach": {
+      "file": "em3-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "吨和千克的复名数换算可以分成两部分来算：十吨五百一十千克，先把整吨的十吨换算成一万千克，再加上原本的五百一十千克，合起来是一万零五百一十千克，不要在原来的错数后面随便添零。多个不同单位排大小时，先在每个数上方统一写成千克方便比较，最后往横线上填答案时一定要抄回题目原来的数和单位。",
+      "bytes": 189504,
+      "seconds": 31.584,
+      "ok": true
+    },
+    "em4-coach": {
+      "file": "em4-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "二十匹马里有十五匹白马，又新跑来一匹白马时，白马的数量加一变成十六，马的总数也跟着加一变成二十一，所以白马占总数的二十一分之十六，分母一定要记得一起加一。遇到七分之三的分子加上六，先算三加六等于九，分子扩大到原来的三倍，分母也要同时乘三变成二十一。",
+      "bytes": 170064,
+      "seconds": 28.344,
+      "ok": true
+    },
+    "em5-coach": {
+      "file": "em5-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "写十位数求近似数时，先按四位一级画好分级线数够十个数位。四舍五入后约等于七十三亿，求五入的最小数时，亿级写七十二，千万位填五已经满五进一，后面七个数位全部填零就是最小。数五个点能连几条直线时，从第一个点开始按顺序往后连，四加三加二加一等于十条。遇到比五倍少二十米反求一倍量，先加上二十凑成整五倍，再除以五。",
+      "bytes": 220464,
+      "seconds": 36.744,
+      "ok": true
+    },
+    "ee1-coach": {
+      "file": "ee1-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "做英语阅读填表看到连接词 and 时，前后两部分词性要一致：and 前面是动词短语 swim in the sea，后面也要回到原文同一句里找第二个并列的动作短语 make sandcastles，不要只抄句尾的名词。另外注意区分同音词：两个 e 的 see 表示用眼睛看见，中间是 a 的 sea 才是大海。",
+      "bytes": 158688,
+      "seconds": 26.448,
+      "ok": true
+    },
+    "ee2-coach": {
+      "file": "ee2-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "像 photo、piano、zoo 这类没有生命的以字母 o 结尾的名词，变复数时直接在词尾加 s，不要多加字母 e。语音题记住字母组合 ui 在 juice、fruit、suit 这三个词里都发长音 u，而在 biscuit 里发短音 i。表示乘坐某种交通工具，单数名词前没有冠词时直接用介词 by，比如 by boat。",
+      "bytes": 178704,
+      "seconds": 29.784,
+      "ok": true
+    },
+    "ee3-coach": {
+      "file": "ee3-coach.mp3",
+      "lang": "zh",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-8%",
+      "text": "做时态题第一步先在句中圈出时间词：看到 every summer 表示经常发生，用一般现在时；看到 yesterday、last week、ago 表示过去发生，肯定句里动词要用过去式，比如 take 变 took，study 变 studied。只要句子里出现了助动词 Did 或 didn't，后面的动词就要变回原形。",
+      "bytes": 163152,
+      "seconds": 27.192,
+      "ok": true
+    },
+    "ke1-s1": {
+      "file": "ke1-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "They didn't film me or give me tips.",
+      "bytes": 19872,
+      "seconds": 3.312,
+      "ok": true
+    },
+    "ke1-s2": {
+      "file": "ke1-s2.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "He didn't sing or dance at the party.",
+      "bytes": 19296,
+      "seconds": 3.216,
+      "ok": true
+    },
+    "ke1-s3": {
+      "file": "ke1-s3.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "What did he say? Where there is a will, there is a way.",
+      "bytes": 31680,
+      "seconds": 5.28,
+      "ok": true
+    },
+    "ke2-s1": {
+      "file": "ke2-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "Tom is afraid of failing, so he tries again and again.",
+      "bytes": 27648,
+      "seconds": 4.608,
+      "ok": true
+    },
+    "ke2-s2": {
+      "file": "ke2-s2.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "She is good at drawing and interested in reading.",
+      "bytes": 22752,
+      "seconds": 3.792,
+      "ok": true
+    },
+    "ke2-s3": {
+      "file": "ke2-s3.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "When I was little, my mum taught me how to read and write.",
+      "bytes": 26208,
+      "seconds": 4.368,
+      "ok": true
+    },
+    "ke2-s4": {
+      "file": "ke2-s4.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "Newton thought hard and discovered the law of gravity. Where were you?",
+      "bytes": 35136,
+      "seconds": 5.856,
+      "ok": true
+    },
+    "ke3-s1": {
+      "file": "ke3-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "Dear future me, you work hard every day. I am proud of you! Never give up storytelling.",
+      "bytes": 52128,
+      "seconds": 8.688,
+      "ok": true
+    },
+    "ee1-s1": {
+      "file": "ee1-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "We climb the Great Wall and see red and yellow leaves.",
+      "bytes": 25200,
+      "seconds": 4.2,
+      "ok": true
+    },
+    "ee1-s2": {
+      "file": "ee1-s2.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "We swim in the clear blue sea and make sandcastles on the beach.",
+      "bytes": 28800,
+      "seconds": 4.8,
+      "ok": true
+    },
+    "ee1-s3": {
+      "file": "ee1-s3.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "See the red leaves with your eyes, and swim in the blue sea.",
+      "bytes": 28080,
+      "seconds": 4.68,
+      "ok": true
+    },
+    "ee2-s1": {
+      "file": "ee2-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "We take photos at the zoo and play the pianos.",
+      "bytes": 24048,
+      "seconds": 4.008,
+      "ok": true
+    },
+    "ee2-s2": {
+      "file": "ee2-s2.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "Drink fruit juice in a suit, and eat a biscuit.",
+      "bytes": 23472,
+      "seconds": 3.912,
+      "ok": true
+    },
+    "ee2-s3": {
+      "file": "ee2-s3.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "People in Venice go around by boat, or sit in a boat.",
+      "bytes": 27504,
+      "seconds": 4.584,
+      "ok": true
+    },
+    "ee3-s1": {
+      "file": "ee3-s1.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "He takes photos every summer, and he took photos yesterday.",
+      "bytes": 29232,
+      "seconds": 4.872,
+      "ok": true
+    },
+    "ee3-s2": {
+      "file": "ee3-s2.mp3",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "rate": "-10%",
+      "text": "Did she study English last night? No, she didn't study last night.",
+      "bytes": 38160,
+      "seconds": 6.36,
+      "ok": true
+    }
+  }
+}

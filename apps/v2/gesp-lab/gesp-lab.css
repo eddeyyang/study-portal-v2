@@ -1,9 +1,9 @@
-/* GESP C++ 一级 · 讲透巧背与八段冲刺舱（Study Portal V2 旗舰雅致设计系统）
-   铁律：
+/* GESP C++ 一级 · 核心考点与八段分类练习（Study Portal V2 设计样式）
+   设计规范：
    - 严禁高饱和刺眼金与荧光紫、严禁暗沉灰绿
    - 三套护眼色盘一键切换：米宣 #FAF7F2 / 晴空冷钢 #F3F6FB / 暖杏柔光 #FAF3EE
    - 双孩物理隔离：哥哥 Kenton 青蓝 #2F7078 (#E7F1F2) / 弟弟 Eddey 陶土珊瑚 #B45E40 (#F7EAE4)
-   - 字号铁律：全站严格 >= 14px，正文 18px，题干 20px，代码 16px，英文/数字字体置前防全角撇号豁口
+   - 字号规范：全站严格 >= 14px，正文 18px，题干 20px，代码 16px，英文/数字字体置前防全角撇号豁口
 */
 
 :root {
@@ -132,7 +132,7 @@ a {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.92em;
+  font-size: max(0.92em, 15px);
   background: var(--paper-soft);
   padding: 2px 6px;
   border-radius: 6px;
@@ -984,7 +984,7 @@ code {
   flex: none;
 }
 
-/* ==================== Tab 2: 巧背闪卡舱 (6 Memory Drawers & 3-Tier Cloze) ==================== */
+/* ==================== Tab 2: 6类核心考点背记卡 ==================== */
 .drawer-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1299,7 +1299,7 @@ code {
   color: #FFFFFF;
 }
 
-/* 逐题「怎么背 + 看不懂拆开讲 + 同型小追问」三合一助教抽屉 */
+/* 逐题「记忆要点 + 分步解析 + 同类小追问」展开面板 */
 .deep-explain-panel {
   margin-top: 16px;
   border-radius: 15px;

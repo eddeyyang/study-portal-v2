@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FAF7F2">
-<title>GESP C++ 一级 · 讲透巧背与八段冲刺舱</title>
+<title>GESP C++ 一级 · 核心考点与八段分类练习</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="gesp-lab.css">
 </head>
@@ -15,23 +15,23 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
   </a>
   <div class="crumb">
-    <b id="crumbTitle">GESP C++ 一级 · 讲透巧背与八段冲刺舱</b>
-    <small id="crumbSub">大白话图解微课 · 6大记忆抽屉巧背口诀 · 8段80题讲背练闭环</small>
+    <b id="crumbTitle">GESP C++ 一级 · 核心考点与八段分类练习</b>
+    <small id="crumbSub">图解重点概念 · 6类考点背记卡 · 8段80题分类巩固</small>
   </div>
 
   <div class="top-tools">
     <button type="button" class="top-pill" id="themeBtn" data-action="cycle-theme" title="切换护眼纸色">
       纸色：<span id="themeLabel">米宣</span>
     </button>
-    <button type="button" class="top-pill" id="voiceBtn" data-action="toggle-sound" aria-pressed="true" title="开关真人导讲与轻叩音效">
+    <button type="button" class="top-pill" id="voiceBtn" data-action="toggle-sound" aria-pressed="true" title="开关真人讲解与按键音效">
       声音：<span id="soundLabel">开</span>
     </button>
-    <button type="button" class="top-pill test-btn" id="testToggleBtn" data-action="toggle-parent-test" aria-pressed="false" title="切换家长测试沙盒">
+    <button type="button" class="top-pill test-btn" id="testToggleBtn" data-action="toggle-parent-test" aria-pressed="false" title="切换家长测试模式（不计正式记录）">
       测试开关
     </button>
   </div>
 
-  <span class="testtag hide" id="testTag">家长测试·不计正式记录</span>
+  <span class="testtag hide" id="testTag">家长测试模式（不计正式记录）</span>
 
   <div class="who-switch" role="tablist" aria-label="切换孩子独立档案">
     <button type="button" class="who-btn active" id="whoKentonBtn" data-action="switch-who" data-who="kenton" role="tab" aria-selected="true">
@@ -46,33 +46,33 @@
 <div class="subnav-bar">
   <nav class="main-tabs" aria-label="主学习板块">
     <button type="button" class="main-tab active" data-go="labs">
-      <span class="tab-step">1</span> 动手讲透台 <span class="tab-badge" id="badgeLabs">0/4</span>
+      <span class="tab-step">1</span> 重点概念图解 <span class="tab-badge" id="badgeLabs">0/4</span>
     </button>
     <button type="button" class="main-tab" data-go="memory">
-      <span class="tab-step">2</span> 巧背闪卡舱 <span class="tab-badge" id="badgeMem">6抽屉</span>
+      <span class="tab-step">2</span> 6类考点背记卡 <span class="tab-badge" id="badgeMem">6类</span>
     </button>
     <button type="button" class="main-tab" data-go="bank">
-      <span class="tab-step">3</span> 8段冲刺题库 <span class="tab-badge" id="badgeBank">0/8段</span>
+      <span class="tab-step">3</span> 8段分类题库 <span class="tab-badge" id="badgeBank">0/8段</span>
     </button>
     <button type="button" class="main-tab" data-go="dashboard">
-      <span class="tab-step">4</span> 冲刺日历与评估 <span class="tab-badge" id="badgeDash">规划</span>
+      <span class="tab-step">4</span> 学习日历与评估 <span class="tab-badge" id="badgeDash">规划</span>
     </button>
   </nav>
 </div>
 
 <main class="shell" id="appRoot" aria-live="polite">
   <div class="card loading-card">
-    <p>正在装载 GESP C++ 图解微课、六大记忆抽屉与 80 道冲刺母题……</p>
+    <p>正在加载 GESP C++ 一级重点概念图解、6类考点背记卡与 80 道分类练习题……</p>
   </div>
 </main>
 
-<!-- 真人老师语音导讲固定轻巧播放条（仅在点播语音时浮现，不遮挡操作） -->
+<!-- 真人老师语音讲解固定播放条（仅在点播语音时浮现，不遮挡操作） -->
 <div class="audio-dock hide" id="audioDock" role="region" aria-label="老师语音讲解播放器">
   <div class="audio-dock-inner">
     <span class="audio-pulse" aria-hidden="true"></span>
     <div class="audio-meta">
-      <b id="audioDockTitle">老师大白话导讲中</b>
-      <small id="audioDockSub">真人神经网络语音 · 边听边看图更易懂</small>
+      <b id="audioDockTitle">老师语音讲解中</b>
+      <small id="audioDockSub">真人语音讲解 · 边听边看图解</small>
     </div>
     <button type="button" class="btn sm ghost" data-action="replay-audio">重听</button>
     <button type="button" class="btn sm" data-action="stop-audio">停止 ✕</button>
@@ -83,7 +83,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript>
-  <p style="padding:24px;font-size:18px">请开启浏览器 JavaScript 以运行 C++ 互动实验、三阶遮字闪卡与 8 段冲刺训练。</p>
+  <p style="padding:24px;font-size:18px">请开启浏览器 JavaScript 以运行 C++ 互动图解、分三步默记背记卡与 8 段分类练习。</p>
 </noscript>
 
 <script src="../../../assets/v2-records.js" defer></script>

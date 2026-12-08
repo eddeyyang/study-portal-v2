@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>英数错题每日复习课</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="clinic.css">
+</head>
+<body data-who="kenton">
+
+<header class="top" id="topBar">
+  <a class="ib" id="backLink" href="../../../today.html?who=kenton" aria-label="返回家庭学习室" title="返回学习室">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div class="crumb">
+    <b id="crumbTitle">英数错题每日复习课</b>
+    <small id="crumbSub">每天 15–18 分钟学懂 1 个数学重点 + 1 个英语重点</small>
+  </div>
+
+  <div class="top-tools">
+    <button type="button" class="top-pill stop-pill hide" id="topStopBtn" data-action="stop-audio" aria-label="停止播放语音">
+      ■ 停音
+    </button>
+    <button type="button" class="top-pill test-pill" id="testToggleBtn" data-action="toggle-test" aria-pressed="false" title="切换家长测试模式（不计正式记录）">
+      测试开关
+    </button>
+  </div>
+
+  <span class="testtag hide" id="testTag">家长测试模式（不计正式记录）</span>
+
+  <div class="who-switch" role="tablist" aria-label="切换独立学习档案">
+    <button type="button" class="who-btn active" id="whoKentonBtn" data-action="switch-who" data-who="kenton" role="tab" aria-selected="true">
+      <i>哥</i><span>Kenton</span>
+    </button>
+    <button type="button" class="who-btn" id="whoEddeyBtn" data-action="switch-who" data-who="eddey" role="tab" aria-selected="false">
+      <i>弟</i><span>Eddey</span>
+    </button>
+  </div>
+</header>
+
+<div class="subnav-wrap">
+  <nav class="main-tabs" id="mainTabs" aria-label="功能导航">
+    <button type="button" class="main-tab active" data-go="plan">
+      <span class="tab-num">1</span> 每日计划 <span class="tab-badge" id="badgePlan">第1天</span>
+    </button>
+    <button type="button" class="main-tab" data-go="lesson">
+      <span class="tab-num">2</span> 重点讲解 <span class="tab-badge" id="badgeLesson">四步</span>
+    </button>
+    <button type="button" class="main-tab" data-go="map">
+      <span class="tab-num">3</span> 全部重点 <span class="tab-badge" id="badgeMap">0/7</span>
+    </button>
+    <button type="button" class="main-tab" data-go="exam">
+      <span class="tab-num">4</span> 综合测验 <span class="tab-badge" id="badgeExam">测验</span>
+    </button>
+  </nav>
+</div>
+
+<main class="shell" id="appRoot" aria-live="polite">
+  <section class="card loading-card">
+    <p>正在加载近期英语和数学错题分析、互动图解与每日复习计划……</p>
+  </section>
+</main>
+
+<div class="audio-dock hide" id="audioDock" role="region" aria-label="老师语音讲解条">
+  <div class="audio-dock-inner">
+    <span class="audio-dot" aria-hidden="true"></span>
+    <div class="audio-meta">
+      <b id="audioDockTitle">老师语音讲解中</b>
+      <small id="audioDockSub">真人发音 · 边听边看图一步步学懂</small>
+    </div>
+    <button type="button" class="btn sm ghost" data-action="replay-audio">重听</button>
+    <button type="button" class="btn sm seal" data-action="stop-audio">停止 ✕</button>
+  </div>
+</div>
+
+<audio id="clinicAudio" preload="none" playsinline></audio>
+<input type="file" id="importFileInput" class="hide" accept=".json,application/json" aria-hidden="true" tabindex="-1">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;font-size:18px">请开启浏览器 JavaScript 以使用互动图解讲解、真人朗读与错题巩固练习。</p>
+</noscript>
+
+<script src="../../../assets/v2-records.js" defer></script>
+<script src="../../../data/v2-daily-plan.js" defer></script>
+<script src="kenton-data.js" defer></script>
+<script src="eddey-data.js" defer></script>
+<script src="diagrams.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
