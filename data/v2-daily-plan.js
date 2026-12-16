@@ -571,7 +571,7 @@ window.V2_DAILY_PLAN = {
             minutes: 15,
             duration: "约15分钟",
             plannedTopic: "【C++ 王冠模拟题讲透】长故事题先看输入输出与样例反推算式、小数误差 fabs(a*19.32-b)<1e-6 与单步变量追踪练习",
-            filledNote: "分四站做完后，记得去右下角自由试数抽屉输入 12.3 和 237.636 看一遍小数尾差对比。",
+            filledNote: "分四站做完后，可点顶栏“试数 · 疑问”自由输入 12.3 和 237.636 对比小数尾差。",
             goal: "能独立说出长题剥壳三步，并默写出 #include <cmath> 与 fabs(...) < 1e-6 判断句。",
             status: "ready",
             href: "apps/v2/kings-crown-cpp/index.html?who=kenton"

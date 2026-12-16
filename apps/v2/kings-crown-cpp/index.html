@@ -2,450 +2,2857 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF9F5">
-<title>阿基米德与国王王冠 · C++ 长题审题与浮点数比较</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<title>阿基米德与国王王冠 · C++ 长题审题与浮点数误差比较</title>
+<style>
+:root {
+--bg: #FBF9F5;
+--bg-warm: #F4EFE6;
+--bg-stage: #F7F3EB;
+--surface: #FFFFFF;
+--ink: #1C252E;
+--ink-secondary: #4E5B68;
+--line: rgba(28, 37, 46, 0.12);
+--line-strong: rgba(28, 37, 46, 0.24);
+
+--indigo: #18588E;
+--indigo-deep: #103F68;
+--indigo-tint: #E8F1F8;
+
+--vermilion: #D94E28;
+--vermilion-tint: #FCEEE9;
+
+--pine: #1E6B52;
+--pine-tint: #E6F4EE;
+
+--amber-crown: #C87A28;
+--amber-tint: #FBF1E3;
+
+--code-bg: #18212B;
+--code-line: #263445;
+--code-ink: #F3F6FA;
+--code-dim: #97A7BA;
+
+--font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+--font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+*, *::before, *::after {
+box-sizing: border-box;
+}
+
+html {
+scrollbar-gutter: stable;
+-webkit-text-size-adjust: 100%;
+scroll-behavior: smooth;
+container-type: scroll-state;
+}
+
+body {
+margin: 0;
+padding: 0 0 96px;
+background-color: var(--bg);
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.026'/%3E%3C/svg%3E");
+color: var(--ink);
+font-family: var(--font-sans);
+font-size: 19px;
+line-height: 1.72;
+text-wrap: pretty;
+overflow-x: clip;
+-webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+margin: 0;
+font-weight: 700;
+line-height: 1.32;
+text-wrap: balance;
+letter-spacing: 0.01em;
+}
+
+p {
+margin: 0 0 12px;
+}
+
+button, input, select {
+font: inherit;
+color: inherit;
+}
+
+button {
+cursor: pointer;
+touch-action: manipulation;
+}
+
+code, pre {
+font-family: var(--font-mono);
+}
+
+code {
+font-size: 16px;
+background: var(--bg-warm);
+border-bottom: 1px solid var(--line-strong);
+padding: 1px 6px;
+border-radius: 4px;
+}
+
+.tnum {
+font-variant-numeric: tabular-nums;
+}
+
+[hidden] {
+display: none !important;
+}
+
+:focus-visible {
+outline: 2.5px solid var(--indigo);
+outline-offset: 2px;
+}
+
+/* Quiet 68px Single-Line Top Bar */
+.topbar {
+position: sticky;
+top: 0;
+z-index: 50;
+height: 68px;
+background: rgba(251, 249, 245, 0.93);
+backdrop-filter: blur(10px);
+border-bottom: 1px solid var(--line);
+transition: transform 0.24s ease;
+}
+
+@container scroll-state((scrolled: bottom) and (scrollable: top)) {
+.topbar {
+transform: translateY(-100%);
+}
+}
+
+.topbar.auto-hide:not(:focus-within) {
+transform: translateY(-100%);
+}
+
+.topbar-inner {
+max-width: 1220px;
+height: 100%;
+margin: 0 auto;
+padding: 0 24px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+}
+
+.brand-group {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
+}
+
+.back-portal-link {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+font-size: 14px;
+font-weight: 600;
+color: var(--indigo);
+text-decoration: none;
+padding: 5px 10px;
+border-radius: 6px;
+corner-shape: squircle;
+border: 1px solid var(--line-strong);
+background: var(--surface);
+white-space: nowrap;
+flex-shrink: 0;
+transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.back-portal-link:hover {
+background: var(--indigo-tint);
+border-color: var(--indigo);
+}
+
+.brand-title {
+font-size: 18px;
+font-weight: 700;
+white-space: nowrap;
+}
+
+.brand-sub {
+font-size: 14px;
+color: var(--ink-secondary);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.station-nav {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+
+.nav-step {
+background: transparent;
+border: none;
+padding: 8px 12px;
+border-radius: 6px;
+corner-shape: squircle;
+font-size: 15px;
+font-weight: 600;
+color: var(--ink-secondary);
+display: inline-flex;
+align-items: center;
+gap: 6px;
+transition: background-color 0.16s ease, color 0.16s ease;
+white-space: nowrap;
+}
+
+.nav-step:hover {
+background: var(--bg-warm);
+color: var(--ink);
+}
+
+.nav-step[aria-current="step"] {
+background: var(--indigo-tint);
+color: var(--indigo);
+}
+
+.nav-step .step-dot {
+width: 20px;
+height: 20px;
+border-radius: 50%;
+font-size: 14px;
+line-height: 20px;
+text-align: center;
+background: rgba(28, 37, 46, 0.08);
+color: var(--ink);
+font-variant-numeric: tabular-nums;
+}
+
+.nav-step[aria-current="step"] .step-dot {
+background: var(--indigo);
+color: #FFFFFF;
+}
+
+.nav-step.is-done .step-dot {
+background: var(--pine);
+color: #FFFFFF;
+}
+
+.top-tools {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+}
+
+.icon-btn {
+width: 38px;
+height: 38px;
+border: 1px solid var(--line-strong);
+background: transparent;
+border-radius: 8px;
+corner-shape: squircle;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--ink);
+transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-btn:hover {
+background: var(--bg-warm);
+border-color: var(--indigo);
+}
+
+.icon-btn[aria-pressed="false"] {
+color: var(--ink-secondary);
+}
+
+.mode-tag {
+font-size: 14px;
+color: var(--ink-secondary);
+padding: 4px 10px;
+border-left: 1px solid var(--line);
+white-space: nowrap;
+}
+
+/* Open-Canvas Main Container */
+.canvas-wrap {
+max-width: 1220px;
+margin: 0 auto;
+padding: 28px 24px 40px;
+}
+
+/* Exam 20-Second Speed Strip on Screen 1 */
+.speed-strip {
+display: grid;
+grid-template-columns: auto 1fr;
+align-items: baseline;
+gap: 18px;
+padding: 0 0 22px;
+margin-bottom: 28px;
+border-bottom: 1px solid var(--line-strong);
+}
+
+.speed-badge {
+font-size: 14px;
+font-weight: 700;
+color: var(--indigo);
+background: var(--indigo-tint);
+padding: 4px 10px;
+border-radius: 6px;
+white-space: nowrap;
+}
+
+.speed-steps {
+display: flex;
+flex-wrap: wrap;
+gap: 10px 26px;
+font-size: 17px;
+line-height: 1.55;
+color: var(--ink);
+}
+
+.speed-steps span b {
+color: var(--indigo-deep);
+}
+
+/* Station Header (No Box Wrapping) */
+.station-panel {
+animation: fadeSlide 0.22s ease;
+}
+
+@keyframes fadeSlide {
+from { opacity: 0; transform: translateY(4px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.station-head {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px 24px;
+margin-bottom: 24px;
+}
+
+.station-kicker {
+font-size: 14px;
+font-weight: 700;
+color: var(--indigo);
+letter-spacing: 0.04em;
+display: block;
+margin-bottom: 4px;
+}
+
+.station-headline {
+font-size: 26px;
+color: var(--ink);
+}
+
+.key-takeaway {
+font-size: 18px;
+color: var(--ink);
+padding-left: 14px;
+border-left: 3px solid var(--vermilion);
+max-width: 520px;
+}
+
+.key-takeaway strong {
+color: var(--vermilion);
+font-weight: 700;
+margin-right: 6px;
+}
+
+.voice-pill {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+margin-left: 8px;
+padding: 3px 10px;
+border-radius: 999px;
+border: 1px solid var(--line-strong);
+background: var(--surface);
+color: var(--indigo);
+font-size: 14px;
+font-weight: 600;
+vertical-align: middle;
+white-space: nowrap;
+transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.voice-pill:hover,
+.voice-pill.is-playing {
+background: var(--indigo-tint);
+border-color: var(--indigo);
+}
+
+/* Color-Coded Ciechanowski Tokens */
+.tok-a {
+color: var(--indigo-deep);
+background: var(--indigo-tint);
+padding: 1px 7px;
+border-radius: 4px;
+font-weight: 600;
+}
+
+.tok-b {
+color: var(--pine);
+background: var(--pine-tint);
+padding: 1px 7px;
+border-radius: 4px;
+font-weight: 600;
+}
+
+.tok-k {
+color: var(--vermilion);
+background: var(--vermilion-tint);
+padding: 1px 7px;
+border-radius: 4px;
+font-weight: 600;
+}
+
+/* Tangle Scrubbable Number */
+.tangle-num {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+color: var(--indigo);
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+border-bottom: 2px dashed var(--indigo);
+cursor: ew-resize;
+user-select: none;
+touch-action: none;
+padding: 0 4px;
+}
+
+.tangle-num:hover {
+background: var(--indigo-tint);
+}
+
+/* Station 1 Asymmetric 3:7 / 5.5:6.5 Open Split */
+.split-stage {
+display: grid;
+grid-template-columns: 1.05fr 0.95fr;
+gap: 36px;
+align-items: start;
+}
+
+/* Segmented Action Bar (Max 3 Direct Controls) */
+.control-bar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 10px;
+margin-bottom: 18px;
+flex-wrap: balance;
+}
+
+.action-btn {
+border: 1px solid var(--line-strong);
+background: var(--surface);
+padding: 9px 16px;
+border-radius: 8px;
+corner-shape: squircle;
+font-size: 16px;
+font-weight: 600;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+transition: all 0.15s ease;
+}
+
+.action-btn:hover {
+border-color: var(--indigo);
+color: var(--indigo);
+}
+
+.action-btn.is-active {
+background: var(--indigo);
+border-color: var(--indigo);
+color: #FFFFFF;
+}
+
+.action-btn.is-done-step {
+background: var(--pine-tint);
+border-color: var(--pine);
+color: var(--pine);
+}
+
+.reset-link {
+background: transparent;
+border: none;
+color: var(--ink-secondary);
+font-size: 15px;
+text-decoration: underline;
+text-underline-offset: 4px;
+padding: 6px 8px;
+}
+
+.reset-link:hover {
+color: var(--ink);
+}
+
+/* Original Problem Sheet (Open Editorial Typography, No Nested Cards) */
+.problem-sheet {
+border-top: 1.5px solid var(--ink);
+border-bottom: 1px solid var(--line-strong);
+padding: 20px 0;
+}
+
+.story-fluff {
+transition: opacity 0.28s ease, max-height 0.32s ease, margin 0.28s ease;
+max-height: 900px;
+overflow: hidden;
+}
+
+.story-fluff.is-stripped {
+opacity: 0.32;
+text-decoration: line-through;
+text-decoration-color: var(--vermilion);
+max-height: 76px;
+position: relative;
+mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0));
+-webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0));
+}
+
+.formula-distractor {
+padding: 10px 14px;
+margin: 10px 0 14px;
+background: var(--bg-warm);
+border-left: 2px solid var(--line-strong);
+font-size: 17px;
+transition: opacity 0.25s ease;
+}
+
+.formula-distractor.is-stripped {
+opacity: 0.34;
+text-decoration: line-through;
+text-decoration-color: var(--vermilion);
+}
+
+.core-spec {
+padding-top: 12px;
+border-top: 1px dashed var(--line-strong);
+}
+
+.core-spec.is-spotlight {
+background: rgba(232, 241, 248, 0.45);
+padding: 14px 16px;
+border-radius: 8px;
+border-top: none;
+border-left: 3px solid var(--indigo);
+}
+
+.spec-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+margin-top: 12px;
+padding-top: 12px;
+border-top: 1px solid var(--line);
+}
+
+.sample-pre {
+margin: 6px 0 0;
+padding: 10px 12px;
+background: var(--bg-stage);
+border-radius: 6px;
+font-size: 15px;
+line-height: 1.55;
+overflow-x: auto;
+}
+
+.sample-explain {
+margin-top: 14px;
+font-size: 16px;
+color: var(--ink-secondary);
+}
+
+.sample-explain.is-formula-lit {
+background: var(--vermilion-tint);
+color: var(--ink);
+padding: 12px 14px;
+border-radius: 8px;
+border-left: 3px solid var(--vermilion);
+}
+
+.stripped-summary {
+margin-top: 16px;
+padding: 14px 16px;
+background: var(--pine-tint);
+border-left: 3px solid var(--pine);
+border-radius: 6px;
+font-size: 17px;
+}
+
+/* Interactive Water-Displacement Physics Stage */
+.physics-workspace {
+position: sticky;
+top: 84px;
+background: var(--bg-stage);
+border: 1px solid var(--line-strong);
+border-radius: 8px;
+corner-shape: squircle;
+padding: 18px 20px 20px;
+}
+
+.stage-top-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 12px;
+flex-wrap: wrap;
+}
+
+.seg-switch {
+display: inline-flex;
+background: var(--bg-warm);
+border: 1px solid var(--line-strong);
+border-radius: 8px;
+padding: 3px;
+}
+
+.seg-switch button {
+border: none;
+background: transparent;
+padding: 6px 14px;
+border-radius: 6px;
+font-size: 15px;
+font-weight: 600;
+color: var(--ink-secondary);
+}
+
+.seg-switch button[aria-selected="true"] {
+background: var(--surface);
+color: var(--ink);
+box-shadow: 0 1px 3px rgba(28, 37, 46, 0.08);
+}
+
+.water-canvas-box {
+width: 100%;
+aspect-ratio: 16 / 10.5;
+position: relative;
+touch-action: none;
+overscroll-behavior: contain;
+user-select: none;
+}
+
+#crownCanvas {
+width: 100%;
+height: 100%;
+display: block;
+cursor: grab;
+}
+
+#crownCanvas:active {
+cursor: grabbing;
+}
+
+.live-equation-bar {
+margin-top: 14px;
+padding-top: 14px;
+border-top: 1px solid var(--line);
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+justify-content: space-between;
+gap: 10px;
+font-size: 17px;
+}
+
+/* Station 2: Floating-Point Tail-Error Magnifier & 1e-6 Ruler */
+.preset-bar {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 24px;
+}
+
+.magnifier-stage {
+background: var(--bg-stage);
+border-top: 1.5px solid var(--ink);
+border-bottom: 1px solid var(--line-strong);
+padding: 24px 20px;
+margin-bottom: 28px;
+}
+
+.digit-strip-label {
+font-size: 15px;
+color: var(--ink-secondary);
+margin-bottom: 10px;
+display: flex;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 8px;
+}
+
+.digit-track {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 2px;
+font-family: var(--font-mono);
+font-size: 22px;
+font-weight: 700;
+padding: 14px 16px;
+background: var(--surface);
+border: 1px solid var(--line-strong);
+border-radius: 8px;
+overflow-x: auto;
+}
+
+.digit-cell {
+padding: 3px 5px;
+border-radius: 4px;
+font-variant-numeric: tabular-nums;
+}
+
+.digit-cell.is-clean {
+color: var(--ink);
+}
+
+.digit-cell.is-zero-pad {
+color: var(--ink-secondary);
+opacity: 0.65;
+}
+
+.digit-cell.is-tail-noise {
+background: var(--vermilion-tint);
+color: var(--vermilion);
+border: 1.5px solid var(--vermilion);
+}
+
+.compare-columns {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0;
+margin-top: 22px;
+border-top: 1px solid var(--line-strong);
+}
+
+.compare-col {
+padding: 20px 20px 8px 0;
+}
+
+.compare-col + .compare-col {
+padding: 20px 0 8px 24px;
+border-left: 1px solid var(--line-strong);
+}
+
+.verdict-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 15px;
+font-weight: 700;
+padding: 4px 10px;
+border-radius: 6px;
+margin-bottom: 10px;
+}
+
+.verdict-pill.bad {
+background: var(--vermilion-tint);
+color: var(--vermilion);
+}
+
+.verdict-pill.good {
+background: var(--pine-tint);
+color: var(--pine);
+}
+
+.ruler-box {
+margin-top: 12px;
+padding: 22px 20px;
+background: var(--surface);
+border: 1px solid var(--line-strong);
+border-radius: 8px;
+overscroll-behavior: contain;
+}
+
+.exp-slider-wrap {
+display: flex;
+align-items: center;
+gap: 16px;
+margin: 14px 0;
+touch-action: pan-y;
+overscroll-behavior: contain;
+}
+
+.exp-slider-wrap input[type="range"] {
+flex: 1;
+accent-color: var(--indigo);
+height: 28px;
+cursor: pointer;
+touch-action: none;
+}
+
+.decimal-hop-display {
+font-family: var(--font-mono);
+font-size: 21px;
+font-weight: 700;
+color: var(--indigo-deep);
+background: var(--indigo-tint);
+padding: 10px 16px;
+border-radius: 6px;
+display: inline-block;
+}
+
+/* Station 3: Single-Step Code Tracer + 10-Testcase Judge Truth */
+.tracer-grid {
+display: grid;
+grid-template-columns: 1.05fr 0.95fr;
+gap: 32px;
+align-items: start;
+}
+
+.code-stage {
+background: var(--code-bg);
+color: var(--code-ink);
+border-radius: 8px;
+padding: 16px 0;
+font-family: var(--font-mono);
+font-size: 16px;
+line-height: 1.68;
+overflow-x: auto;
+}
+
+.code-row {
+display: grid;
+grid-template-columns: 42px 1fr;
+padding: 2px 16px 2px 0;
+border-left: 3px solid transparent;
+transition: background-color 0.14s ease;
+white-space: pre;
+}
+
+.code-row .ln {
+color: var(--code-dim);
+text-align: right;
+padding-right: 14px;
+user-select: none;
+font-size: 14px;
+}
+
+.code-row.is-current {
+background: var(--code-line);
+border-left-color: #63B3ED;
+}
+
+.predict-gate {
+margin-bottom: 16px;
+padding: 16px 18px;
+background: var(--amber-tint);
+border-left: 4px solid var(--amber-crown);
+border-radius: 6px;
+}
+
+.trace-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 16px;
+font-variant-numeric: tabular-nums;
+}
+
+.trace-table th {
+text-align: left;
+font-size: 14px;
+color: var(--ink-secondary);
+padding: 10px 10px;
+border-bottom: 1.5px solid var(--ink);
+white-space: nowrap;
+}
+
+.trace-table td {
+padding: 10px 10px;
+border-bottom: 1px solid var(--line);
+white-space: nowrap;
+}
+
+.trace-table tr.is-active-row {
+background: var(--indigo-tint);
+font-weight: 600;
+}
+
+.judge-sim-section {
+margin-top: 38px;
+padding-top: 28px;
+border-top: 1.5px solid var(--line-strong);
+}
+
+.testcase-strip {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 10px;
+margin-top: 18px;
+}
+
+.tc-cell {
+padding: 12px 12px;
+border: 1px solid var(--line-strong);
+border-radius: 6px;
+background: var(--surface);
+font-variant-numeric: tabular-nums;
+min-height: 78px;
+transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.tc-cell.is-ac {
+background: var(--pine-tint);
+border-color: var(--pine);
+}
+
+.tc-cell.is-wa {
+background: var(--vermilion-tint);
+border-color: var(--vermilion);
+}
+
+.tc-head {
+display: flex;
+justify-content: space-between;
+font-size: 14px;
+font-weight: 700;
+margin-bottom: 4px;
+}
+
+.tc-detail {
+font-size: 14px;
+color: var(--ink-secondary);
+}
+
+/* Station 4: 3-Problem Drill with 2-Tier Hint & Variant Swap */
+.quiz-list {
+display: flex;
+flex-direction: column;
+gap: 32px;
+}
+
+.quiz-item {
+padding-bottom: 28px;
+border-bottom: 1px solid var(--line-strong);
+}
+
+.quiz-header {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 12px;
+}
+
+.quiz-status-tag {
+font-size: 14px;
+font-weight: 700;
+padding: 3px 10px;
+border-radius: 6px;
+}
+
+.options-stack {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-top: 14px;
+}
+
+.opt-btn {
+text-align: left;
+padding: 13px 16px;
+background: var(--surface);
+border: 1px solid var(--line-strong);
+border-radius: 8px;
+corner-shape: squircle;
+font-size: 17px;
+line-height: 1.5;
+transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.opt-btn:hover:not(:disabled) {
+border-color: var(--indigo);
+background: var(--indigo-tint);
+}
+
+.opt-btn.is-picked-right {
+background: var(--pine-tint);
+border-color: var(--pine);
+color: var(--pine);
+font-weight: 600;
+}
+
+.opt-btn.is-picked-wrong {
+background: var(--vermilion-tint);
+border-color: var(--vermilion);
+}
+
+.feedback-banner {
+margin-top: 14px;
+padding: 13px 16px;
+border-radius: 6px;
+font-size: 17px;
+}
+
+.feedback-banner.hint {
+background: var(--amber-tint);
+border-left: 3px solid var(--amber-crown);
+}
+
+.feedback-banner.ok {
+background: var(--pine-tint);
+border-left: 3px solid var(--pine);
+}
+
+.feedback-banner.explain {
+background: var(--vermilion-tint);
+border-left: 3px solid var(--vermilion);
+}
+
+/* Station Footer Step Switcher */
+.station-foot {
+margin-top: 36px;
+padding-top: 20px;
+border-top: 1px solid var(--line);
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 16px;
+}
+
+.primary-next-btn {
+background: var(--indigo);
+color: #FFFFFF;
+border: none;
+padding: 11px 22px;
+border-radius: 8px;
+corner-shape: squircle;
+font-size: 17px;
+font-weight: 600;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+}
+
+.primary-next-btn:hover {
+background: var(--indigo-deep);
+}
+
+/* Bottom Collapsible Helper Drawer ("试一组数 · 常见疑问快答") */
+.dock-toggle {
+background: var(--surface);
+color: var(--ink);
+border: 1px solid var(--line-strong);
+padding: 7px 13px;
+border-radius: 8px;
+corner-shape: squircle;
+font-size: 14px;
+font-weight: 600;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+white-space: nowrap;
+}
+
+.dock-toggle:hover,
+.dock-toggle[aria-expanded="true"] {
+border-color: var(--indigo);
+background: var(--indigo-tint);
+color: var(--indigo);
+}
+
+.dock-panel {
+position: fixed;
+right: 24px;
+top: 78px;
+z-index: 65;
+width: min(500px, calc(100vw - 32px));
+max-height: min(76vh, 620px);
+overflow-y: auto;
+background: var(--surface);
+border: 1.5px solid var(--ink);
+border-radius: 8px;
+padding: 20px;
+box-shadow: 0 16px 40px rgba(28, 37, 46, 0.18);
+}
+
+.try-inputs {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin: 10px 0 12px;
+}
+
+.try-inputs label {
+display: block;
+font-size: 14px;
+color: var(--ink-secondary);
+margin-bottom: 4px;
+}
+
+.try-inputs input {
+width: 100%;
+padding: 8px 10px;
+border: 1px solid var(--line-strong);
+border-radius: 6px;
+font-family: var(--font-mono);
+font-size: 16px;
+}
+
+.faq-item {
+border-top: 1px solid var(--line);
+padding: 10px 0;
+}
+
+.faq-q {
+width: 100%;
+background: transparent;
+border: none;
+text-align: left;
+font-size: 16px;
+font-weight: 600;
+padding: 4px 0;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.faq-a {
+font-size: 15px;
+color: var(--ink-secondary);
+padding-top: 6px;
+line-height: 1.62;
+}
+
+@media (max-width: 960px) {
+.split-stage,
+.tracer-grid {
+grid-template-columns: 1fr;
+}
+.physics-workspace {
+position: static;
+}
+.compare-columns {
+grid-template-columns: 1fr;
+}
+.compare-col + .compare-col {
+padding: 18px 0 8px 0;
+border-left: none;
+border-top: 1px solid var(--line-strong);
+}
+.testcase-strip {
+grid-template-columns: repeat(2, 1fr);
+}
+.options-stack {
+grid-template-columns: 1fr;
+}
+}
+
+@media (max-width: 680px) {
+body {
+font-size: 18px;
+}
+.topbar {
+height: auto;
+padding: 8px 0;
+}
+.topbar-inner {
+flex-wrap: wrap;
+padding: 0 16px;
+gap: 8px;
+}
+.brand-sub, .mode-tag {
+display: none;
+}
+.brand-group {
+gap: 6px;
+order: 1;
+}
+.top-tools {
+order: 2;
+gap: 6px;
+}
+.station-nav {
+order: 3;
+}
+.back-portal-link {
+padding: 4px 7px;
+font-size: 14px;
+}
+.brand-title {
+font-size: 15px;
+}
+.dock-toggle {
+padding: 4px 8px;
+font-size: 14px;
+}
+.icon-btn {
+width: 34px;
+height: 34px;
+}
+.station-nav {
+width: 100%;
+overflow-x: auto;
+padding-bottom: 2px;
+}
+.nav-step {
+padding: 6px 10px;
+font-size: 14px;
+}
+.canvas-wrap {
+padding: 20px 16px 36px;
+}
+.station-headline {
+font-size: 22px;
+}
+.speed-strip {
+grid-template-columns: 1fr;
+gap: 8px;
+}
+.spec-grid {
+grid-template-columns: 1fr;
+}
+}
+</style>
 </head>
-<body data-who="kenton">
+<body>
 
-<header class="top" id="topBar">
-  <div class="top-left">
-    <a class="back-btn" id="backLink" href="../../../index.html?who=kenton" aria-label="返回学习室">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      <span class="back-full">学习室</span><span class="back-short">返回</span>
-    </a>
-    <div class="crumb">
-      <b><span class="title-prefix">阿基米德与</span>国王王冠</b>
-      <small>C++ 长题审题与浮点数比较</small>
-    </div>
-  </div>
+<header class="topbar" id="topbar">
+<div class="topbar-inner">
+<div class="brand-group">
+<a class="back-portal-link" id="backPortalLink" href="../../../index.html?who=kenton" aria-label="返回学习室">← 学习室</a>
+<span class="brand-title">阿基米德与国王王冠</span>
+<span class="brand-sub">C++ 长题审题与浮点数误差比较</span>
+</div>
 
-  <div class="top-right">
-    <button type="button" class="pill-btn" id="soundToggleBtn" data-action="toggle-sound" aria-pressed="true" aria-label="开关声音">
-      <span class="sound-prefix">声音：</span><span class="sound-icon" aria-hidden="true">🔊</span><span id="soundStateText">开</span>
-    </button>
-    <button type="button" class="pill-btn" id="testToggleBtn" data-action="toggle-test" aria-pressed="false">
-      测试
-    </button>
-    <div class="who-switch" role="group" aria-label="切换学习档案">
-      <button type="button" class="who-btn active" id="whoKentonBtn" data-action="switch-who" data-who="kenton" aria-pressed="true">
-        <i>哥</i><span class="who-text">哥哥</span>
-      </button>
-      <button type="button" class="who-btn" id="whoEddeyBtn" data-action="switch-who" data-who="eddey" aria-pressed="false">
-        <i>弟</i><span class="who-text">弟弟</span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<div class="test-banner hide" id="testBanner">家长测试中·不计入正式学情</div>
-
-<nav class="station-nav-wrap" aria-label="学习步骤导航">
-  <div class="station-tablist" role="tablist" aria-label="四站学习步骤">
-    <button type="button" class="station-tab" id="tab-1" role="tab" aria-selected="true" data-tab="1">
-      <span class="tab-num">1</span><span>长题提取算式</span>
-    </button>
-    <button type="button" class="station-tab" id="tab-2" role="tab" aria-selected="false" data-tab="2">
-      <span class="tab-num">2</span><span>小数误差比较</span>
-    </button>
-    <button type="button" class="station-tab" id="tab-3" role="tab" aria-selected="false" data-tab="3">
-      <span class="tab-num">3</span><span>单步追踪与评测</span>
-    </button>
-    <button type="button" class="station-tab" id="tab-4" role="tab" aria-selected="false" data-tab="4">
-      <span class="tab-num">4</span><span>变式练习与试数</span>
-    </button>
-  </div>
+<nav class="station-nav" aria-label="教学步骤导航">
+<button type="button" class="nav-step" data-goto="0" aria-current="step">
+<span class="step-dot">1</span>倒着审题
+</button>
+<button type="button" class="nav-step" data-goto="1">
+<span class="step-dot">2</span>小数尾差
+</button>
+<button type="button" class="nav-step" data-goto="2">
+<span class="step-dot">3</span>单步走表
+</button>
+<button type="button" class="nav-step" data-goto="3">
+<span class="step-dot">4</span>独立闯关
+</button>
 </nav>
 
-<main class="shell" id="mainStage">
-  <!-- 第 1 站：长题提取算式 -->
-  <section id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
-    <div class="panel-inner">
-      <div class="essence-bar">
-        <div class="essence-text">
-          <span class="tag-label">一句话抓重点</span>
-          <h1 class="essence-headline">长故事题别从头啃，先看末尾输入输出和样例。</h1>
-        </div>
-        <button type="button" class="voice-btn" data-action="play-coach" data-track="s1">
-          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
-        </button>
-      </div>
+<div class="top-tools">
+<button type="button" class="dock-toggle" id="dockToggleBtn" aria-expanded="false">
+<span>试数 · 疑问</span>
+</button>
+<span class="mode-tag" id="slotBadge">高年级学习轨</span>
+<button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" title="轻音效开关" aria-label="轻音效开关">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIconOn">
+<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+</svg>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIconOff" hidden>
+<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+<line x1="23" y1="9" x2="17" y2="15"></line>
+<line x1="17" y1="9" x2="23" y2="15"></line>
+</svg>
+</button>
+</div>
+</div>
+</header>
 
-      <div class="stage-card">
-        <div class="stage-head">
-          <div>
-            <h2>第 1 站 · 按三步看清原题真正要算什么</h2>
-            <p class="stage-sub">依次点击下面 3 个步骤，亲手把几百字长题整理成 3 行清晰条件。</p>
-          </div>
-          <button type="button" class="btn" id="resetPeelBtn" data-action="reset-peel">还原原题</button>
-        </div>
+<main class="canvas-wrap">
+<!-- Exam 20-Second Speed Strip upfront on Screen 1 -->
+<div class="speed-strip" aria-label="考场20秒速算窍门">
+<span class="speed-badge">考场 20 秒速解</span>
+<div class="speed-steps">
+<span><b>1. 跳末尾定类型：</b>每行两个小数到 100000 → 用 <code>double a, b</code></span>
+<span><b>2. 看样例抄算式：</b><code>25.5 × 19320 ÷ 1000 = 492.66</code> → 比 <code>a * 19.32</code> 和 <code>b</code></span>
+<span><b>3. 小数判相等：</b>写 <code>fabs(a * 19.32 - b) &lt; 1e-6</code>（<code>g = 9.8</code> 直接划掉）</span>
+</div>
+</div>
 
-        <div class="peel-steps" role="group" aria-label="审题三步操作">
-          <button type="button" class="peel-step-btn" id="peelBtn1" data-action="peel-step" data-step="1">
-            ① 先锁输入输出定类型
-          </button>
-          <button type="button" class="peel-step-btn" id="peelBtn2" data-action="peel-step" data-step="2">
-            ② 看样例解释反推算式
-          </button>
-          <button type="button" class="peel-step-btn" id="peelBtn3" data-action="peel-step" data-step="3">
-            ③ 点掉历史故事和没用到的数据
-          </button>
-        </div>
+<!-- ==================== 第 1 站：长故事题倒着审题 ==================== -->
+<section class="station-panel" id="station-0">
+<div class="station-head">
+<div>
+<span class="station-kicker">第 1 站 · 长题审题与条件提取</span>
+<h1 class="station-headline">几百字故事加物理公式，怎么 30 秒剥出 3 行代码条件？</h1>
+</div>
+<div class="key-takeaway">
+<strong>一句话抓重点</strong>长故事题别从头啃，先看末尾输入输出和样例。<button type="button" class="voice-pill" data-action="play-coach" data-track="s1">🔊 听讲解</button>
+</div>
+</div>
 
-        <div class="formula-bridge hide" id="formulaBridge">
-          <div class="bridge-item">
-            <b>例题对照 · 算式从样例来</b>
-            <span class="tnum"><code>25.5 × 19320 ÷ 1000 = 492.66</code></span>
-          </div>
-          <div class="bridge-item">
-            <b>先算固定倍数</b>
-            <span class="tnum"><code>19320 ÷ 1000 = 19.32</code></span>
-          </div>
-          <div class="bridge-item">
-            <b>程序真正要比较的</b>
-            <span class="tnum">检验 <code>a * 19.32</code> 和 <code>b</code> 是否相等</span>
-          </div>
-        </div>
+<div class="split-stage">
+<!-- Left: Interactive Problem Peeling Sheet -->
+<div>
+<div class="control-bar" aria-label="三步审题剥离操作">
+<button type="button" class="action-btn" id="peelBtn1">① 标出输入输出</button>
+<button type="button" class="action-btn" id="peelBtn2">② 从样例揪出算式</button>
+<button type="button" class="action-btn" id="peelBtn3">③ 划掉故事与 g=9.8</button>
+<button type="button" class="reset-link" id="peelResetBtn" hidden>还原完整原题</button>
+</div>
 
-        <div class="peeled-summary hide" id="peeledSummary">
-          <h3>整理完成：原题缩成 3 行清晰条件</h3>
-          <ol class="tnum">
-            <li>读入工匠人数 <code>int n</code>，并把计数变量 <code>int cnt = 0;</code> 放在循环外面。</li>
-            <li>循环 <code>n</code> 次，每次读入两个小数 <code>double a, b;</code>（范围最大 100000）。</li>
-            <li>判断 <code>a * 19.32</code> 与 <code>b</code> 是否相等；相等就把 <code>cnt</code> 加 1，最后输出 <code>cnt</code>。</li>
-          </ol>
-        </div>
+<article class="problem-sheet" aria-label="C++原题全文">
+<div class="story-fluff" id="storyFluff">
+<p><strong>题目描述：</strong>公元前 3 世纪，在西西里岛的叙拉古王国，国王希罗二世命令工匠用自己珍藏的纯金打造一顶象征权力的王冠。工匠如期交付了王冠，重量与国王交给的黄金完全一致，但国王却心生疑虑：工匠是否偷偷用白银替换了部分黄金？</p>
+<p>因为黄金密度比白银大——相同重量下，纯金体积比“金掺银”更小。阿基米德在公共浴室洗澡时看着溢出的水突然顿悟：物体浸入水中时，会排开与自身体积相等的水！</p>
+</div>
 
-        <div class="problem-sheet" id="problemSheet">
-          <div>
-            <h3>原题全文 · 阿基米德与国王王冠</h3>
-          </div>
+<div class="formula-distractor" id="formulaFluff">
+<div>阿基米德浮力定律：<code>F = p × v × g</code> ｜ 牛顿第二定律：<code>F = m × g</code> ｜ 黄金重量：<code>m = p × v</code></div>
+<div style="font-size:15px; color:var(--ink-secondary);">（p 为物体密度，v 为体积，重力加速度 g 为 9.8 m/s²）</div>
+</div>
 
-          <div class="story-block peelable" data-peel-target="story" tabindex="0">
-            <p>公元前 3 世纪，在西西里岛的叙拉古王国，国王希罗二世命令工匠用自己珍藏的纯金打造一顶象征权力的王冠，工匠如期交付了王冠，它外观华丽，重量与国王交给的黄金完全一致，但国王却心生疑虑：工匠是否偷偷用白银替换了部分黄金，把省下的黄金私吞了？</p>
-          </div>
-          <div class="story-block peelable" data-peel-target="story" tabindex="0">
-            <p>国王想验证王冠的纯度，却面临一个难题：直接破坏王冠（如熔化）会浪费珍贵的工艺品，可如果不破坏，又该如何判断它是否由纯金制成？满朝大臣都无法解决这个问题，国王最终想到了以智慧闻名的阿基米德，将这个“不可能的任务”交给了他。</p>
-          </div>
-          <div class="story-block peelable" data-peel-target="story" tabindex="0">
-            <p>阿基米德接下任务后，始终苦思冥想：如何在不破坏王冠的前提下，比较王冠与纯金的“真实体积”？因为黄金的密度比白银大——相同重量下，纯金的体积会比“金掺银”的混合物小；如果能测出王冠的体积，再与等重量纯金的体积对比，就能判断是否掺假。</p>
-          </div>
-          <div class="story-block peelable" data-peel-target="story" tabindex="0">
-            <p>但王冠形状不规则，边缘有复杂的花纹，根本无法用常规的“尺子测量、公式计算”（如长方体体积 = 长 × 宽 × 高）来算体积。阿基米德为此茶饭不思，直到一天他去公共浴室洗澡——当他慢慢坐进装满水的浴缸时，水随着他的身体浸入而不断溢出，同时他感觉到身体被一种“向上的力”托着，越往下沉，溢出的水越多，这种托力也越明显。</p>
-          </div>
-          <div class="story-block peelable" data-peel-target="story" tabindex="0">
-            <p>就在这一瞬间，阿基米德突然顿悟：物体浸入水中时，会排开与自身体积相等的水；而物体受到的向上的“托力”，恰好等于排开水的重量！</p>
-          </div>
+<div class="core-spec" id="coreSpecBox">
+<p style="margin-bottom:8px;"><strong>核心任务：</strong>国王找来了 <span class="tok-a">n 个工匠</span>，请计算有多少个工匠<strong>没有私吞黄金</strong>。</p>
+<p style="margin-bottom:6px;"><strong>输入格式：</strong>第一行一个整数 <code>n</code>（<code>1 &lt;= n &lt;= 10000</code>）；接下来 <code>n</code> 行，每行两个实数 <span class="tok-a">a</span>, <span class="tok-b">b</span>（<code>0 &lt; a, b &lt;= 100000</code>）。</p>
+<p style="margin-bottom:0;"><strong>输出格式：</strong>一个整数，表示诚实守信的工匠人数。</p>
 
-          <div class="story-block peelable" data-peel-target="noise-eq" tabindex="0">
-            <p>因此阿基米德浮力定律就此得出浮力：<span data-mark="noise"><code>F = p × v × g</code></span><br>
-            众所周知牛顿第二定律可以得到重力：<span data-mark="noise"><code>F = m × g</code></span><br>
-            黄金的重量为：<code>m = p × v</code>，<code>p</code> 为物体密度，<code>v</code> 为体积，<span data-mark="noise"><code>g</code> 为重力加速度</span>。</p>
-          </div>
-
-          <div class="story-block">
-            <p>现在国王找来了 <span data-mark="io"><code>n</code> 个工匠</span>，需要你计算<span data-mark="io">有多少个工匠没有私吞黄金</span>。</p>
-          </div>
-
-          <div class="io-grid">
-            <div class="story-block">
-              <h4>输入格式</h4>
-              <p>一共 <code>n + 1</code> 行：<br>
-              第一行一个整数 <span data-mark="io"><code>n</code></span>，表示有多少个工匠。<br>
-              接下来 <code>n</code> 行，每行<span data-mark="io">两个实数 <code>a, b</code></span>，表示黄金的体积和水被排开的体积（按样例即给定的 <code>a</code> 与换算后的排开水量数值 <code>b</code>）。</p>
-            </div>
-            <div class="story-block">
-              <h4>输出格式</h4>
-              <p><span data-mark="io">一个整数</span>，表示诚实守信的工匠人数。</p>
-            </div>
-          </div>
-
-          <div class="io-grid">
-            <div>
-              <h4>样例输入 #1</h4>
-              <pre class="sample-box tnum">6
+<div class="spec-grid">
+<div>
+<div style="font-size:14px; font-weight:700; color:var(--ink-secondary);">样例输入 #1</div>
+<pre class="sample-pre tnum">6
 25.5 492.66
 30.0 579.6
 12.3 237.636
 7.8 150.696
 99999.9 1931998.068
 50000.5 966009.66</pre>
-            </div>
-            <div>
-              <h4>样例输出 #1</h4>
-              <pre class="sample-box tnum">6</pre>
-            </div>
-          </div>
+</div>
+<div>
+<div style="font-size:14px; font-weight:700; color:var(--ink-secondary);">样例输出 #1 与密度提示</div>
+<pre class="sample-pre tnum">输出：6
 
-          <div class="story-block">
-            <h4>提示说明与样例解释</h4>
-            <p class="tnum">单位统一为 <code>kg</code>；水的密度为 <code>1.0 × 10^3 kg/m^3</code>（即 <span data-mark="formula"><code>1000</code></span>）；黄金的密度为 <code>1.932 × 10^4 kg/m^3</code>（即 <span data-mark="formula"><code>19320</code></span>）；<span class="story-inline peelable" data-peel-target="noise-g" data-mark="noise">重力加速度 <code>g</code> 为 <code>9.8 m/s^2</code></span>；数据范围：<span data-mark="io"><code>1 &lt;= n &lt;= 10000</code>，<code>0 &lt; a, b &lt;= 100000</code></span>。</p>
-            <p class="tnum">• 第 1 组：<span data-mark="formula"><code>25.5 × 19320 = 492660</code>，<code>25.5 × 19320 ÷ 1000 = 492.66</code></span>，符合条件<br>
-            • 第 2 组：<code>30.0 × 19320 ÷ 1000 = 579.6</code>，符合条件<br>
-            • 第 3 组：<code>12.3 × 19320 ÷ 1000 = 237.636</code>，符合条件<br>
-            • 第 4 组：<code>7.8 × 19320 ÷ 1000 = 150.696</code>，符合条件<br>
-            • 第 5 组：<code>99999.9 × 19320 ÷ 1000 = 1931998.068</code>，符合条件<br>
-            • 第 6 组：<code>50000.5 × 19320 ÷ 1000 = 966009.66</code>，符合条件</p>
-          </div>
-        </div>
+水的密度：1.0×10³ (即 1000)
+黄金密度：1.932×10⁴ (即 19320)
+重力加速度：g = 9.8</pre>
+</div>
+</div>
 
-        <div class="tank-stage">
-          <div class="stage-head" style="margin-bottom:8px">
-            <div>
-              <h3>动手试一试 · 同样重量下，纯金与掺银王冠排开的水一样多吗？</h3>
-              <p class="stage-sub">切换两顶等重王冠放进水缸，观察水位线变化。</p>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn is-active" id="crownPureBtn" data-action="set-crown" data-crown="pure">纯金王冠（未掺假）</button>
-              <button type="button" class="btn" id="crownMixBtn" data-action="set-crown" data-crown="mixed">掺银王冠（体积变大）</button>
-            </div>
-          </div>
-          <div class="tank-canvas-wrap">
-            <canvas id="crownTankCanvas" data-animated-stage aria-label="纯金与掺银王冠排水对照示意图"></canvas>
-          </div>
-        </div>
+<div class="sample-explain" id="sampleExplainBox">
+<strong>样例一解释：</strong>第 1 组 <span class="tok-a">25.5</span> × <span class="tok-k">19320 ÷ 1000</span> = <span class="tok-b">492.66</span>，符合条件（注意：<code>19320.0 / 1000.0</code> 就是 <span class="tok-k">19.32</span>，算式里压根没出现 <code>g = 9.8</code>！）。
+</div>
+</div>
 
-        <div class="btn-row" style="justify-content:flex-end">
-          <button type="button" class="btn primary" data-action="go-tab" data-tab="2">第 1 站看懂了，去第 2 站 →</button>
-        </div>
-      </div>
-    </div>
-  </section>
+<div class="stripped-summary" id="strippedSummary" hidden>
+<strong>剥壳完毕！几百字长题只剩这 3 句话：</strong><br>
+1. 读入整数 <code>n</code>，循环外建计数器 <code>int cnt = 0;</code><br>
+2. 循环 <code>n</code> 次，每次读两个小数 <code>double a, b;</code><br>
+3. 只要 <code>a * 19.32</code> 和 <code>b</code> 相等（差值 <code>&lt; 1e-6</code>），就让 <code>cnt++</code>，最后输出 <code>cnt</code>。
+</div>
+</article>
+</div>
 
-  <!-- 第 2 站：小数误差比较 -->
-  <section id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
-    <div class="panel-inner">
-      <div class="essence-bar">
-        <div class="essence-text">
-          <span class="tag-label">一句话抓重点</span>
-          <h2 class="essence-headline">电脑算小数常带极小尾巴，看差值小于百万分之一。</h2>
-        </div>
-        <button type="button" class="voice-btn" data-action="play-coach" data-track="s2">
-          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
-        </button>
-      </div>
+<!-- Right: Direct-Manipulation Water Displacement Stage -->
+<div class="physics-workspace">
+<div class="stage-top-row">
+<div style="font-size:15px; font-weight:700;">动手试一试：上下拖动王冠浸入水缸</div>
+<div class="seg-switch" role="tablist" aria-label="切换王冠材质">
+<button type="button" role="tab" id="crownModePure" aria-selected="true">纯金王冠</button>
+<button type="button" role="tab" id="crownModeFake" aria-selected="false">掺白银王冠（同重体积偏大）</button>
+</div>
+</div>
 
-      <div class="stage-card">
-        <div class="stage-head">
-          <div>
-            <h2>尾差放大镜对比器</h2>
-            <p class="stage-sub">选一组小数算式，对比直接写 <code>==</code> 与用 <code>fabs(...) &lt; 1e-6</code> 的结果。</p>
-          </div>
-          <div class="btn-row" role="group" aria-label="选择小数案例">
-            <button type="button" class="btn is-active" data-action="float-case" data-case="0">0.1 + 0.2 和 0.3</button>
-            <button type="button" class="btn" data-action="float-case" data-case="1">样例 12.3 × 19.32</button>
-            <button type="button" class="btn" data-action="float-case" data-case="2">掺假 25.5 / 510</button>
-          </div>
-        </div>
+<div class="water-canvas-box">
+<canvas id="crownCanvas" data-animated-stage aria-label="阿基米德王冠浸水排开水量实验台"></canvas>
+</div>
 
-        <div class="compare-grid" id="floatCompareGrid">
-          <!-- JS 动态刷新对照内容，保持锁定最小高度零跳动 -->
-        </div>
-      </div>
+<div class="live-equation-bar tnum">
+<div>
+左右拖动改数字：纯金参考体积 <span class="tok-a">a</span> =
+<span class="tangle-num" id="tangleVolume" role="slider" tabindex="0" aria-label="拖动调整黄金体积a" aria-valuemin="5" aria-valuemax="60" aria-valuenow="25.5">25.5</span>
+</div>
+<div id="waterReadout">
+标准值 <span class="tok-k">a × 19.32</span> = <strong id="stdBVal">492.66</strong> ｜ 实测 <span class="tok-b">b</span> = <strong id="realBVal">492.66</strong>
+</div>
+</div>
+</div>
+</div>
 
-      <div class="stage-card">
-        <div class="slider-panel">
-          <div class="stage-head" style="margin-bottom:8px">
-            <div>
-              <h3>拖动小数尺 · 看懂 <code>1e-6</code> 和 <code>fabs</code></h3>
-              <p class="stage-sub">拖动滑杆改变负指数位数，感受小数点往左挪几位。</p>
-            </div>
-          </div>
-          <label for="expSlider" style="display:block;font-weight:700;margin-bottom:4px">
-            误差门槛：<span id="expLabel" class="tnum">1e-6 = 0.000001（百万分之一）</span>
-          </label>
-          <input type="range" id="expSlider" class="range-input" min="1" max="9" step="1" value="6" aria-valuetext="1e-6">
-          <div class="formula-bridge" style="margin:14px 0 0;background:var(--surface)">
-            <div class="bridge-item">
-              <b><code>1e-6</code> 是什么？</b>
-              <span><code>e-6</code> 就是把小数点往左挪 6 位，等于 <code class="tnum">0.000001</code>，只是少写一串 0 的简写。</span>
-            </div>
-            <div class="bridge-item">
-              <b><code>fabs(x - y)</code> 是什么？</b>
-              <span>不管谁大谁小，算两个小数相差多少。记得开头加 <code>#include &lt;cmath&gt;</code>，差比 <code>0.000001</code> 小就判相等。</span>
-            </div>
-          </div>
-        </div>
+<div class="station-foot">
+<span style="font-size:15px; color:var(--ink-secondary);">把上面 ① ② ③ 三个按钮点完，亲手把长故事缩成 3 行条件</span>
+<button type="button" class="primary-next-btn" data-goto="1">下一站：为什么小数不能写 == →</button>
+</div>
+</section>
 
-        <div class="btn-row" style="justify-content:space-between;margin-top:18px">
-          <button type="button" class="btn" data-action="go-tab" data-tab="1">← 回第 1 站</button>
-          <button type="button" class="btn primary" data-action="go-tab" data-tab="3">去第 3 站追踪代码 →</button>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- ==================== 第 2 站：尾差放大镜与 1e-6 尺子 ==================== -->
+<section class="station-panel" id="station-1" hidden>
+<div class="station-head">
+<div>
+<span class="station-kicker">第 2 站 · 浮点数精度与误差比较</span>
+<h2 class="station-headline">明明算式全对，为什么直接写 <code>a * 19.32 == b</code> 会被电脑判错？</h2>
+</div>
+<div class="key-takeaway">
+<strong>一句话抓重点</strong>电脑算小数常带极小尾巴，看差值小于百万分之一。<button type="button" class="voice-pill" data-action="play-coach" data-track="s2">🔊 听讲解</button>
+</div>
+</div>
 
-  <!-- 第 3 站：单步追踪与评测 -->
-  <section id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
-    <div class="panel-inner">
-      <div class="essence-bar">
-        <div class="essence-text">
-          <span class="tag-label">一句话抓重点</span>
-          <h2 class="essence-headline">循环逐行看变量表，考场靠样例算式不靠猜数字。</h2>
-        </div>
-        <button type="button" class="voice-btn" data-action="play-coach" data-track="s3">
-          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
-        </button>
-      </div>
+<div class="preset-bar" role="group" aria-label="选择小数实验样本">
+<button type="button" class="action-btn is-active" data-fp-case="0">实验 1：王冠实测（a=12.3，b=237.636）</button>
+<button type="button" class="action-btn" data-fp-case="1">实验 2：经典 0.1 + 0.2 对比 0.3</button>
+<button type="button" class="action-btn" data-fp-case="2">实验 3：真掺假工匠（a=25.5，b=492.80）</button>
+</div>
 
-      <div class="stage-card">
-        <div class="stage-head">
-          <div class="btn-row" role="group" aria-label="切换追踪与判分实验">
-            <button type="button" class="btn is-active" id="modeTraceBtn" data-action="s3-mode" data-mode="trace">单步代码追踪表</button>
-            <button type="button" class="btn" id="modeJudgeBtn" data-action="s3-mode" data-mode="judge">10测试点判分实验</button>
-          </div>
-          <div class="btn-row" id="traceCtrlRow">
-            <button type="button" class="btn" id="stepBackBtn" data-action="trace-back">← 后退一步</button>
-            <button type="button" class="btn primary" id="stepNextBtn" data-action="trace-next">下一步 →</button>
-            <button type="button" class="btn" data-action="trace-reset">从头开始</button>
-          </div>
-        </div>
+<div class="magnifier-stage">
+<div class="digit-strip-label">
+<span id="fpCaseTitle"><strong>17 位小数放大镜：</strong>电脑用二进制存小数，乘法末尾常多出一丁点肉眼看不见的尾差</span>
+<span class="tnum" id="fpDiffBadge">两数差值：0.00000000000002842</span>
+</div>
 
-        <div id="traceView">
-          <div class="tracer-grid">
-            <div>
-              <div class="code-panel" id="codeListing" aria-label="标准 C++ 参考代码"></div>
-              <p id="lineExplainBox" style="margin:12px 0 0;padding:12px 14px;background:var(--surface-warm);border-radius:var(--r-sm);border:1px solid var(--border);font-size:16px;min-height:76px"></p>
-            </div>
-            <div>
-              <div class="var-table-wrap">
-                <table class="var-table" aria-label="草稿纸变量追踪表">
-                  <thead>
-                    <tr>
-                      <th>i</th><th>a</th><th>b</th><th>a*19.32</th><th>差值</th><th>cnt</th>
-                    </tr>
-                  </thead>
-                  <tbody id="varTableBody"></tbody>
-                </table>
-              </div>
-              <div class="predict-box" id="predictBox">
-                <p id="predictPrompt" style="font-weight:700;margin-bottom:8px">点击“下一步”，逐行跟着程序跑一遍 4 位工匠的数据。</p>
-                <div class="btn-row hide" id="predictBtns">
-                  <button type="button" class="btn primary" data-action="predict-cnt" data-guess="1">预测：会加 1</button>
-                  <button type="button" class="btn" data-action="predict-cnt" data-guess="0">预测：保持不变</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+<div style="margin-bottom:10px; font-size:15px; color:var(--ink-secondary);">电脑算出的左边值：</div>
+<div class="digit-track tnum" id="digitTrackLeft"></div>
 
-        <div id="judgeView" class="hide">
-          <p class="stage-sub" style="margin-bottom:14px">解答疑问：如果直接写 <code>cout &lt;&lt; 6;</code>，在正式评测的 10 个测试点里能拿几分？</p>
-          <div class="btn-row" style="margin-bottom:14px">
-            <button type="button" class="btn warn-outline" id="runHardcodeBtn" data-action="run-judge" data-kind="hardcode">试跑：只写 cout &lt;&lt; 6;</button>
-            <button type="button" class="btn good" id="runFormulaBtn" data-action="run-judge" data-kind="formula">试跑：照样例解释写 for 循环</button>
-          </div>
-          <div class="testgrid-10" id="judgeGrid"></div>
-          <div id="judgeSummary" class="peeled-summary" style="background:var(--surface-warm);border-color:var(--border)">
-            <p style="margin:0">点上方按钮，模拟运行 10 组后台测试数据。</p>
-          </div>
-        </div>
+<div style="margin:12px 0 10px; font-size:15px; color:var(--ink-secondary);">题目读入的右边值 <code>b</code>：</div>
+<div class="digit-track tnum" id="digitTrackRight"></div>
 
-        <div class="btn-row" style="justify-content:space-between;margin-top:20px">
-          <button type="button" class="btn" data-action="go-tab" data-tab="2">← 回第 2 站</button>
-          <button type="button" class="btn primary" data-action="go-tab" data-tab="4">去第 4 站闯关练习 →</button>
-        </div>
-      </div>
-    </div>
-  </section>
+<div class="compare-columns">
+<div class="compare-col">
+<div class="verdict-pill bad" id="eqVerdictPill">常见错法：直接用 == 死板比对</div>
+<div><code style="font-size:17px;">if (a * 19.32 == b)</code></div>
+<p style="margin-top:10px; font-size:17px;" id="eqVerdictDesc">
+第 14 位小数后面多出 <code>...0284</code> 的二进制尾差，<code>==</code> 要求每一位完全一模一样，纯金王冠被冤枉判成“掺假”！
+</p>
+</div>
 
-  <!-- 第 4 站：分层变式练习 -->
-  <section id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
-    <div class="panel-inner">
-      <div class="essence-bar">
-        <div class="essence-text">
-          <span class="tag-label">一句话抓重点</span>
-          <h2 class="essence-headline">先自己想一步，拿不准看一句提示再试。</h2>
-        </div>
-        <button type="button" class="voice-btn" data-action="play-coach" data-track="s4">
-          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
-        </button>
-      </div>
+<div class="compare-col">
+<div class="verdict-pill good" id="epsVerdictPill">正确做法：看两数差值小于 1e-6</div>
+<div><code style="font-size:17px;">if (fabs(a * 19.32 - b) &lt; 1e-6)</code></div>
+<p style="margin-top:10px; font-size:17px;" id="epsVerdictDesc">
+<code>fabs</code> 算出两数只差 <code>0.00000000000003</code>，比百万分之一（<code>0.000001</code>）小得多，稳稳认出是纯金王冠！
+</p>
+</div>
+</div>
+</div>
 
-      <div id="quizContainer" class="panel-inner"></div>
+<!-- 3-Second Plain Explanation of 1e-6 & fabs -->
+<div class="ruler-box">
+<h3 style="font-size:20px; margin-bottom:8px;">动手拨一拨：<code>1e-6</code> 和 <code>fabs</code> 到底是什么意思？</h3>
+<p style="font-size:17px; color:var(--ink-secondary);">
+<strong>1. <code>1e-6</code> 就是偷懒少写零：</strong><code>e-6</code> 代表把 <code>1</code> 的小数点<strong>往左挪 6 位</strong>。拖动下面滑块亲眼数一数小数点挪了几格：
+</p>
 
-      <div class="stage-card hide" id="challengeSummaryCard">
-        <h2 id="challengeSummaryTitle">本轮 3 题完成情况</h2>
-        <p id="challengeSummaryDesc" style="margin-top:8px"></p>
-        <div class="btn-row" style="margin-top:14px">
-          <button type="button" class="btn" data-action="reset-quiz">重新做一遍</button>
-          <button type="button" class="btn primary" data-action="open-helper">打开右下角试数验证</button>
-        </div>
-      </div>
+<div class="exp-slider-wrap">
+<span style="font-size:15px; font-weight:600;">宽松 <code>1e-1</code></span>
+<input type="range" id="expRange" min="1" max="8" step="1" value="6" aria-label="拖动改变1e-k的小数点左移位数">
+<span style="font-size:15px; font-weight:600;">极严 <code>1e-8</code></span>
+</div>
 
-      <div class="btn-row" style="justify-content:flex-start">
-        <button type="button" class="btn" data-action="go-tab" data-tab="3">← 回第 3 站</button>
-      </div>
-    </div>
-  </section>
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:14px;">
+<span class="decimal-hop-display tnum" id="expReadout">1e-6 = 0.000001（百万分之一 · 考场黄金标准）</span>
+<button type="button" class="reset-link" id="expResetBtn" hidden>回到考场标准 1e-6</button>
+</div>
+
+<p style="font-size:17px; margin-bottom:0;">
+<strong>2. <code>fabs(x - y)</code> 就是算“相差多少”：</strong>不管左边大还是右边大，<code>fabs</code> 都会把负号去掉留正数（即浮点数绝对值）。写代码时记得在开头加一行 <code>#include &lt;cmath&gt;</code>。
+</p>
+</div>
+
+<div class="station-foot">
+<button type="button" class="action-btn" data-goto="0">← 上一站</button>
+<button type="button" class="primary-next-btn" data-goto="2">下一站：单步走变量表与考场评分真相 →</button>
+</div>
+</section>
+
+<!-- ==================== 第 3 站：单步代码追踪表 + 10 测试点真相 ==================== -->
+<section class="station-panel" id="station-2" hidden>
+<div class="station-head">
+<div>
+<span class="station-kicker">第 3 站 · 循环计数与单步变量追踪</span>
+<h2 class="station-headline">草稿纸怎么跟循环？只写 <code>cout &lt;&lt; 6;</code> 在考场能混到分吗？</h2>
+</div>
+<div class="key-takeaway">
+<strong>一句话抓重点</strong>循环逐行看变量表，考场靠样例算式不靠猜数字。<button type="button" class="voice-pill" data-action="play-coach" data-track="s3">🔊 听讲解</button>
+</div>
+</div>
+
+<div class="tracer-grid">
+<!-- Left: Standard C++ Reference Code -->
+<div>
+<div class="control-bar">
+<button type="button" class="action-btn is-active" id="stepNextBtn">单步执行下一步 →</button>
+<button type="button" class="action-btn" id="stepPrevBtn" disabled>← 退回上一步</button>
+<button type="button" class="reset-link" id="stepResetBtn" hidden>从头重跑</button>
+</div>
+
+<div class="code-stage tnum" aria-label="标准C++满分参考代码">
+<div class="code-row" data-ln="1"><span class="ln">1</span><span>#include &lt;iostream&gt;</span></div>
+<div class="code-row" data-ln="2"><span class="ln">2</span><span>#include &lt;cmath&gt;      // 用 fabs 必加这行</span></div>
+<div class="code-row" data-ln="3"><span class="ln">3</span><span>using namespace std;</span></div>
+<div class="code-row" data-ln="4"><span class="ln">4</span><span>int main() {</span></div>
+<div class="code-row" data-ln="5"><span class="ln">5</span><span>    int n, cnt = 0;   // cnt=0 放在循环外面！</span></div>
+<div class="code-row" data-ln="6"><span class="ln">6</span><span>    cin &gt;&gt; n;</span></div>
+<div class="code-row" data-ln="7"><span class="ln">7</span><span>    for (int i = 1; i &lt;= n; i++) {</span></div>
+<div class="code-row" data-ln="8"><span class="ln">8</span><span>        double a, b;</span></div>
+<div class="code-row" data-ln="9"><span class="ln">9</span><span>        cin &gt;&gt; a &gt;&gt; b;</span></div>
+<div class="code-row" data-ln="10"><span class="ln">10</span><span>        if (fabs(a * 19.32 - b) &lt; 1e-6) {</span></div>
+<div class="code-row" data-ln="11"><span class="ln">11</span><span>            cnt++;</span></div>
+<div class="code-row" data-ln="12"><span class="ln">12</span><span>        }</span></div>
+<div class="code-row" data-ln="13"><span class="ln">13</span><span>    }</span></div>
+<div class="code-row" data-ln="14"><span class="ln">14</span><span>    cout &lt;&lt; cnt &lt;&lt; endl;</span></div>
+<div class="code-row" data-ln="15"><span class="ln">15</span><span>    return 0;</span></div>
+<div class="code-row" data-ln="16"><span class="ln">16</span><span>}</span></div>
+</div>
+</div>
+
+<!-- Right: Predict-First Gate & Scratchpad Variable Trace Table -->
+<div>
+<div class="predict-gate" id="predictBox" hidden>
+<div style="font-weight:700; margin-bottom:8px;" id="predictPrompt">先在心里算一下：这一轮 <code>cnt</code> 会加 1 吗？</div>
+<div style="display:flex; gap:10px; flex-wrap:wrap;">
+<button type="button" class="action-btn" id="predYesBtn">会，cnt 加 1（诚实）</button>
+<button type="button" class="action-btn" id="predNoBtn">不会，跳过（掺假）</button>
+</div>
+</div>
+
+<div style="font-size:16px; font-weight:700; margin-bottom:8px;" id="traceStatusText">
+当前状态：准备读入 <code>n = 4</code>（含 3 位诚实工匠 + 1 位掺假工匠）
+</div>
+
+<div style="overflow-x:auto;">
+<table class="trace-table" aria-label="草稿纸变量追踪表">
+<thead>
+<tr>
+<th>轮次 i</th>
+<th>读入 a</th>
+<th>读入 b</th>
+<th>|a×19.32 - b|</th>
+<th>cnt 结果</th>
+</tr>
+</thead>
+<tbody id="traceTbody">
+<tr>
+<td colspan="5" style="color:var(--ink-secondary);">点击左侧“单步执行下一步”，像在草稿纸上一样一行行看变量变化</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 10-Testcase Blind Judge Experiment -->
+<div class="judge-sim-section">
+<h3 style="font-size:21px; margin-bottom:6px;">考场评测机揭秘：实在卡壳写 <code>cout &lt;&lt; 6;</code> 能拿分吗？</h3>
+<p style="font-size:17px; color:var(--ink-secondary); margin-bottom:14px;">
+正式考试后台藏着 <strong>10 组不同数据</strong>，每组 10 分。点下面两个按钮各跑一次，看看评测机怎么判分：
+</p>
+
+<div class="control-bar">
+<button type="button" class="action-btn" id="runHardcodeBtn">试一试：只写死 cout &lt;&lt; 6;</button>
+<button type="button" class="action-btn" id="runLoopBtn">试一试：把样例算式写进 for 循环</button>
+<span style="font-size:17px; font-weight:700;" class="tnum" id="judgeScoreReadout">当前模拟得分：未提交</span>
+</div>
+
+<div class="testcase-strip" id="testcaseStrip"></div>
+</div>
+
+<div class="station-foot">
+<button type="button" class="action-btn" data-goto="1">← 上一站</button>
+<button type="button" class="primary-next-btn" data-goto="3">下一站：3 道题独立通关检验 →</button>
+</div>
+</section>
+
+<!-- ==================== 第 4 站：3 道混排变式闯关 ==================== -->
+<section class="station-panel" id="station-3" hidden>
+<div class="station-head">
+<div>
+<span class="station-kicker">第 4 站 · 巩固练习与变式自测（当天同型题精练 3 道）</span>
+<h2 class="station-headline">合上提示独立过 3 关：第一次错给线索，真弄懂再收工</h2>
+</div>
+<div class="key-takeaway">
+<strong>一句话抓重点</strong>先圈无用条件，再查头文件与 <code>1e-6</code>，最后打草稿追表。<button type="button" class="voice-pill" data-action="play-coach" data-track="s4">🔊 听讲解</button>
+</div>
+</div>
+
+<div class="quiz-list" id="quizContainer"></div>
+
+<div class="station-foot">
+<button type="button" class="action-btn" data-goto="2">← 回到代码追踪表</button>
+<div style="font-size:17px; font-weight:700;" class="tnum" id="quizSummaryText">通关进度：0 / 3 题已完成</div>
+</div>
+</section>
 </main>
 
-<!-- 右下角轻量试数与快答抽屉 -->
-<div class="helper-fab-wrap">
-  <button type="button" class="helper-fab" id="helperFab" data-action="toggle-helper" aria-expanded="false" aria-controls="helperDrawer">
-    试一组数 · 常见疑问
-  </button>
+<!-- Floating Lightweight Try-Numbers & 4 Common Questions Drawer -->
+<aside class="helper-dock" aria-label="试数与常见疑问小工具">
+<div class="dock-panel" id="dockPanel" hidden>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+<strong style="font-size:18px;">自由试一组数 &amp; 4 个高频疑问</strong>
+<button type="button" class="reset-link" id="dockCloseBtn">收起</button>
 </div>
 
-<aside class="helper-drawer hide" id="helperDrawer" aria-label="试数验证与常见疑问快答">
-  <div class="drawer-head">
-    <h3>自由试数与常见疑问</h3>
-    <button type="button" class="pill-btn" data-action="close-helper">收起 ✕</button>
-  </div>
+<div style="font-size:15px; color:var(--ink-secondary);">随便输入一组 <code>a</code> 和 <code>b</code>，实时看电脑怎么判：</div>
+<div class="try-inputs">
+<div>
+<label for="tryInputA">黄金体积 a</label>
+<input type="number" id="tryInputA" step="any" value="12.3">
+</div>
+<div>
+<label for="tryInputB">排开水换算值 b</label>
+<input type="number" id="tryInputB" step="any" value="237.636">
+</div>
+</div>
+<div id="tryResultBox" class="tnum" style="padding:10px 12px; background:var(--bg-stage); border-radius:6px; font-size:15px; margin-bottom:14px;"></div>
 
-  <div class="btn-row" style="margin-bottom:10px">
-    <button type="button" class="pill-btn" data-action="preset-calc" data-a="25.5" data-b="492.66">样例 25.5 / 492.66</button>
-    <button type="button" class="pill-btn" data-action="preset-calc" data-a="12.3" data-b="237.636">尾差 12.3 / 237.636</button>
-    <button type="button" class="pill-btn" data-action="preset-calc" data-a="20" data-b="400">掺假 20 / 400</button>
-  </div>
+<div style="font-size:15px; font-weight:700; margin-bottom:4px;">点开看 3 秒回答：</div>
 
-  <div class="calc-row">
-    <div class="calc-field">
-      <label for="calcA">黄金体积 a</label>
-      <input type="number" step="any" id="calcA" value="25.5">
-    </div>
-    <div class="calc-field">
-      <label for="calcB">排开水数值 b</label>
-      <input type="number" step="any" id="calcB" value="492.66">
-    </div>
-  </div>
-  <div id="calcOutput" style="padding:10px 12px;background:var(--surface-warm);border-radius:var(--r-sm);border:1px solid var(--border);font-size:15px" class="tnum"></div>
+<div class="faq-item">
+<button type="button" class="faq-q" data-faq="0">
+<span>1. 这道题变量该选 double 还是 float？</span><span>+</span>
+</button>
+<div class="faq-a" id="faq-0" hidden>
+一律选 <code>double</code>！<code>float</code> 只有 6~7 位有效数字，样例第 5 组算出来是 <code>1931998.068</code>（足足 10 位有效数字），用 <code>float</code> 会直接丢精度算错，<code>double</code> 有 15~16 位有效数字才够稳。
+</div>
+</div>
 
-  <div class="faq-list">
-    <details>
-      <summary>1. double 和 float 选谁？</summary>
-      <p>写编程大题的小数一律首选 <code>double</code>。它能精确存 15 到 16 位数字；本题最大乘到 <code>1931998.068</code>（十位数级），<code>float</code> 只有 6 到 7 位，容易丢失末尾精度。</p>
-    </details>
-    <details>
-      <summary>2. 19320 / 1000 会不会变成整数除法丢失小数？</summary>
-      <p>会的！两个整数相除 <code>19320 / 1000</code> 结果会直接砍掉小数变成 <code>19</code>。必须写成 <code>19320.0 / 1000</code> 或者直接化简成 <code>19.32</code>。</p>
-    </details>
-    <details>
-      <summary>3. cnt = 0 写进 for 循环里会怎样？</summary>
-      <p>每次进入下一轮循环都会把 <code>cnt</code> 重新清零，前面好不容易数完的诚实工匠会被清掉，最后最多只能输出 0 或 1。</p>
-    </details>
-    <details>
-      <summary>4. fabs 编译报错找不到怎么办？</summary>
-      <p>在代码最上方加上数学头文件 <code>#include &lt;cmath&gt;</code>。另外注意 <code>abs</code> 容易取整，小数求绝对值一定写 <code>fabs</code>。</p>
-    </details>
-  </div>
+<div class="faq-item">
+<button type="button" class="faq-q" data-faq="1">
+<span>2. 写成 (19320 / 1000) * a 会踩什么大坑？</span><span>+</span>
+</button>
+<div class="faq-a" id="faq-1" hidden>
+会掉进<strong>整数除法截断</strong>坑！C++ 里两个整数 <code>19320 / 1000</code> 相除会直接砍掉小数变成整数 <code>19</code>（丢了 <code>0.32</code>）。最稳写法是直接写小数 <code>a * 19.32</code>，或者带小数点 <code>19320.0 / 1000.0</code>。
+</div>
+</div>
+
+<div class="faq-item">
+<button type="button" class="faq-q" data-faq="2">
+<span>3. 把 int cnt = 0; 写进 for 循环里面会怎样？</span><span>+</span>
+</button>
+<div class="faq-a" id="faq-2" hidden>
+每进下一轮循环，<code>cnt</code> 都会被重新清零！不管前面有几个诚实工匠，最后永远只剩最后一个工匠的结果（0 或 1）。累加器和计数器一定要放在 <code>for</code> 循环外面初始化。
+</div>
+</div>
+
+<div class="faq-item">
+<button type="button" class="faq-q" data-faq="3">
+<span>4. 编译报错说找不到 fabs 怎么办？</span><span>+</span>
+</button>
+<div class="faq-a" id="faq-3" hidden>
+检查代码第 2 行有没有加数学头文件 <code>#include &lt;cmath&gt;</code>。加上它，<code>fabs()</code> 就能正常使用了。
+</div>
+</div>
+</div>
+
 </aside>
 
-<div class="audio-dock hide" id="audioDock" role="region" aria-label="老师语音播放状态">
-  <span id="audioDockLabel">老师正在讲解本页重点…</span>
-  <button type="button" class="pill-btn" data-action="stop-audio">停止 ✕</button>
-</div>
-
-<audio id="teacherAudio" preload="none" playsinline></audio>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<noscript>
-  <p style="padding:24px;font-size:18px">请开启浏览器 JavaScript 以使用《阿基米德与国王王冠》互动讲题与单步追踪功能。</p>
-</noscript>
-
+<audio id="coachAudio" preload="none" playsinline></audio>
 <script src="../../../assets/v2-records.js" defer></script>
-<script src="app.js" defer></script>
+<script>
+(function () {
+"use strict";
+
+/* ==================== URL Slot & Isolated Local Storage (Zero PII) ==================== */
+var params = new URLSearchParams(window.location.search);
+var rawSlot = String(params.get("who") || params.get("child") || "kenton").trim().toLowerCase();
+var portalWho = (rawSlot === "eddey" || rawSlot === "track_b" || rawSlot === "track-b") ? "eddey" : "kenton";
+var safeSlot = portalWho;
+var isExplicitTest = params.get("test") === "1" || params.get("mode") === "test" || params.get("parentTest") === "1";
+var isLocalPreview = window.location.hostname !== "eddeyyang.github.io" && params.get("formal") !== "1";
+var isTestMode = isExplicitTest || isLocalPreview;
+var storageKey = "sp2.kings-crown-cpp:" + safeSlot + ":" + (isTestMode ? "test" : "formal");
+
+var backPortalLink = document.getElementById("backPortalLink");
+if (backPortalLink) {
+backPortalLink.href = "../../../index.html?who=" + encodeURIComponent(portalWho);
+}
+
+var slotBadge = document.getElementById("slotBadge");
+if (slotBadge) {
+slotBadge.textContent = isTestMode
+  ? "家长预览模式 · 不计正式记录"
+  : (portalWho === "eddey" ? "中低年级学习轨" : "高年级学习轨");
+}
+
+var appState = {
+currentStation: 0,
+visitedStations: { 0: true },
+peelSteps: { 1: false, 2: false, 3: false },
+crownPure: true,
+volumeA: 25.5,
+submergeRatio: 0.78,
+fpCaseIdx: 0,
+expPower: 6,
+soundOn: true,
+roundId: "r-" + Date.now().toString(36),
+quiz: [
+{ variant: 0, attempts: 0, status: "pending", picked: null },
+{ variant: 0, attempts: 0, status: "pending", picked: null },
+{ variant: 0, attempts: 0, status: "pending", picked: null }
+]
+};
+
+function loadSavedState() {
+try {
+var raw = window.localStorage.getItem(storageKey);
+if (!raw) return;
+var parsed = JSON.parse(raw);
+if (parsed && typeof parsed === "object") {
+if (parsed.visitedStations) appState.visitedStations = parsed.visitedStations;
+if (Array.isArray(parsed.quiz) && parsed.quiz.length === 3) {
+appState.quiz = parsed.quiz;
+}
+}
+} catch (e) {
+/* sandbox-safe fallback */
+}
+}
+
+function saveState() {
+try {
+window.localStorage.setItem(storageKey, JSON.stringify({
+visitedStations: appState.visitedStations,
+quiz: appState.quiz,
+updatedAt: Date.now()
+}));
+} catch (e) {
+/* sandbox-safe fallback */
+}
+}
+
+function reportProgress(eventKind) {
+if (window.V2Records && typeof window.V2Records.enqueue === "function") {
+var items = appState.quiz.map(function (q, idx) {
+return {
+id: "q" + (idx + 1),
+q: "station4_q" + (idx + 1) + "_v" + q.variant,
+result: q.status === "pending" ? "wrong" : q.status
+};
+});
+window.V2Records.enqueue({
+app: "kings-crown-cpp",
+who: safeSlot,
+subject: "coding",
+mode: isTestMode ? "test" : "formal",
+roundId: appState.roundId,
+kind: eventKind,
+total: items.length,
+right: items.filter(function (x) { return x.result === "right"; }).length,
+wrong: items.filter(function (x) { return x.result === "wrong"; }).length,
+items: items
+});
+}
+}
+
+loadSavedState();
+
+/* ==================== Gentle WebAudio Tactile Chimes (Zero Mechanical Voice) ==================== */
+var audioCtx = null;
+function playTone(kind) {
+if (!appState.soundOn) return;
+try {
+var Ctx = window.AudioContext || window.webkitAudioContext;
+if (!Ctx) return;
+if (!audioCtx) audioCtx = new Ctx();
+if (audioCtx.state === "suspended") audioCtx.resume();
+
+var now = audioCtx.currentTime;
+var osc = audioCtx.createOscillator();
+var gain = audioCtx.createGain();
+var jitter = 1 + (Math.random() * 0.03 - 0.015);
+
+if (kind === "ok") {
+osc.type = "sine";
+osc.frequency.setValueAtTime(523.25 * jitter, now);
+osc.frequency.exponentialRampToValueAtTime(659.25 * jitter, now + 0.09);
+gain.gain.setValueAtTime(0.06, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 0.23);
+} else if (kind === "hint") {
+osc.type = "triangle";
+osc.frequency.setValueAtTime(330 * jitter, now);
+osc.frequency.exponentialRampToValueAtTime(293.66 * jitter, now + 0.12);
+gain.gain.setValueAtTime(0.05, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 0.21);
+} else {
+osc.type = "sine";
+osc.frequency.setValueAtTime(440 * jitter, now);
+gain.gain.setValueAtTime(0.035, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 0.09);
+}
+} catch (e) {}
+}
+
+var coachAudio = document.getElementById("coachAudio");
+var activeVoiceTrack = "";
+var voiceBtns = Array.prototype.slice.call(document.querySelectorAll('[data-action="play-coach"]'));
+
+function resetVoiceButtons() {
+voiceBtns.forEach(function (b) {
+b.classList.remove("is-playing");
+b.textContent = "🔊 听讲解";
+});
+}
+
+function stopCoachVoice() {
+if (coachAudio) {
+try { coachAudio.pause(); } catch (e) {}
+}
+activeVoiceTrack = "";
+resetVoiceButtons();
+}
+
+voiceBtns.forEach(function (btn) {
+btn.addEventListener("click", function () {
+var track = btn.getAttribute("data-track") || "s1";
+if (!coachAudio) return;
+if (!coachAudio.paused && activeVoiceTrack === track) {
+stopCoachVoice();
+return;
+}
+if (!appState.soundOn) {
+appState.soundOn = true;
+soundBtn.setAttribute("aria-pressed", "true");
+document.getElementById("soundIconOn").hidden = false;
+document.getElementById("soundIconOff").hidden = true;
+}
+var url = "../../audio/v2-kings-crown-cpp/" + track + ".mp3";
+activeVoiceTrack = track;
+resetVoiceButtons();
+btn.classList.add("is-playing");
+btn.textContent = "⏹ 停止讲解";
+if (coachAudio.getAttribute("data-src") !== url) {
+coachAudio.src = url;
+coachAudio.setAttribute("data-src", url);
+}
+try { coachAudio.currentTime = 0; } catch (e) {}
+var p = coachAudio.play();
+if (p && typeof p.catch === "function") {
+p.catch(function () { resetVoiceButtons(); });
+}
+});
+});
+
+if (coachAudio) {
+coachAudio.addEventListener("ended", stopCoachVoice);
+coachAudio.addEventListener("error", stopCoachVoice);
+}
+
+window.__QA_AUDIO_STATE__ = function () {
+if (!coachAudio) return null;
+return {
+paused: coachAudio.paused,
+currentTime: coachAudio.currentTime || 0,
+duration: coachAudio.duration || 0,
+src: coachAudio.currentSrc || coachAudio.src || "",
+track: activeVoiceTrack
+};
+};
+
+var soundBtn = document.getElementById("soundBtn");
+soundBtn.addEventListener("click", function () {
+appState.soundOn = !appState.soundOn;
+soundBtn.setAttribute("aria-pressed", appState.soundOn ? "true" : "false");
+document.getElementById("soundIconOn").hidden = !appState.soundOn;
+document.getElementById("soundIconOff").hidden = appState.soundOn;
+if (!appState.soundOn) {
+stopCoachVoice();
+} else {
+playTone("tap");
+}
+});
+
+/* Scroll-direction fallback auto-hide for browsers without CSS scroll-state */
+var lastScrollY = window.scrollY;
+var topbarEl = document.getElementById("topbar");
+window.addEventListener("scroll", function () {
+var y = window.scrollY;
+if (y > 110 && y > lastScrollY + 8) {
+topbarEl.classList.add("auto-hide");
+} else if (y < lastScrollY - 8 || y <= 60) {
+topbarEl.classList.remove("auto-hide");
+}
+lastScrollY = y;
+}, { passive: true });
+
+/* ==================== Station Navigation ==================== */
+function syncNavUI() {
+var navBtns = document.querySelectorAll(".nav-step");
+navBtns.forEach(function (btn) {
+var idx = Number(btn.getAttribute("data-goto"));
+if (idx === appState.currentStation) {
+btn.setAttribute("aria-current", "step");
+} else {
+btn.removeAttribute("aria-current");
+}
+btn.classList.toggle("is-done", Boolean(appState.visitedStations[idx]) && idx !== appState.currentStation);
+});
+
+for (var i = 0; i < 4; i++) {
+var panel = document.getElementById("station-" + i);
+if (panel) panel.hidden = (i !== appState.currentStation);
+}
+}
+
+function goToStation(idx) {
+if (idx < 0 || idx > 3) return;
+appState.currentStation = idx;
+appState.visitedStations[idx] = true;
+saveState();
+playTone("tap");
+
+if (document.startViewTransition) {
+document.startViewTransition(function () {
+syncNavUI();
+});
+} else {
+syncNavUI();
+}
+window.scrollTo({ top: 0, behavior: "smooth" });
+if (idx === 0) requestCrownDraw();
+reportProgress("station");
+}
+
+document.querySelectorAll("[data-goto]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+goToStation(Number(btn.getAttribute("data-goto")));
+});
+});
+
+/* ==================== Station 1: Peeling Long Story + Water Displacement Canvas ==================== */
+var peelBtn1 = document.getElementById("peelBtn1");
+var peelBtn2 = document.getElementById("peelBtn2");
+var peelBtn3 = document.getElementById("peelBtn3");
+var peelResetBtn = document.getElementById("peelResetBtn");
+
+function syncPeelUI() {
+var s1 = appState.peelSteps[1];
+var s2 = appState.peelSteps[2];
+var s3 = appState.peelSteps[3];
+
+peelBtn1.classList.toggle("is-done-step", s1);
+peelBtn2.classList.toggle("is-done-step", s2);
+peelBtn3.classList.toggle("is-done-step", s3);
+
+document.getElementById("coreSpecBox").classList.toggle("is-spotlight", s1);
+document.getElementById("sampleExplainBox").classList.toggle("is-formula-lit", s2);
+document.getElementById("storyFluff").classList.toggle("is-stripped", s3);
+document.getElementById("formulaFluff").classList.toggle("is-stripped", s3);
+document.getElementById("strippedSummary").hidden = !(s1 && s2 && s3);
+peelResetBtn.hidden = !(s1 || s2 || s3);
+}
+
+peelBtn1.addEventListener("click", function () {
+appState.peelSteps[1] = !appState.peelSteps[1];
+playTone("ok");
+syncPeelUI();
+});
+peelBtn2.addEventListener("click", function () {
+appState.peelSteps[2] = !appState.peelSteps[2];
+playTone("ok");
+syncPeelUI();
+});
+peelBtn3.addEventListener("click", function () {
+appState.peelSteps[3] = !appState.peelSteps[3];
+playTone("ok");
+syncPeelUI();
+});
+peelResetBtn.addEventListener("click", function () {
+appState.peelSteps = { 1: false, 2: false, 3: false };
+playTone("tap");
+syncPeelUI();
+});
+
+/* Tangle Scrubbable Number for Volume a */
+var tangleEl = document.getElementById("tangleVolume");
+var tangleDrag = null;
+
+function updateVolumeA(val) {
+var clamped = Math.max(5, Math.min(60, Math.round(val * 2) / 2));
+appState.volumeA = clamped;
+tangleEl.textContent = clamped.toFixed(1);
+tangleEl.setAttribute("aria-valuenow", String(clamped));
+updateWaterReadout();
+requestCrownDraw();
+}
+
+tangleEl.addEventListener("pointerdown", function (e) {
+tangleDrag = { startX: e.clientX, startVal: appState.volumeA };
+tangleEl.setPointerCapture(e.pointerId);
+});
+tangleEl.addEventListener("pointermove", function (e) {
+if (!tangleDrag) return;
+var delta = (e.clientX - tangleDrag.startX) * 0.15;
+updateVolumeA(tangleDrag.startVal + delta);
+});
+tangleEl.addEventListener("pointerup", function () { tangleDrag = null; });
+tangleEl.addEventListener("keydown", function (e) {
+if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+e.preventDefault();
+updateVolumeA(appState.volumeA + 0.5);
+} else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+e.preventDefault();
+updateVolumeA(appState.volumeA - 0.5);
+}
+});
+
+/* Crown Material Switch */
+var btnPure = document.getElementById("crownModePure");
+var btnFake = document.getElementById("crownModeFake");
+btnPure.addEventListener("click", function () {
+appState.crownPure = true;
+btnPure.setAttribute("aria-selected", "true");
+btnFake.setAttribute("aria-selected", "false");
+playTone("tap");
+updateWaterReadout();
+requestCrownDraw();
+});
+btnFake.addEventListener("click", function () {
+appState.crownPure = false;
+btnPure.setAttribute("aria-selected", "false");
+btnFake.setAttribute("aria-selected", "true");
+playTone("hint");
+updateWaterReadout();
+requestCrownDraw();
+});
+
+function updateWaterReadout() {
+var stdB = appState.volumeA * 19.32;
+var factor = appState.crownPure ? 1.0 : 1.24;
+var measuredB = stdB * factor * appState.submergeRatio + stdB * (1 - appState.submergeRatio) * (appState.crownPure ? 1.0 : 1.24);
+document.getElementById("stdBVal").textContent = stdB.toFixed(3).replace(/\.?0+$/, "");
+document.getElementById("realBVal").textContent = measuredB.toFixed(3).replace(/\.?0+$/, "");
+document.getElementById("realBVal").style.color = appState.crownPure ? "var(--pine)" : "var(--vermilion)";
+}
+
+/* High-DPI Interactive Water Displacement Canvas with IntersectionObserver */
+var canvas = document.getElementById("crownCanvas");
+var ctx = canvas.getContext("2d");
+var canvasInView = true;
+var draggingCrown = false;
+var wavePhase = 0;
+var waveEnergy = 0.0;
+var rafId = null;
+
+if ("IntersectionObserver" in window) {
+var io = new IntersectionObserver(function (entries) {
+canvasInView = entries[0].isIntersecting;
+if (canvasInView) requestCrownDraw();
+}, { threshold: 0.05 });
+io.observe(canvas);
+}
+
+function drawCrownScene() {
+rafId = null;
+if (!canvasInView || appState.currentStation !== 0) return;
+
+var rect = canvas.getBoundingClientRect();
+if (rect.width < 10 || rect.height < 10) return;
+var dpr = Math.min(window.devicePixelRatio || 1, 2);
+var w = Math.round(rect.width * dpr);
+var h = Math.round(rect.height * dpr);
+if (canvas.width !== w || canvas.height !== h) {
+canvas.width = w;
+canvas.height = h;
+}
+
+ctx.save();
+ctx.scale(dpr, dpr);
+var cw = rect.width;
+var ch = rect.height;
+ctx.clearRect(0, 0, cw, ch);
+
+/* Background architectural drafting lines */
+ctx.strokeStyle = "rgba(28, 37, 46, 0.06)";
+ctx.lineWidth = 1;
+for (var gy = 36; gy < ch; gy += 36) {
+ctx.beginPath();
+ctx.moveTo(16, gy);
+ctx.lineTo(cw - 16, gy);
+ctx.stroke();
+}
+
+/* Vessel geometry (responsive on narrow 390px mobile so callouts never clip) */
+var narrowCanvas = cw < 400;
+var tankX = narrowCanvas ? 16 : cw * 0.16;
+var tankW = narrowCanvas ? cw * 0.46 : cw * 0.50;
+var tankTop = ch * 0.24;
+var tankBot = ch * 0.88;
+var tankH = tankBot - tankTop;
+
+/* Base water level + displaced rise */
+var volScale = (appState.volumeA / 60) * (appState.crownPure ? 1.0 : 1.38);
+var displacedRise = tankH * 0.22 * volScale * appState.submergeRatio;
+var baseWaterY = tankTop + tankH * 0.44;
+var waterY = baseWaterY - displacedRise;
+
+/* Suspension cord & Crown position */
+var crownScale = (0.78 + (appState.volumeA / 60) * 0.34) * (appState.crownPure ? 1.0 : 1.16);
+var crownW = 86 * crownScale;
+var crownH = 52 * crownScale;
+var minCrownY = tankTop - crownH * 0.55;
+var maxCrownY = tankBot - crownH - 16;
+var crownY = minCrownY + appState.submergeRatio * (maxCrownY - minCrownY);
+var crownX = tankX + tankW * 0.5 - crownW * 0.5;
+
+/* Top wooden beam & suspension cord */
+ctx.fillStyle = "#5C4433";
+ctx.fillRect(tankX - 12, 16, tankW + 24, 8);
+ctx.strokeStyle = "#4E5B68";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(tankX + tankW * 0.5, 24);
+ctx.lineTo(tankX + tankW * 0.5, crownY + 8);
+ctx.stroke();
+
+/* Draw Sculpted Archimedes Crown (Warm Burnished Amber vs Silver-Mixed Alloy) */
+ctx.save();
+ctx.translate(crownX, crownY);
+var grad = ctx.createLinearGradient(0, 0, crownW, crownH);
+if (appState.crownPure) {
+grad.addColorStop(0, "#E39A44");
+grad.addColorStop(0.55, "#C87A28");
+grad.addColorStop(1, "#9A5918");
+} else {
+grad.addColorStop(0, "#D3DAE2");
+grad.addColorStop(0.55, "#A9B4C0");
+grad.addColorStop(1, "#7D8894");
+}
+ctx.fillStyle = grad;
+ctx.strokeStyle = appState.crownPure ? "#7A4310" : "#55606C";
+ctx.lineWidth = 2;
+
+ctx.beginPath();
+ctx.moveTo(crownW * 0.1, crownH);
+ctx.lineTo(0, crownH * 0.24);
+ctx.lineTo(crownW * 0.26, crownH * 0.56);
+ctx.lineTo(crownW * 0.5, crownH * 0.08);
+ctx.lineTo(crownW * 0.74, crownH * 0.56);
+ctx.lineTo(crownW, crownH * 0.24);
+ctx.lineTo(crownW * 0.9, crownH);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+
+/* Crown base rim band & tactile facet highlights */
+ctx.fillStyle = appState.crownPure ? "rgba(255,248,232,0.46)" : "rgba(255,255,255,0.52)";
+ctx.fillRect(crownW * 0.11, crownH * 0.77, crownW * 0.78, crownH * 0.13);
+ctx.fillStyle = appState.crownPure ? "#18588E" : "#7D8894";
+[0.26, 0.5, 0.74].forEach(function (rx) {
+ctx.beginPath();
+ctx.arc(crownW * rx, crownH * 0.835, 3.2, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.restore();
+
+/* Water body with subtle meniscus wave */
+ctx.save();
+ctx.beginPath();
+ctx.moveTo(tankX + 2, waterY);
+var steps = 24;
+for (var s = 0; s <= steps; s++) {
+var px = tankX + 2 + ((tankW - 4) * s) / steps;
+var py = waterY + Math.sin(wavePhase + s * 0.55) * (1.5 + waveEnergy * 4.5);
+ctx.lineTo(px, py);
+}
+ctx.lineTo(tankX + tankW - 2, tankBot - 2);
+ctx.lineTo(tankX + 2, tankBot - 2);
+ctx.closePath();
+var wGrad = ctx.createLinearGradient(0, waterY, 0, tankBot);
+wGrad.addColorStop(0, "rgba(24, 88, 142, 0.28)");
+wGrad.addColorStop(1, "rgba(24, 88, 142, 0.46)");
+ctx.fillStyle = wGrad;
+ctx.fill();
+
+/* Water surface highlight line */
+ctx.strokeStyle = "#18588E";
+ctx.lineWidth = 2;
+ctx.beginPath();
+for (var s2 = 0; s2 <= steps; s2++) {
+var px2 = tankX + 2 + ((tankW - 4) * s2) / steps;
+var py2 = waterY + Math.sin(wavePhase + s2 * 0.55) * (1.5 + waveEnergy * 4.5);
+if (s2 === 0) ctx.moveTo(px2, py2);
+else ctx.lineTo(px2, py2);
+}
+ctx.stroke();
+ctx.restore();
+
+/* Original water baseline dashed reference */
+ctx.save();
+ctx.setLineDash([5, 4]);
+ctx.strokeStyle = "rgba(28, 37, 46, 0.42)";
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(tankX - 8, baseWaterY);
+ctx.lineTo(tankX + tankW + 14, baseWaterY);
+ctx.stroke();
+ctx.restore();
+
+/* Glass Tank Outline & Graduation Ticks */
+ctx.strokeStyle = "#1C252E";
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.moveTo(tankX, tankTop);
+ctx.lineTo(tankX, tankBot);
+ctx.lineTo(tankX + tankW, tankBot);
+ctx.lineTo(tankX + tankW, tankTop);
+ctx.stroke();
+
+ctx.font = "600 14px 'JetBrains Mono', monospace";
+for (var t = 1; t <= 4; t++) {
+var ty = tankBot - (tankH * t) / 5.2;
+ctx.strokeStyle = "rgba(28, 37, 46, 0.35)";
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(tankX + tankW - 14, ty);
+ctx.lineTo(tankX + tankW, ty);
+ctx.stroke();
+ctx.fillStyle = "rgba(28, 37, 46, 0.48)";
+ctx.fillText(String(t * 150), tankX + 8, ty + 4);
+}
+
+/* Right-side Callout Annotations (>=14px clear CJK labels, unclipped on 390px) */
+var callX = tankX + tankW + (narrowCanvas ? 14 : 20);
+ctx.font = "600 14px 'Plus Jakarta Sans', 'PingFang SC', sans-serif";
+ctx.fillStyle = "#4E5B68";
+ctx.fillText(narrowCanvas ? "未放原水位" : "未放王冠原水位", callX, baseWaterY + 5);
+
+if (appState.submergeRatio > 0.12) {
+/* Rise bracket arrow */
+ctx.strokeStyle = appState.crownPure ? "#1E6B52" : "#D94E28";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(tankX + tankW + 8, baseWaterY);
+ctx.lineTo(tankX + tankW + 8, waterY);
+ctx.stroke();
+
+ctx.fillStyle = appState.crownPure ? "#1E6B52" : "#D94E28";
+ctx.font = (narrowCanvas ? "700 14px" : "700 15px") + " 'Plus Jakarta Sans', 'PingFang SC', sans-serif";
+var tagText = appState.crownPure
+? (narrowCanvas ? "纯金水位相符" : "排开水恰符纯金体积")
+: (narrowCanvas ? "掺银水位超标" : "体积偏大！水位超标(掺银)");
+ctx.fillText(tagText, callX, Math.max(32, waterY - 4));
+} else {
+ctx.fillStyle = "#18588E";
+ctx.font = (narrowCanvas ? "600 14px" : "600 15px") + " 'Plus Jakarta Sans', 'PingFang SC', sans-serif";
+ctx.fillText(narrowCanvas ? "↓ 拖进水里" : "↓ 按住王冠往下拖进水里", callX, tankTop + 26);
+}
+
+ctx.restore();
+
+if (waveEnergy > 0.01) {
+wavePhase += 0.18;
+waveEnergy *= 0.93;
+} else {
+waveEnergy = 0;
+wavePhase += 0.055;
+}
+if (canvasInView && appState.currentStation === 0) {
+requestCrownDraw();
+}
+}
+
+function requestCrownDraw() {
+if (!rafId) {
+rafId = window.requestAnimationFrame(drawCrownScene);
+}
+}
+
+function updateCrownDragFromEvent(e) {
+var rect = canvas.getBoundingClientRect();
+var relY = (e.clientY - rect.top) / rect.height;
+var ratio = Math.max(0, Math.min(1, (relY - 0.22) / 0.56));
+appState.submergeRatio = ratio;
+waveEnergy = 0.85;
+updateWaterReadout();
+requestCrownDraw();
+}
+
+canvas.addEventListener("pointerdown", function (e) {
+draggingCrown = true;
+canvas.setPointerCapture(e.pointerId);
+updateCrownDragFromEvent(e);
+});
+canvas.addEventListener("pointermove", function (e) {
+if (!draggingCrown) return;
+updateCrownDragFromEvent(e);
+});
+canvas.addEventListener("pointerup", function () { draggingCrown = false; });
+window.addEventListener("resize", requestCrownDraw);
+
+/* ==================== Station 2: Tail-Error Magnifier & 1e-6 Ruler ==================== */
+var fpCases = [
+{
+leftStr: "237.63600000000002842",
+rightStr: "237.63600000000000000",
+noiseStart: 17,
+diffText: "两数差值：0.00000000000002842（远小于 0.000001）",
+isHonest: true,
+eqBad: true,
+eqDesc: "末尾第 14 位小数后多出 ...02842 的二进制计算尾差，== 死板要求每一位全等，把纯金王冠冤枉判成“掺假”！",
+epsDesc: "fabs 算出两数只差 0.00000000000003，比 1e-6（0.000001）小得多，稳稳判为纯金王冠（cnt++）！"
+},
+{
+leftStr: "0.30000000000000004",
+rightStr: "0.30000000000000000",
+noiseStart: 18,
+diffText: "两数差值：0.00000000000000004（电脑算 0.1 + 0.2 的真实结果）",
+isHonest: true,
+eqBad: true,
+eqDesc: "在 C++ 里写 (0.1 + 0.2 == 0.3) 竟然是假（false）！因为末尾藏着一个 4 的二进制微小尾巴。",
+epsDesc: "写成 fabs((0.1 + 0.2) - 0.3) < 1e-6 立刻判真（true），彻底避开二进制小数尾差。"
+},
+{
+leftStr: "492.66000000000002501",
+rightStr: "492.80000000000000000",
+noiseStart: 4,
+diffText: "两数差值：0.140000（远大于 0.000001，真掺假！）",
+isHonest: false,
+eqBad: false,
+eqDesc: "这组工匠真的掺了白银，两边相差 0.14，== 判假。",
+epsDesc: "差值 0.14 比百万分之一（0.000001）大 14 万倍！fabs < 1e-6 同样准确揪出掺假工匠，绝不会放过坏人。"
+}
+];
+
+function renderDigitTrack(containerId, numStr, highlightStart) {
+var box = document.getElementById(containerId);
+box.innerHTML = "";
+for (var i = 0; i < numStr.length; i++) {
+var sp = document.createElement("span");
+sp.className = "digit-cell";
+sp.textContent = numStr[i];
+if (i >= highlightStart) {
+sp.classList.add("is-tail-noise");
+} else if (numStr[i] === "0" && i > 7) {
+sp.classList.add("is-zero-pad");
+} else {
+sp.classList.add("is-clean");
+}
+box.appendChild(sp);
+}
+}
+
+function selectFpCase(idx) {
+appState.fpCaseIdx = idx;
+var c = fpCases[idx];
+document.querySelectorAll("[data-fp-case]").forEach(function (btn) {
+btn.classList.toggle("is-active", Number(btn.getAttribute("data-fp-case")) === idx);
+});
+document.getElementById("fpDiffBadge").textContent = c.diffText;
+renderDigitTrack("digitTrackLeft", c.leftStr, c.noiseStart);
+renderDigitTrack("digitTrackRight", c.rightStr, c.isHonest ? 99 : 4);
+
+var eqPill = document.getElementById("eqVerdictPill");
+var epsPill = document.getElementById("epsVerdictPill");
+if (c.isHonest) {
+eqPill.textContent = "常见错法：== 亮红灯（冤枉纯金王冠！）";
+eqPill.className = "verdict-pill bad";
+epsPill.textContent = "正确做法：fabs < 1e-6 亮绿灯（准确认出纯金）";
+epsPill.className = "verdict-pill good";
+} else {
+eqPill.textContent = "真掺假样本：== 判不相等";
+eqPill.className = "verdict-pill bad";
+epsPill.textContent = "正确做法：差值 0.14 > 1e-6，准确拦住掺假！";
+epsPill.className = "verdict-pill good";
+}
+document.getElementById("eqVerdictDesc").textContent = c.eqDesc;
+document.getElementById("epsVerdictDesc").textContent = c.epsDesc;
+}
+
+document.querySelectorAll("[data-fp-case]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+playTone("tap");
+selectFpCase(Number(btn.getAttribute("data-fp-case")));
+});
+});
+
+var expRange = document.getElementById("expRange");
+var expReadout = document.getElementById("expReadout");
+var expResetBtn = document.getElementById("expResetBtn");
+var expNames = {
+1: "十分之一（太宽松，掺假也漏过去了）",
+2: "百分之一（还是太宽松）",
+3: "千分之一（题目有 3 位小数时不够严）",
+4: "万分之一",
+5: "十万分之一",
+6: "百万分之一 · 考场黄金标准",
+7: "千万分之一",
+8: "一亿分之一"
+};
+
+function updateExpRuler(k) {
+appState.expPower = k;
+expRange.value = String(k);
+var dec = "0." + "0".repeat(k - 1) + "1";
+expReadout.textContent = "1e-" + k + " = " + dec + "（" + expNames[k] + "）";
+expResetBtn.hidden = (k === 6);
+}
+
+expRange.addEventListener("input", function () {
+updateExpRuler(Number(expRange.value));
+});
+expResetBtn.addEventListener("click", function () {
+playTone("tap");
+updateExpRuler(6);
+});
+
+/* ==================== Station 3: Single-Step Tracer (Predict-First) + 10-Testcase Judge ==================== */
+var traceDataset = [
+{ i: 1, a: 25.5, b: 492.66, prod: 492.66, diff: 0.0, pass: true },
+{ i: 2, a: 30.0, b: 579.6, prod: 579.6, diff: 0.0, pass: true },
+{ i: 3, a: 12.3, b: 245.10, prod: 237.636, diff: 7.464, pass: false },
+{ i: 4, a: 7.8, b: 150.696, prod: 150.696, diff: 0.0, pass: true }
+];
+
+var traceSteps = [
+{ ln: 5, msg: "初始化计数器 cnt = 0（一定放在 for 循环外面！）", rows: [], needPred: null },
+{ ln: 6, msg: "读入工匠总人数 n = 4", rows: [], needPred: null },
+{ ln: 9, msg: "第 1 轮（i=1）：读入 a = 25.5, b = 492.66", rows: [{ i: 1, a: "25.5", b: "492.66", diff: "待判断", cnt: "0" }], needPred: null },
+{ ln: 10, msg: "第 1 轮判断：25.5 × 19.32 = 492.66，差值 0 < 1e-6，请先预测本轮 cnt 加不加 1？", rows: [{ i: 1, a: "25.5", b: "492.66", diff: "0.000000", cnt: "?" }], needPred: true },
+{ ln: 11, msg: "第 1 轮通过！执行 cnt++，cnt 从 0 变成 1", rows: [{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" }], needPred: null },
+{ ln: 10, msg: "第 2 轮（i=2）：读入 a = 30.0, b = 579.6，30.0 × 19.32 = 579.6，请预测 cnt 加不加 1？", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000", cnt: "?" }
+], needPred: true },
+{ ln: 11, msg: "第 2 轮通过！执行 cnt++，cnt 从 1 变成 2", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000 (<1e-6)", cnt: "1 → 2" }
+], needPred: null },
+{ ln: 10, msg: "第 3 轮（i=3）：读入 a = 12.3, b = 245.10（注意：12.3 × 19.32 = 237.636，相差 7.464！），请预测本轮 cnt 加不加 1？", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000 (<1e-6)", cnt: "1 → 2" },
+{ i: 3, a: "12.3", b: "245.10", diff: "7.464000", cnt: "?" }
+], needPred: false },
+{ ln: 12, msg: "第 3 轮掺假被揪出！差值 7.464 >= 1e-6，跳过 cnt++，cnt 保持 2 不变", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000 (<1e-6)", cnt: "1 → 2" },
+{ i: 3, a: "12.3", b: "245.10", diff: "7.464000 (跳过)", cnt: "保持 2" }
+], needPred: null },
+{ ln: 11, msg: "第 4 轮（i=4）：读入 a = 7.8, b = 150.696，差值 0 < 1e-6，cnt 从 2 变成 3", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000 (<1e-6)", cnt: "1 → 2" },
+{ i: 3, a: "12.3", b: "245.10", diff: "7.464000 (跳过)", cnt: "保持 2" },
+{ i: 4, a: "7.8", b: "150.696", diff: "0.000000 (<1e-6)", cnt: "2 → 3" }
+], needPred: null },
+{ ln: 14, msg: "循环结束！第 14 行 cout << cnt 输出最终诚实工匠人数：3", rows: [
+{ i: 1, a: "25.5", b: "492.66", diff: "0.000000 (<1e-6)", cnt: "0 → 1" },
+{ i: 2, a: "30.0", b: "579.6", diff: "0.000000 (<1e-6)", cnt: "1 → 2" },
+{ i: 3, a: "12.3", b: "245.10", diff: "7.464000 (跳过)", cnt: "保持 2" },
+{ i: 4, a: "7.8", b: "150.696", diff: "0.000000 (<1e-6)", cnt: "2 → 3 (最终输出 3)" }
+], needPred: null }
+];
+
+var traceCursor = -1;
+var awaitingPrediction = false;
+
+function renderTraceStep() {
+var codeRows = document.querySelectorAll(".code-row");
+var step = traceCursor >= 0 ? traceSteps[traceCursor] : null;
+codeRows.forEach(function (r) {
+r.classList.toggle("is-current", Boolean(step) && Number(r.getAttribute("data-ln")) === step.ln);
+});
+
+document.getElementById("stepPrevBtn").disabled = (traceCursor <= 0);
+document.getElementById("stepResetBtn").hidden = (traceCursor < 0);
+
+var predictBox = document.getElementById("predictBox");
+var nextBtn = document.getElementById("stepNextBtn");
+
+if (!step) {
+document.getElementById("traceStatusText").innerHTML = "当前状态：准备读入 <code>n = 4</code>（含 3 位诚实工匠 + 1 位掺假工匠）";
+document.getElementById("traceTbody").innerHTML = '<tr><td colspan="5" style="color:var(--ink-secondary);">点击左侧“单步执行下一步”，像在草稿纸上一样一行行看变量变化</td></tr>';
+predictBox.hidden = true;
+nextBtn.disabled = false;
+nextBtn.textContent = "单步执行下一步 →";
+return;
+}
+
+document.getElementById("traceStatusText").textContent = step.msg;
+
+var tbody = document.getElementById("traceTbody");
+if (step.rows.length === 0) {
+tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-secondary);">cnt 已设为 0，等待进入 for 循环读数据...</td></tr>';
+} else {
+tbody.innerHTML = "";
+step.rows.forEach(function (row, idx) {
+var tr = document.createElement("tr");
+if (idx === step.rows.length - 1) tr.className = "is-active-row";
+tr.innerHTML = "<td>i = " + row.i + "</td><td>" + row.a + "</td><td>" + row.b + "</td><td>" + row.diff + "</td><td>" + row.cnt + "</td>";
+tbody.appendChild(tr);
+});
+}
+
+if (step.needPred !== null && awaitingPrediction) {
+predictBox.hidden = false;
+document.getElementById("predictPrompt").textContent = "先预测再揭晓：看上面差值，这一轮 cnt 会加 1 吗？";
+nextBtn.disabled = true;
+} else {
+predictBox.hidden = true;
+nextBtn.disabled = (traceCursor >= traceSteps.length - 1);
+nextBtn.textContent = traceCursor >= traceSteps.length - 1 ? "已走完整个程序" : "单步执行下一步 →";
+}
+}
+
+document.getElementById("stepNextBtn").addEventListener("click", function () {
+if (traceCursor < traceSteps.length - 1) {
+traceCursor++;
+awaitingPrediction = (traceSteps[traceCursor].needPred !== null);
+playTone("tap");
+renderTraceStep();
+}
+});
+
+document.getElementById("stepPrevBtn").addEventListener("click", function () {
+if (traceCursor > 0) {
+traceCursor--;
+awaitingPrediction = false;
+playTone("tap");
+renderTraceStep();
+}
+});
+
+document.getElementById("stepResetBtn").addEventListener("click", function () {
+traceCursor = -1;
+awaitingPrediction = false;
+playTone("tap");
+renderTraceStep();
+});
+
+function answerPrediction(userSaysAdd) {
+var step = traceSteps[traceCursor];
+if (!step || step.needPred === null) return;
+if (userSaysAdd === step.needPred) {
+playTone("ok");
+awaitingPrediction = false;
+traceCursor++;
+renderTraceStep();
+} else {
+playTone("hint");
+document.getElementById("predictPrompt").textContent = userSaysAdd
+? "再看一眼差值：7.464 比 0.000001 大得多，if 条件不成立哦！点“不会，跳过”继续："
+: "再看一眼差值：0.000000 小于 0.000001，if 条件成立哦！点“会，cnt 加 1”继续：";
+}
+}
+
+document.getElementById("predYesBtn").addEventListener("click", function () { answerPrediction(true); });
+document.getElementById("predNoBtn").addEventListener("click", function () { answerPrediction(false); });
+
+/* 10-Testcase Blind Judge Simulator */
+var officialTestcases = [
+{ id: 1, n: 1, ans: 0 },
+{ id: 2, n: 5, ans: 3 },
+{ id: 3, n: 10, ans: 0 },
+{ id: 4, n: 12, ans: 9 },
+{ id: 5, n: 50, ans: 41 },
+{ id: 6, n: 100, ans: 76 },
+{ id: 7, n: 500, ans: 312 },
+{ id: 8, n: 1000, ans: 998 },
+{ id: 9, n: 5000, ans: 4215 },
+{ id: 10, n: 10000, ans: 10000 }
+];
+
+function renderTestcaseGrid(mode) {
+var strip = document.getElementById("testcaseStrip");
+strip.innerHTML = "";
+var score = 0;
+
+officialTestcases.forEach(function (tc) {
+var cell = document.createElement("div");
+cell.className = "tc-cell";
+var outVal = mode === "hardcode" ? 6 : (mode === "loop" ? tc.ans : null);
+var pass = (outVal === tc.ans);
+if (mode) {
+cell.classList.add(pass ? "is-ac" : "is-wa");
+if (pass) score += 10;
+}
+var badge = !mode ? "待评测" : (pass ? "✓ 10分" : "✗ 0分");
+var detail = !mode
+? ("后台 n=" + tc.n)
+: ("标准答案 " + tc.ans + " ｜ 你的输出 " + outVal);
+cell.innerHTML = '<div class="tc-head"><span>测试点 #' + tc.id + '</span><span>' + badge + '</span></div>' +
+'<div class="tc-detail">' + detail + '</div>';
+strip.appendChild(cell);
+});
+
+var scoreEl = document.getElementById("judgeScoreReadout");
+if (!mode) {
+scoreEl.textContent = "当前模拟得分：未提交";
+} else if (mode === "hardcode") {
+scoreEl.textContent = "写死 cout << 6 得分：" + score + " / 100 分（正式测试点不含样例，写死样例得 0 分！）";
+scoreEl.style.color = "var(--vermilion)";
+} else {
+scoreEl.textContent = "照样例解释写 for 循环得分：" + score + " / 100 分（10 个测试点全部通过！）";
+scoreEl.style.color = "var(--pine)";
+}
+}
+
+document.getElementById("runHardcodeBtn").addEventListener("click", function () {
+playTone("hint");
+renderTestcaseGrid("hardcode");
+});
+document.getElementById("runLoopBtn").addEventListener("click", function () {
+playTone("ok");
+renderTestcaseGrid("loop");
+});
+
+/* ==================== Station 4: 3-Problem Drill (2-Tier Hint + Variant Swap) ==================== */
+var quizBank = [
+[
+{
+title: "第 1 关 · 长题剥离干扰数据",
+prompt: "读完《阿基米德与国王王冠》整道题后，下面哪一个物理量在 C++ 代码里根本不需要写进算式？",
+options: [
+"A. 工匠总人数 n",
+"B. 重力加速度 g = 9.8",
+"C. 每行输入的黄金参考体积 a",
+"D. 黄金与水的密度倍数 19.32"
+],
+answer: 1,
+hint1: "先别猜！回头看一眼题目末尾“样例一解释”里的算式：25.5 × 19320 ÷ 1000 = 492.66，哪个数从头到尾没出场？",
+fullExplain: "算式 25.5 × 19320 ÷ 1000 = 492.66 里两边重力加速度 g 早就约掉了，g = 9.8 是纯故事背景干扰项。下面换一道同类变式题再试一次！"
+},
+{
+title: "第 1 关（同类变式） · 从样例反推核心常数",
+prompt: "题目提示黄金密度 19320、水密度 1000、重力加速度 g = 9.8。要在 C++ 里算出纯金对应的标准值，最稳妥的算式是哪一个？",
+options: [
+"A. a * (19320 / 1000)",
+"B. a * 19.32 * 9.8",
+"C. a * 19.32",
+"D. a + 19.32"
+],
+answer: 2,
+hint1: "注意 A 选项里 (19320 / 1000) 是两个整数相除，C++ 会直接截断成 19 丢掉 0.32 哦！再选一次：",
+fullExplain: "19320 ÷ 1000 等于小数 19.32（不含 9.8），直接写 a * 19.32 既干净又不会踩中整数除法截断成 19 的坑。"
+}
+],
+[
+{
+title: "第 2 关 · 浮点数误差比较与头文件",
+prompt: "为了防止电脑二进制小数尾差冤枉纯金王冠，开头加上 #include <cmath> 后，if 判断句应该怎么写？",
+options: [
+"A. if (a * 19.32 == b)",
+"B. if (fabs(a * 19.32 - b) < 1e-6)",
+"C. if (fabs(a * 19.32 - b) > 1e-6)",
+"D. if (int(a * 19.32) == int(b))"
+],
+answer: 1,
+hint1: "仔细看不等号方向：两数几乎相等时，它们的差值应该“比百万分之一还小”还是“比百万分之一大”？",
+fullExplain: "差值越小说明两个小数越接近，所以用小于号 fabs(a * 19.32 - b) < 1e-6。下面换一道同类变式题巩固一遍！"
+},
+{
+title: "第 2 关（同类变式） · 读懂 1e-6 与计数器位置",
+prompt: "关于本题代码里的 1e-6 和计数器 int cnt = 0;，下面哪句说法是完全正确的？",
+options: [
+"A. 1e-6 表示 0.000001，且 cnt = 0 必须写在 for 循环外面",
+"B. 1e-6 表示 -6，cnt = 0 写在 for 循环里面",
+"C. 1e-6 表示 0.0001，变量 a 和 b 用 int 存就行",
+"D. 用 fabs 不需要加任何头文件"
+],
+answer: 0,
+hint1: "e-6 是把 1 的小数点往左移 6 位；另外想一想，如果 cnt = 0 写进循环里，每一轮会发生什么？",
+fullExplain: "1e-6 等于百万分之一（0.000001），且 cnt = 0 放在 for 循环外面才不会被每轮清零。"
+}
+],
+[
+{
+title: "第 3 关 · 草稿纸走表算最终输出并解释原因",
+prompt: "输入 n = 3 组数据：① 10.0 和 193.2 ｜ ② 20.0 和 386.9（差值 0.5）｜ ③ 12.3 和 237.636（电脑内部算得 237.63600000000003）。程序最终输出几？为什么？",
+options: [
+"A. 输出 1，因为第 ③ 组末尾多了 3，不算相等",
+"B. 输出 2，因为第 ①③ 组差值都小于 1e-6，第 ② 组差 0.5 被淘汰",
+"C. 输出 3，三组全都符合条件",
+"D. 输出 0，小数比较全部失败"
+],
+answer: 1,
+hint1: "拿草稿纸逐组比差值：第 ② 组 20.0×19.32 = 386.4，跟 386.9 相差 0.5；第 ③ 组只差 0.00000000000003，谁小于 0.000001？",
+fullExplain: "第 ① 组差 0，第 ③ 组二进制尾差远小于 0.000001，两人都算诚实；第 ② 组差 0.5 远超 1e-6 是掺假，所以输出 2。换一组新数据再亲手算一次！"
+},
+{
+title: "第 3 关（同类变式） · 再追一组 3 人测试表",
+prompt: "输入 n = 3 组数据：① 5.0 和 96.6 ｜ ② 8.0 和 155.0（8×19.32=154.56）｜ ③ 2.0 和 39.0（2×19.32=38.64）。程序最终输出的 cnt 是多少？",
+options: [
+"A. 输出 3",
+"B. 输出 2",
+"C. 输出 1（只有第 ① 组差值小于 1e-6）",
+"D. 输出 0"
+],
+answer: 2,
+hint1: "算算差值：① 5×19.32=96.6（差 0）；② 差 0.44；③ 差 0.36。有几组差值小于 0.000001？",
+fullExplain: "只有第 ① 组 5.0 × 19.32 = 96.6 差值为 0 < 1e-6，第 ②③ 组差值都超过 0.3，所以 cnt 最终输出 1。"
+}
+]
+];
+
+var quizFeedback = ["", "", ""];
+var quizFeedbackKind = ["", "", ""];
+
+function renderQuiz() {
+var box = document.getElementById("quizContainer");
+box.innerHTML = "";
+var doneCount = 0;
+
+appState.quiz.forEach(function (qState, qIdx) {
+var itemData = quizBank[qIdx][qState.variant];
+var resolved = (qState.status === "right" || qState.status === "hinted");
+if (resolved) doneCount++;
+
+var wrap = document.createElement("div");
+wrap.className = "quiz-item";
+
+var badgeText = "待作答";
+var badgeStyle = "background:var(--bg-warm); color:var(--ink-secondary);";
+if (qState.status === "right") {
+badgeText = "✓ 一次做对";
+badgeStyle = "background:var(--pine-tint); color:var(--pine);";
+} else if (qState.status === "hinted") {
+badgeText = "✓ 看提示后做对";
+badgeStyle = "background:var(--indigo-tint); color:var(--indigo);";
+} else if (qState.status === "wrong") {
+badgeText = "已切换变式巩固";
+badgeStyle = "background:var(--vermilion-tint); color:var(--vermilion);";
+}
+
+var html = '<div class="quiz-header">' +
+'<h3 style="font-size:20px;">' + itemData.title + '</h3>' +
+'<span class="quiz-status-tag" style="' + badgeStyle + '">' + badgeText + '</span>' +
+'</div>' +
+'<p style="font-size:18px; margin-bottom:6px;">' + itemData.prompt + '</p>' +
+'<div class="options-stack">';
+
+itemData.options.forEach(function (optText, optIdx) {
+var cls = "opt-btn";
+if (resolved && optIdx === itemData.answer) cls += " is-picked-right";
+else if (!resolved && qState.picked === optIdx) cls += " is-picked-wrong";
+var dis = resolved ? " disabled" : "";
+html += '<button type="button" class="' + cls + '" data-q="' + qIdx + '" data-opt="' + optIdx + '"' + dis + '>' + optText + '</button>';
+});
+
+html += '</div>';
+if (quizFeedback[qIdx]) {
+html += '<div class="feedback-banner ' + quizFeedbackKind[qIdx] + '">' + quizFeedback[qIdx] + '</div>';
+}
+wrap.innerHTML = html;
+box.appendChild(wrap);
+});
+
+document.getElementById("quizSummaryText").textContent =
+doneCount === 3
+? "通关进度：3 / 3 题全部拿下！可以合上电脑拿原题直接敲代码了"
+: ("通关进度：" + doneCount + " / 3 题已完成");
+}
+
+document.getElementById("quizContainer").addEventListener("click", function (e) {
+var btn = e.target.closest("[data-q]");
+if (!btn || btn.disabled) return;
+var qIdx = Number(btn.getAttribute("data-q"));
+var optIdx = Number(btn.getAttribute("data-opt"));
+var qState = appState.quiz[qIdx];
+var itemData = quizBank[qIdx][qState.variant];
+
+if (optIdx === itemData.answer) {
+playTone("ok");
+qState.picked = optIdx;
+qState.status = (qState.attempts === 0 && qState.status !== "wrong") ? "right" : "hinted";
+quizFeedbackKind[qIdx] = "ok";
+quizFeedback[qIdx] = qState.status === "right"
+? "<strong>一次做对！</strong>思路完全清楚。"
+: "<strong>做对了！</strong>记住这个判断关键点，考场遇到同类题就稳了。";
+saveState();
+renderQuiz();
+reportProgress("challenge");
+} else {
+playTone("hint");
+qState.attempts++;
+qState.picked = optIdx;
+if (qState.attempts === 1) {
+quizFeedbackKind[qIdx] = "hint";
+quizFeedback[qIdx] = "<strong>动手试一试（关键提示）：</strong>" + itemData.hint1;
+renderQuiz();
+} else {
+qState.status = "wrong";
+var prevExplain = itemData.fullExplain;
+qState.variant = (qState.variant + 1) % quizBank[qIdx].length;
+qState.attempts = 0;
+qState.picked = null;
+quizFeedbackKind[qIdx] = "explain";
+quizFeedback[qIdx] = "<strong>完整拆解：</strong>" + prevExplain;
+saveState();
+renderQuiz();
+reportProgress("challenge");
+}
+}
+});
+
+/* ==================== Floating Try-Numbers & 4 Common Questions Drawer ==================== */
+var dockPanel = document.getElementById("dockPanel");
+var dockToggleBtn = document.getElementById("dockToggleBtn");
+
+function setDockOpen(open) {
+dockPanel.hidden = !open;
+dockToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+dockToggleBtn.addEventListener("click", function () {
+playTone("tap");
+setDockOpen(dockPanel.hidden);
+});
+document.getElementById("dockCloseBtn").addEventListener("click", function () {
+setDockOpen(false);
+});
+
+function updateTryCalc() {
+var a = parseFloat(document.getElementById("tryInputA").value);
+var b = parseFloat(document.getElementById("tryInputB").value);
+var out = document.getElementById("tryResultBox");
+if (!Number.isFinite(a) || !Number.isFinite(b)) {
+out.textContent = "请输入有效的数字 a 和 b";
+return;
+}
+var prod = a * 19.32;
+var diff = Math.abs(prod - b);
+var eqPass = (prod === b);
+var epsPass = (diff < 1e-6);
+out.innerHTML =
+"<div><code>a * 19.32</code> = <strong>" + prod.toPrecision(15).replace(/\.?0+$/, "") + "</strong></div>" +
+"<div>差值 <code>fabs(a*19.32 - b)</code> = <strong>" + diff.toExponential(3) + "</strong></div>" +
+"<div style='margin-top:4px;'>直接用 <code>==</code>：" + (eqPass ? "判真" : "<span style='color:var(--vermilion);font-weight:700;'>判假</span>") +
+" ｜ 用 <code>fabs &lt; 1e-6</code>：<strong style='color:" + (epsPass ? "var(--pine)" : "var(--vermilion)") + ";'>" +
+(epsPass ? "判真（诚实工匠 cnt++）" : "判假（掺假跳过）") + "</strong></div>";
+}
+
+document.getElementById("tryInputA").addEventListener("input", updateTryCalc);
+document.getElementById("tryInputB").addEventListener("input", updateTryCalc);
+
+document.querySelectorAll("[data-faq]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var id = "faq-" + btn.getAttribute("data-faq");
+var ansEl = document.getElementById(id);
+var willShow = ansEl.hidden;
+ansEl.hidden = !willShow;
+btn.lastElementChild.textContent = willShow ? "−" : "+";
+});
+});
+
+/* Lifecycle reporting */
+document.addEventListener("visibilitychange", function () {
+if (document.visibilityState === "hidden") reportProgress("leave");
+});
+window.addEventListener("pagehide", function () { reportProgress("leave"); });
+
+/* Init All Views Cleanly */
+syncNavUI();
+syncPeelUI();
+updateWaterReadout();
+selectFpCase(0);
+updateExpRuler(6);
+renderTraceStep();
+renderTestcaseGrid(null);
+renderQuiz();
+updateTryCalc();
+window.addEventListener("load", requestCrownDraw);
+requestCrownDraw();
+})();
+</script>
 </body>
 </html>
