@@ -12,8 +12,12 @@
    - 哥哥《22 白鹭 · 四步有声背诵课》 → apps/v2/bailu/（2026-12-07，五上第22课四部分画面记忆+11段内嵌真人有声背诵+分三步默记+8组易错字默写；旧版无损备份于 apps/v2/bailu/_prev_2925be6_backup/）
    - 两孩《GESP C++ 一级真题模拟与自动批改》 → apps/v2/gesp-mock/（2026-12-07，3套CCF官方真题全卷 + 网页端C++11十测试点自动判分 + 历次答卷记录同步）
    - 两孩《GESP C++ 一级 · 核心考点与八段分类练习》 → apps/v2/gesp-lab/（2026-12-08，重点概念SVG图解 + 6类核心考点24张背记卡 + 8段80题分类练习与选项打乱重练 + 12月每日复习日历）
-   - 两孩《英数错题每日复习课》 → apps/v2/core-clinic/（2026-12-08，整理近期英数错题为哥哥7个重点、弟弟8个重点；按7天每天15-18分钟学懂1个数学重点+1个英语重点，含15组交互SVG图解与31轨真人语音） */
+   - 两孩《英数错题每日复习课》 → apps/v2/core-clinic/（2026-12-08，整理近期英数错题为哥哥7个重点、弟弟8个重点；按7天每天15-18分钟学懂1个数学重点+1个英语重点，含15组交互SVG图解与31轨真人语音）
+   - 哥哥《阿基米德与国王王冠 · C++ 讲题与单步追踪》 → apps/v2/kings-crown-cpp/（2026-12-16，长故事题先看输入输出与样例反推算式、划掉无关物理常数、二进制小数尾差放大镜与 fabs(a*19.32-b)<1e-6、VisuAlgo单步变量表、10测试点判分实验及3题分层提示练习） */
 var V2_EXTRA = [
+  { child:'kenton', subject:'编程', subjectId:'coding', file:'apps/v2/kings-crown-cpp/index.html?who=kenton', title:'哥哥 · 阿基米德与国王王冠（C++ 长题审题与浮点数比较）', displayTitle:'阿基米德与国王王冠 · C++ 讲题与单步追踪',
+    summary:'结合模拟卷王冠原题，分四步学会长故事题先看输入输出与样例提取算式、划掉无关物理常数、理解浮点数误差与 fabs(a*19.32-b)<1e-6 写法、单步追踪循环变量表及 3 道分层提示练习。',
+    added:'2026-12-16', updatedAt:'2026-12-16', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },
   { child:'kenton', subject:'数学', subjectId:'math', file:'apps/v2/core-clinic/index.html?who=kenton&subject=math', title:'哥哥 · 英数错题每日复习课（数学与英语）', displayTitle:'英数错题每日复习课 · 数学与英语',
     summary:'把近期数学小卷20-24与周练8/10、英语U6U7错题整理成7个重点（钝角三角形在三角形外画高与梯形定义、面积相等求高与底高同时扩大、平行线间等面积三角形与方格实际长度、组合图形审题与速度单位写法等）：每天15-18分钟学透1个数学重点+1个英语重点，配交互图解与真人语音讲解。',
     added:'2026-12-08', updatedAt:'2026-12-08', kind:'lesson', group:'lessons', period:'2026-autumn', state:'active', sourceIndex:'v2' },

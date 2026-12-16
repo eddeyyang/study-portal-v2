@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF9F5">
+<title>阿基米德与国王王冠 · C++ 长题审题与浮点数比较</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-who="kenton">
+
+<header class="top" id="topBar">
+  <div class="top-left">
+    <a class="back-btn" id="backLink" href="../../../index.html?who=kenton" aria-label="返回学习室">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="back-full">学习室</span><span class="back-short">返回</span>
+    </a>
+    <div class="crumb">
+      <b><span class="title-prefix">阿基米德与</span>国王王冠</b>
+      <small>C++ 长题审题与浮点数比较</small>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <button type="button" class="pill-btn" id="soundToggleBtn" data-action="toggle-sound" aria-pressed="true" aria-label="开关声音">
+      <span class="sound-prefix">声音：</span><span class="sound-icon" aria-hidden="true">🔊</span><span id="soundStateText">开</span>
+    </button>
+    <button type="button" class="pill-btn" id="testToggleBtn" data-action="toggle-test" aria-pressed="false">
+      测试
+    </button>
+    <div class="who-switch" role="group" aria-label="切换学习档案">
+      <button type="button" class="who-btn active" id="whoKentonBtn" data-action="switch-who" data-who="kenton" aria-pressed="true">
+        <i>哥</i><span class="who-text">哥哥</span>
+      </button>
+      <button type="button" class="who-btn" id="whoEddeyBtn" data-action="switch-who" data-who="eddey" aria-pressed="false">
+        <i>弟</i><span class="who-text">弟弟</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="test-banner hide" id="testBanner">家长测试中·不计入正式学情</div>
+
+<nav class="station-nav-wrap" aria-label="学习步骤导航">
+  <div class="station-tablist" role="tablist" aria-label="四站学习步骤">
+    <button type="button" class="station-tab" id="tab-1" role="tab" aria-selected="true" data-tab="1">
+      <span class="tab-num">1</span><span>长题提取算式</span>
+    </button>
+    <button type="button" class="station-tab" id="tab-2" role="tab" aria-selected="false" data-tab="2">
+      <span class="tab-num">2</span><span>小数误差比较</span>
+    </button>
+    <button type="button" class="station-tab" id="tab-3" role="tab" aria-selected="false" data-tab="3">
+      <span class="tab-num">3</span><span>单步追踪与评测</span>
+    </button>
+    <button type="button" class="station-tab" id="tab-4" role="tab" aria-selected="false" data-tab="4">
+      <span class="tab-num">4</span><span>变式练习与试数</span>
+    </button>
+  </div>
+</nav>
+
+<main class="shell" id="mainStage">
+  <!-- 第 1 站：长题提取算式 -->
+  <section id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+    <div class="panel-inner">
+      <div class="essence-bar">
+        <div class="essence-text">
+          <span class="tag-label">一句话抓重点</span>
+          <h1 class="essence-headline">长故事题别从头啃，先看末尾输入输出和样例。</h1>
+        </div>
+        <button type="button" class="voice-btn" data-action="play-coach" data-track="s1">
+          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
+        </button>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-head">
+          <div>
+            <h2>第 1 站 · 按三步看清原题真正要算什么</h2>
+            <p class="stage-sub">依次点击下面 3 个步骤，亲手把几百字长题整理成 3 行清晰条件。</p>
+          </div>
+          <button type="button" class="btn" id="resetPeelBtn" data-action="reset-peel">还原原题</button>
+        </div>
+
+        <div class="peel-steps" role="group" aria-label="审题三步操作">
+          <button type="button" class="peel-step-btn" id="peelBtn1" data-action="peel-step" data-step="1">
+            ① 先锁输入输出定类型
+          </button>
+          <button type="button" class="peel-step-btn" id="peelBtn2" data-action="peel-step" data-step="2">
+            ② 看样例解释反推算式
+          </button>
+          <button type="button" class="peel-step-btn" id="peelBtn3" data-action="peel-step" data-step="3">
+            ③ 点掉历史故事和没用到的数据
+          </button>
+        </div>
+
+        <div class="formula-bridge hide" id="formulaBridge">
+          <div class="bridge-item">
+            <b>例题对照 · 算式从样例来</b>
+            <span class="tnum"><code>25.5 × 19320 ÷ 1000 = 492.66</code></span>
+          </div>
+          <div class="bridge-item">
+            <b>先算固定倍数</b>
+            <span class="tnum"><code>19320 ÷ 1000 = 19.32</code></span>
+          </div>
+          <div class="bridge-item">
+            <b>程序真正要比较的</b>
+            <span class="tnum">检验 <code>a * 19.32</code> 和 <code>b</code> 是否相等</span>
+          </div>
+        </div>
+
+        <div class="peeled-summary hide" id="peeledSummary">
+          <h3>整理完成：原题缩成 3 行清晰条件</h3>
+          <ol class="tnum">
+            <li>读入工匠人数 <code>int n</code>，并把计数变量 <code>int cnt = 0;</code> 放在循环外面。</li>
+            <li>循环 <code>n</code> 次，每次读入两个小数 <code>double a, b;</code>（范围最大 100000）。</li>
+            <li>判断 <code>a * 19.32</code> 与 <code>b</code> 是否相等；相等就把 <code>cnt</code> 加 1，最后输出 <code>cnt</code>。</li>
+          </ol>
+        </div>
+
+        <div class="problem-sheet" id="problemSheet">
+          <div>
+            <h3>原题全文 · 阿基米德与国王王冠</h3>
+          </div>
+
+          <div class="story-block peelable" data-peel-target="story" tabindex="0">
+            <p>公元前 3 世纪，在西西里岛的叙拉古王国，国王希罗二世命令工匠用自己珍藏的纯金打造一顶象征权力的王冠，工匠如期交付了王冠，它外观华丽，重量与国王交给的黄金完全一致，但国王却心生疑虑：工匠是否偷偷用白银替换了部分黄金，把省下的黄金私吞了？</p>
+          </div>
+          <div class="story-block peelable" data-peel-target="story" tabindex="0">
+            <p>国王想验证王冠的纯度，却面临一个难题：直接破坏王冠（如熔化）会浪费珍贵的工艺品，可如果不破坏，又该如何判断它是否由纯金制成？满朝大臣都无法解决这个问题，国王最终想到了以智慧闻名的阿基米德，将这个“不可能的任务”交给了他。</p>
+          </div>
+          <div class="story-block peelable" data-peel-target="story" tabindex="0">
+            <p>阿基米德接下任务后，始终苦思冥想：如何在不破坏王冠的前提下，比较王冠与纯金的“真实体积”？因为黄金的密度比白银大——相同重量下，纯金的体积会比“金掺银”的混合物小；如果能测出王冠的体积，再与等重量纯金的体积对比，就能判断是否掺假。</p>
+          </div>
+          <div class="story-block peelable" data-peel-target="story" tabindex="0">
+            <p>但王冠形状不规则，边缘有复杂的花纹，根本无法用常规的“尺子测量、公式计算”（如长方体体积 = 长 × 宽 × 高）来算体积。阿基米德为此茶饭不思，直到一天他去公共浴室洗澡——当他慢慢坐进装满水的浴缸时，水随着他的身体浸入而不断溢出，同时他感觉到身体被一种“向上的力”托着，越往下沉，溢出的水越多，这种托力也越明显。</p>
+          </div>
+          <div class="story-block peelable" data-peel-target="story" tabindex="0">
+            <p>就在这一瞬间，阿基米德突然顿悟：物体浸入水中时，会排开与自身体积相等的水；而物体受到的向上的“托力”，恰好等于排开水的重量！</p>
+          </div>
+
+          <div class="story-block peelable" data-peel-target="noise-eq" tabindex="0">
+            <p>因此阿基米德浮力定律就此得出浮力：<span data-mark="noise"><code>F = p × v × g</code></span><br>
+            众所周知牛顿第二定律可以得到重力：<span data-mark="noise"><code>F = m × g</code></span><br>
+            黄金的重量为：<code>m = p × v</code>，<code>p</code> 为物体密度，<code>v</code> 为体积，<span data-mark="noise"><code>g</code> 为重力加速度</span>。</p>
+          </div>
+
+          <div class="story-block">
+            <p>现在国王找来了 <span data-mark="io"><code>n</code> 个工匠</span>，需要你计算<span data-mark="io">有多少个工匠没有私吞黄金</span>。</p>
+          </div>
+
+          <div class="io-grid">
+            <div class="story-block">
+              <h4>输入格式</h4>
+              <p>一共 <code>n + 1</code> 行：<br>
+              第一行一个整数 <span data-mark="io"><code>n</code></span>，表示有多少个工匠。<br>
+              接下来 <code>n</code> 行，每行<span data-mark="io">两个实数 <code>a, b</code></span>，表示黄金的体积和水被排开的体积（按样例即给定的 <code>a</code> 与换算后的排开水量数值 <code>b</code>）。</p>
+            </div>
+            <div class="story-block">
+              <h4>输出格式</h4>
+              <p><span data-mark="io">一个整数</span>，表示诚实守信的工匠人数。</p>
+            </div>
+          </div>
+
+          <div class="io-grid">
+            <div>
+              <h4>样例输入 #1</h4>
+              <pre class="sample-box tnum">6
+25.5 492.66
+30.0 579.6
+12.3 237.636
+7.8 150.696
+99999.9 1931998.068
+50000.5 966009.66</pre>
+            </div>
+            <div>
+              <h4>样例输出 #1</h4>
+              <pre class="sample-box tnum">6</pre>
+            </div>
+          </div>
+
+          <div class="story-block">
+            <h4>提示说明与样例解释</h4>
+            <p class="tnum">单位统一为 <code>kg</code>；水的密度为 <code>1.0 × 10^3 kg/m^3</code>（即 <span data-mark="formula"><code>1000</code></span>）；黄金的密度为 <code>1.932 × 10^4 kg/m^3</code>（即 <span data-mark="formula"><code>19320</code></span>）；<span class="story-inline peelable" data-peel-target="noise-g" data-mark="noise">重力加速度 <code>g</code> 为 <code>9.8 m/s^2</code></span>；数据范围：<span data-mark="io"><code>1 &lt;= n &lt;= 10000</code>，<code>0 &lt; a, b &lt;= 100000</code></span>。</p>
+            <p class="tnum">• 第 1 组：<span data-mark="formula"><code>25.5 × 19320 = 492660</code>，<code>25.5 × 19320 ÷ 1000 = 492.66</code></span>，符合条件<br>
+            • 第 2 组：<code>30.0 × 19320 ÷ 1000 = 579.6</code>，符合条件<br>
+            • 第 3 组：<code>12.3 × 19320 ÷ 1000 = 237.636</code>，符合条件<br>
+            • 第 4 组：<code>7.8 × 19320 ÷ 1000 = 150.696</code>，符合条件<br>
+            • 第 5 组：<code>99999.9 × 19320 ÷ 1000 = 1931998.068</code>，符合条件<br>
+            • 第 6 组：<code>50000.5 × 19320 ÷ 1000 = 966009.66</code>，符合条件</p>
+          </div>
+        </div>
+
+        <div class="tank-stage">
+          <div class="stage-head" style="margin-bottom:8px">
+            <div>
+              <h3>动手试一试 · 同样重量下，纯金与掺银王冠排开的水一样多吗？</h3>
+              <p class="stage-sub">切换两顶等重王冠放进水缸，观察水位线变化。</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn is-active" id="crownPureBtn" data-action="set-crown" data-crown="pure">纯金王冠（未掺假）</button>
+              <button type="button" class="btn" id="crownMixBtn" data-action="set-crown" data-crown="mixed">掺银王冠（体积变大）</button>
+            </div>
+          </div>
+          <div class="tank-canvas-wrap">
+            <canvas id="crownTankCanvas" data-animated-stage aria-label="纯金与掺银王冠排水对照示意图"></canvas>
+          </div>
+        </div>
+
+        <div class="btn-row" style="justify-content:flex-end">
+          <button type="button" class="btn primary" data-action="go-tab" data-tab="2">第 1 站看懂了，去第 2 站 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 2 站：小数误差比较 -->
+  <section id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+    <div class="panel-inner">
+      <div class="essence-bar">
+        <div class="essence-text">
+          <span class="tag-label">一句话抓重点</span>
+          <h2 class="essence-headline">电脑算小数常带极小尾巴，看差值小于百万分之一。</h2>
+        </div>
+        <button type="button" class="voice-btn" data-action="play-coach" data-track="s2">
+          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
+        </button>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-head">
+          <div>
+            <h2>尾差放大镜对比器</h2>
+            <p class="stage-sub">选一组小数算式，对比直接写 <code>==</code> 与用 <code>fabs(...) &lt; 1e-6</code> 的结果。</p>
+          </div>
+          <div class="btn-row" role="group" aria-label="选择小数案例">
+            <button type="button" class="btn is-active" data-action="float-case" data-case="0">0.1 + 0.2 和 0.3</button>
+            <button type="button" class="btn" data-action="float-case" data-case="1">样例 12.3 × 19.32</button>
+            <button type="button" class="btn" data-action="float-case" data-case="2">掺假 25.5 / 510</button>
+          </div>
+        </div>
+
+        <div class="compare-grid" id="floatCompareGrid">
+          <!-- JS 动态刷新对照内容，保持锁定最小高度零跳动 -->
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="slider-panel">
+          <div class="stage-head" style="margin-bottom:8px">
+            <div>
+              <h3>拖动小数尺 · 看懂 <code>1e-6</code> 和 <code>fabs</code></h3>
+              <p class="stage-sub">拖动滑杆改变负指数位数，感受小数点往左挪几位。</p>
+            </div>
+          </div>
+          <label for="expSlider" style="display:block;font-weight:700;margin-bottom:4px">
+            误差门槛：<span id="expLabel" class="tnum">1e-6 = 0.000001（百万分之一）</span>
+          </label>
+          <input type="range" id="expSlider" class="range-input" min="1" max="9" step="1" value="6" aria-valuetext="1e-6">
+          <div class="formula-bridge" style="margin:14px 0 0;background:var(--surface)">
+            <div class="bridge-item">
+              <b><code>1e-6</code> 是什么？</b>
+              <span><code>e-6</code> 就是把小数点往左挪 6 位，等于 <code class="tnum">0.000001</code>，只是少写一串 0 的简写。</span>
+            </div>
+            <div class="bridge-item">
+              <b><code>fabs(x - y)</code> 是什么？</b>
+              <span>不管谁大谁小，算两个小数相差多少。记得开头加 <code>#include &lt;cmath&gt;</code>，差比 <code>0.000001</code> 小就判相等。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="justify-content:space-between;margin-top:18px">
+          <button type="button" class="btn" data-action="go-tab" data-tab="1">← 回第 1 站</button>
+          <button type="button" class="btn primary" data-action="go-tab" data-tab="3">去第 3 站追踪代码 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 3 站：单步追踪与评测 -->
+  <section id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+    <div class="panel-inner">
+      <div class="essence-bar">
+        <div class="essence-text">
+          <span class="tag-label">一句话抓重点</span>
+          <h2 class="essence-headline">循环逐行看变量表，考场靠样例算式不靠猜数字。</h2>
+        </div>
+        <button type="button" class="voice-btn" data-action="play-coach" data-track="s3">
+          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
+        </button>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-head">
+          <div class="btn-row" role="group" aria-label="切换追踪与判分实验">
+            <button type="button" class="btn is-active" id="modeTraceBtn" data-action="s3-mode" data-mode="trace">单步代码追踪表</button>
+            <button type="button" class="btn" id="modeJudgeBtn" data-action="s3-mode" data-mode="judge">10测试点判分实验</button>
+          </div>
+          <div class="btn-row" id="traceCtrlRow">
+            <button type="button" class="btn" id="stepBackBtn" data-action="trace-back">← 后退一步</button>
+            <button type="button" class="btn primary" id="stepNextBtn" data-action="trace-next">下一步 →</button>
+            <button type="button" class="btn" data-action="trace-reset">从头开始</button>
+          </div>
+        </div>
+
+        <div id="traceView">
+          <div class="tracer-grid">
+            <div>
+              <div class="code-panel" id="codeListing" aria-label="标准 C++ 参考代码"></div>
+              <p id="lineExplainBox" style="margin:12px 0 0;padding:12px 14px;background:var(--surface-warm);border-radius:var(--r-sm);border:1px solid var(--border);font-size:16px;min-height:76px"></p>
+            </div>
+            <div>
+              <div class="var-table-wrap">
+                <table class="var-table" aria-label="草稿纸变量追踪表">
+                  <thead>
+                    <tr>
+                      <th>i</th><th>a</th><th>b</th><th>a*19.32</th><th>差值</th><th>cnt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="varTableBody"></tbody>
+                </table>
+              </div>
+              <div class="predict-box" id="predictBox">
+                <p id="predictPrompt" style="font-weight:700;margin-bottom:8px">点击“下一步”，逐行跟着程序跑一遍 4 位工匠的数据。</p>
+                <div class="btn-row hide" id="predictBtns">
+                  <button type="button" class="btn primary" data-action="predict-cnt" data-guess="1">预测：会加 1</button>
+                  <button type="button" class="btn" data-action="predict-cnt" data-guess="0">预测：保持不变</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="judgeView" class="hide">
+          <p class="stage-sub" style="margin-bottom:14px">解答疑问：如果直接写 <code>cout &lt;&lt; 6;</code>，在正式评测的 10 个测试点里能拿几分？</p>
+          <div class="btn-row" style="margin-bottom:14px">
+            <button type="button" class="btn warn-outline" id="runHardcodeBtn" data-action="run-judge" data-kind="hardcode">试跑：只写 cout &lt;&lt; 6;</button>
+            <button type="button" class="btn good" id="runFormulaBtn" data-action="run-judge" data-kind="formula">试跑：照样例解释写 for 循环</button>
+          </div>
+          <div class="testgrid-10" id="judgeGrid"></div>
+          <div id="judgeSummary" class="peeled-summary" style="background:var(--surface-warm);border-color:var(--border)">
+            <p style="margin:0">点上方按钮，模拟运行 10 组后台测试数据。</p>
+          </div>
+        </div>
+
+        <div class="btn-row" style="justify-content:space-between;margin-top:20px">
+          <button type="button" class="btn" data-action="go-tab" data-tab="2">← 回第 2 站</button>
+          <button type="button" class="btn primary" data-action="go-tab" data-tab="4">去第 4 站闯关练习 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 4 站：分层变式练习 -->
+  <section id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+    <div class="panel-inner">
+      <div class="essence-bar">
+        <div class="essence-text">
+          <span class="tag-label">一句话抓重点</span>
+          <h2 class="essence-headline">先自己想一步，拿不准看一句提示再试。</h2>
+        </div>
+        <button type="button" class="voice-btn" data-action="play-coach" data-track="s4">
+          <span aria-hidden="true">🔊</span><span>听老师讲本页重点</span>
+        </button>
+      </div>
+
+      <div id="quizContainer" class="panel-inner"></div>
+
+      <div class="stage-card hide" id="challengeSummaryCard">
+        <h2 id="challengeSummaryTitle">本轮 3 题完成情况</h2>
+        <p id="challengeSummaryDesc" style="margin-top:8px"></p>
+        <div class="btn-row" style="margin-top:14px">
+          <button type="button" class="btn" data-action="reset-quiz">重新做一遍</button>
+          <button type="button" class="btn primary" data-action="open-helper">打开右下角试数验证</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-start">
+        <button type="button" class="btn" data-action="go-tab" data-tab="3">← 回第 3 站</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 右下角轻量试数与快答抽屉 -->
+<div class="helper-fab-wrap">
+  <button type="button" class="helper-fab" id="helperFab" data-action="toggle-helper" aria-expanded="false" aria-controls="helperDrawer">
+    试一组数 · 常见疑问
+  </button>
+</div>
+
+<aside class="helper-drawer hide" id="helperDrawer" aria-label="试数验证与常见疑问快答">
+  <div class="drawer-head">
+    <h3>自由试数与常见疑问</h3>
+    <button type="button" class="pill-btn" data-action="close-helper">收起 ✕</button>
+  </div>
+
+  <div class="btn-row" style="margin-bottom:10px">
+    <button type="button" class="pill-btn" data-action="preset-calc" data-a="25.5" data-b="492.66">样例 25.5 / 492.66</button>
+    <button type="button" class="pill-btn" data-action="preset-calc" data-a="12.3" data-b="237.636">尾差 12.3 / 237.636</button>
+    <button type="button" class="pill-btn" data-action="preset-calc" data-a="20" data-b="400">掺假 20 / 400</button>
+  </div>
+
+  <div class="calc-row">
+    <div class="calc-field">
+      <label for="calcA">黄金体积 a</label>
+      <input type="number" step="any" id="calcA" value="25.5">
+    </div>
+    <div class="calc-field">
+      <label for="calcB">排开水数值 b</label>
+      <input type="number" step="any" id="calcB" value="492.66">
+    </div>
+  </div>
+  <div id="calcOutput" style="padding:10px 12px;background:var(--surface-warm);border-radius:var(--r-sm);border:1px solid var(--border);font-size:15px" class="tnum"></div>
+
+  <div class="faq-list">
+    <details>
+      <summary>1. double 和 float 选谁？</summary>
+      <p>写编程大题的小数一律首选 <code>double</code>。它能精确存 15 到 16 位数字；本题最大乘到 <code>1931998.068</code>（十位数级），<code>float</code> 只有 6 到 7 位，容易丢失末尾精度。</p>
+    </details>
+    <details>
+      <summary>2. 19320 / 1000 会不会变成整数除法丢失小数？</summary>
+      <p>会的！两个整数相除 <code>19320 / 1000</code> 结果会直接砍掉小数变成 <code>19</code>。必须写成 <code>19320.0 / 1000</code> 或者直接化简成 <code>19.32</code>。</p>
+    </details>
+    <details>
+      <summary>3. cnt = 0 写进 for 循环里会怎样？</summary>
+      <p>每次进入下一轮循环都会把 <code>cnt</code> 重新清零，前面好不容易数完的诚实工匠会被清掉，最后最多只能输出 0 或 1。</p>
+    </details>
+    <details>
+      <summary>4. fabs 编译报错找不到怎么办？</summary>
+      <p>在代码最上方加上数学头文件 <code>#include &lt;cmath&gt;</code>。另外注意 <code>abs</code> 容易取整，小数求绝对值一定写 <code>fabs</code>。</p>
+    </details>
+  </div>
+</aside>
+
+<div class="audio-dock hide" id="audioDock" role="region" aria-label="老师语音播放状态">
+  <span id="audioDockLabel">老师正在讲解本页重点…</span>
+  <button type="button" class="pill-btn" data-action="stop-audio">停止 ✕</button>
+</div>
+
+<audio id="teacherAudio" preload="none" playsinline></audio>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;font-size:18px">请开启浏览器 JavaScript 以使用《阿基米德与国王王冠》互动讲题与单步追踪功能。</p>
+</noscript>
+
+<script src="../../../assets/v2-records.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
