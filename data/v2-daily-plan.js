@@ -8,10 +8,11 @@
 */
 window.V2_DAILY_PLAN = {
   version: "v2-daily-plan-202612",
-  updatedAt: "2026-12-08",
+  updatedAt: "2026-12-25",
   rangeStart: "2026-12-08",
-  rangeEnd: "2026-12-20",
+  rangeEnd: "2026-12-28",
   milestones: [
+    { date: "2026-12-26", tag: "期末周末冲刺", title: "语数英高频错题与三步思维整理（先猜→搭树→混练→合书复述）" },
     { date: "2026-12-12", tag: "闭卷实测①", title: "首套 CCF 官方原卷闭卷测试（检验 68 分达标线）" },
     { date: "2026-12-15", tag: "报名决定日", title: "核对 ≥6 段重做正确率 ≥85% + 真题实测表现，决定是否报考" },
     { date: "2026-12-16", tag: "报名截止", title: "GESP 12 月认证报名截止核对" },
@@ -817,6 +818,118 @@ window.V2_DAILY_PLAN = {
             href: null
           }
         ]
+      }
+    },
+    {
+      date: "2026-12-26",
+      weekday: "周六",
+      phaseTag: "期末周末复习第1天 · 已就绪",
+      dayTheme: "语数英核心错题思维整理（先盲猜 1 分钟 → 点亮 3 步判断树 → 动手实验 → 合书复述）",
+      kenton: {
+        readyTasks: [
+          {
+            id: "v2-plan-1226-k-s1",
+            badge: "周六① 数学",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周六① 因数与倍数速算：多倍数打包取商、素因数重复个数与“只”字区别、4 个易混合数反向速记。",
+            note: "可由孩子自选先攻周六①还是周六②。",
+            goal: "合书讲清“含有”和“只含有”的差别与 4 个易混合数。",
+            href: "apps/v2/final-sprint/index.html?who=kenton&day=1&station=0"
+          },
+          {
+            id: "v2-plan-1226-k-s2",
+            badge: "周六② 英语",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周六② 英语动词变形与词性判断树：先瞄句首 Did/didn't、介词后加 -ing、practice/inventions/carelessly 与 a useful。",
+            note: "若校内作业满 60 分钟，开启抽屉里的 8 分钟单站轻量模式。",
+            goal: "见到 Did 不再选过去式，见到 of/in/for 顺手加 -ing。",
+            href: "apps/v2/final-sprint/index.html?who=kenton&day=1&station=1"
+          }
+        ],
+        gapSlots: []
+      },
+      eddey: {
+        readyTasks: [
+          {
+            id: "v2-plan-1226-e-s1",
+            badge: "周六① 数学",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周六① 分数正反审题与单位：酸奶比谁剩得多、960 斤大米求还剩写“剩=总−用”、2 米绳剪 5 段区分有无单位。",
+            note: "可由孩子自选先攻周六①还是周六②。",
+            goal: "看到“剩得多”先反向挑小，看到“每段长”拿总长除总段数。",
+            href: "apps/v2/final-sprint/index.html?who=eddey&day=1&station=0"
+          },
+          {
+            id: "v2-plan-1226-e-s2",
+            badge: "周六② 数学",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周六② 线与角平角顺推、钟面度数与圆：直角方框标 90°、遮半边找平角 180°、双臂压滑梯记内角和、3r=15 求宽 2r。",
+            note: "有直角记号先算不拿量角器在弯书页上手量。",
+            goal: "独立顺推出 ∠2、∠3、∠4，记住 1 小时时针 30°、分针 360°。",
+            href: "apps/v2/final-sprint/index.html?who=eddey&day=1&station=1"
+          }
+        ],
+        gapSlots: []
+      }
+    },
+    {
+      date: "2026-12-27",
+      weekday: "周日",
+      phaseTag: "期末周末复习第2天 · 已就绪",
+      dayTheme: "小数/面积与巧算逆推 + 文言阅读与英语钟点转述 + 6 题跨科打乱混练总闯关",
+      kenton: {
+        readyTasks: [
+          {
+            id: "v2-plan-1227-k-s3",
+            badge: "周日③ 数学",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周日③ 小数除法余数对齐原题小数点、30 秒四招验算、钝角三角形外部画高与梯形面积盯除以二。",
+            note: "做完顺手核对“全册考前脑图”已解锁第五单元及以上。",
+            goal: "0.46÷0.6 商 0.76 余数直落 0.004，等面积求高不再多乘 2。",
+            href: "apps/v2/final-sprint/index.html?who=kenton&day=2&station=2"
+          },
+          {
+            id: "v2-plan-1227-k-s4",
+            badge: "周日④ 语文+混练",
+            minutes: 18,
+            duration: "约18分钟",
+            text: "《期末周末复习》周日④ 《古人谈读书（二）》逐级遮字背默与说明文范围审题，随后完成 6 题语数英打乱混练与一步自问。",
+            note: "晚 22:00 前结束，留出充足休息。",
+            goal: "混练答对后能说出“为什么不选旁边错项”。",
+            href: "apps/v2/final-sprint/index.html?who=kenton&day=2&station=4"
+          }
+        ],
+        gapSlots: []
+      },
+      eddey: {
+        readyTasks: [
+          {
+            id: "v2-plan-1227-e-s3",
+            badge: "周日③ 数学",
+            minutes: 16,
+            duration: "约16分钟",
+            text: "《期末周末复习》周日③ 四则巧算分清结合律与分配律、400÷25=16 从错行往下全重算、逆推小括号、复名数与 73 亿四位分级。",
+            note: "写完排序题核对横线是否抄回题目原数。",
+            goal: "10 吨 510 千克一次写对 10510 千克，73 亿最小写对 7250000000。",
+            href: "apps/v2/final-sprint/index.html?who=eddey&day=2&station=2"
+          },
+          {
+            id: "v2-plan-1227-e-s4",
+            badge: "周日④ 英语+混练",
+            minutes: 18,
+            duration: "约18分钟",
+            text: "《期末周末复习》周日④ 英语分针刻度与跨午夜时长、语文概括转述与标点字形，随后完成 6 题语数英打乱混练与一步自问。",
+            note: "每题答完口头说一句“为什么不选旁边错项”。",
+            goal: "混练 6 题完成并合书复述关键一步。",
+            href: "apps/v2/final-sprint/index.html?who=eddey&day=2&station=4"
+          }
+        ],
+        gapSlots: []
       }
     }
   ]

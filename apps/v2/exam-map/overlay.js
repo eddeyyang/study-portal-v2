@@ -101,13 +101,9 @@ window.ExamMapOverlay = {
     }
   },
 
-  /* 考试范围（家长告知）：只到第几单元，之后的单元在脑图里收起。没写的科目按正式站全部内容。
-     哥哥数学：家长 2026-11-01 确认期中不考面积，期中手册里的"多边形的面积"（第 5 单元）收起，不出现在脑图里。 */
-  examScope: {
-    kenton: { english: 4, math: 3 },
-    eddey: { english: 4 }
-  },
-  examScopeNote: { english: '家长 2026-11-01：英语考试只到 Unit 4', math: '家长 2026-11-01：数学期中不考面积' },
+  /* 考试范围：2026-12-25 期末复习开放全册单元范围（原期中范围已备份至 _prev_midterm_scope_backup/overlay.js）。 */
+  examScope: {},
+  examScopeNote: {},
 
   /* 考场提醒：脑图下方三条，考前最后看一眼。 */
   reminders: {
