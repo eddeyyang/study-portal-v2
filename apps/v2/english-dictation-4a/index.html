@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FBF9F5">
+<title>四上英语 · 逐单元必默单词报写台（沪教五四新教材 U1–U10）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-block">
+      <a class="back-link" id="backPortalLink" href="../../../index.html?who=eddey">← 学习室</a>
+      <span class="brand-mark" aria-hidden="true">4A</span>
+      <div class="brand-titles">
+        <span class="brand-title">四上英语 · 逐单元必默报写台</span>
+        <span class="brand-sub">沪教五四新教材（束定芳主编）U1–U10 全册 148 项必默词组</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pill-btn is-indigo" id="openMindMapBtn">🗺️ 全册10单元脑图</button>
+      <button type="button" class="pill-btn is-vermilion" id="mistakeBookBtn">📕 错词重默 (<span id="mistakeCountBadge" class="tnum">0</span>)</button>
+      <button type="button" class="pill-btn" id="testSoundBtn" data-audio-test="1">🔊 试音</button>
+      <button type="button" class="pill-btn" id="openPrintBackupBtn">🖨️ 默写纸 · 备份</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- Unit Progression Banner -->
+  <div class="progress-lead" id="progressLeadBanner">
+    <div>
+      <div class="lead-copy" id="progressionHeadline">当前推进：Unit 1 My school（我的学校）</div>
+      <div class="lead-meta" id="progressionStats">全册已过关 0 / 148 必默词 · 已通关 0 / 10 个单元</div>
+    </div>
+    <div class="quick-jumps">
+      <button type="button" class="pill-btn is-accent" id="jumpNextUnitBtn">推进当前单元 →</button>
+      <button type="button" class="mini-jump" id="jumpFinalsU9Btn">期末急用 U9 时间</button>
+      <button type="button" class="mini-jump" id="jumpFinalsU10Btn">期末急用 U10 天气</button>
+    </div>
+  </div>
+
+  <!-- 10-Unit Selector Rail -->
+  <section class="unit-rail-wrap" id="unitRailSection" aria-label="十单元闯关路线">
+    <div class="section-head-row">
+      <span class="section-label">1. 选择推进单元（默完过关自动解锁下一单元，也可随时点选任一单元）</span>
+      <label style="font-size:14.5px;font-weight:700;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="includeExtraToggle"> 顺带含 6 个教辅对照词
+      </label>
+    </div>
+    <div class="unit-rail" id="unitRail"></div>
+  </section>
+
+  <!-- Settings Panel: Voice, Time, Mode -->
+  <section class="config-panel" id="configPanelSection" aria-label="报默声音与时间设置">
+    <div class="config-grid">
+      <div class="cfg-group">
+        <div class="cfg-title">
+          <span>🔊 真人报音与遍数</span>
+          <span class="cfg-hint" id="voiceModeHint">报中文，默写英文</span>
+        </div>
+        <div class="seg-row" id="voiceModeGroup">
+          <button type="button" class="seg-btn is-active" data-voice="zh">只读中文（首推）</button>
+          <button type="button" class="seg-btn" data-voice="en">只读英文</button>
+          <button type="button" class="seg-btn" data-voice="en_zh">先英后中</button>
+        </div>
+        <div class="seg-row" id="repeatGroup">
+          <button type="button" class="seg-btn is-active" data-rep="3">报 3 遍（默认）</button>
+          <button type="button" class="seg-btn" data-rep="4">报 4 遍</button>
+          <button type="button" class="seg-btn" data-rep="5">报 5 遍</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-title">
+          <span>⏱️ 3遍后留写间隔</span>
+          <span class="cfg-hint">到点自动跳下一词</span>
+        </div>
+        <div class="seg-row" id="pacePresetGroup">
+          <button type="button" class="seg-btn" data-sec="9">从容 留9秒+</button>
+          <button type="button" class="seg-btn is-active" data-sec="6">标准 留6秒+</button>
+          <button type="button" class="seg-btn" data-sec="4">快刷 留4秒+</button>
+        </div>
+        <div class="stepper-row">
+          <button type="button" class="step-adjust" id="secMinusBtn" aria-label="减少每秒等待">−</button>
+          <span class="step-readout tnum" id="secReadout">基础 8 秒/词</span>
+          <button type="button" class="step-adjust" id="secPlusBtn" aria-label="增加每秒等待">+</button>
+          <select id="capMinutesSelect" aria-label="整场总时长封顶" style="flex:1;min-height:38px;border-radius:8px;border:1px solid var(--line-strong);padding:4px 8px;background:var(--bg);font-size:14.5px;font-weight:700">
+            <option value="0">不限时（默完本组）</option>
+            <option value="5">限时 5 分钟封顶</option>
+            <option value="10">限时 10 分钟封顶</option>
+            <option value="15" selected>限时 15 分钟封顶</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-title">
+          <span>✍️ 默写核对方式</span>
+          <span class="cfg-hint" id="inputModeHint">纸上写，报完统一核对</span>
+        </div>
+        <div class="seg-row" id="inputModeGroup">
+          <button type="button" class="seg-btn is-active" data-imode="paper">纸笔默写本（推荐）</button>
+          <button type="button" class="seg-btn" data-imode="typing">屏幕敲字母核对</button>
+        </div>
+        <div class="seg-row">
+          <label style="font-size:14.5px;font-weight:600;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding-top:4px">
+            <input type="checkbox" id="shuffleToggle"> 打乱本单元词序防顺背
+          </label>
+          <label style="font-size:14.5px;font-weight:600;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding-top:4px">
+            <input type="checkbox" id="tickToneToggle" checked> 最后3秒轻提示音
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope-bar">
+      <div class="scope-pills" id="batchScopeGroup">
+        <button type="button" class="scope-pill is-active" data-scope="all">整单元全部必默</button>
+        <button type="button" class="scope-pill" data-scope="first_half">前半单元轻松默</button>
+        <button type="button" class="scope-pill" data-scope="second_half">后半单元接力默</button>
+        <button type="button" class="scope-pill" data-scope="unmastered">只默未过关词</button>
+        <button type="button" class="scope-pill" data-scope="starred">★ 只默易错与词组</button>
+      </div>
+      <div class="estimate-summary">
+        <span class="est-badge tnum" id="estimateBadge">本组 16 词 · 预计约 3 分 15 秒默完</span>
+        <button type="button" class="pill-btn is-accent" id="quickStartDictationBtn" style="min-height:44px;padding:8px 20px;font-size:16px">▶ 一键全自动连报（每词3遍·自动跳下一词）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase Navigation -->
+  <nav class="phase-tabs" aria-label="默写四步流程">
+    <button type="button" class="phase-tab is-current" id="tabStudy" data-phase="study">① 默前60秒速览</button>
+    <button type="button" class="phase-tab" id="tabDictate" data-phase="dictate">② 零泄题自动报默</button>
+    <button type="button" class="phase-tab" id="tabCheck" data-phase="check">③ 对答案与错词重默</button>
+  </nav>
+
+  <!-- STAGE 1: PRE-DICTATION STUDY & PEEK -->
+  <section id="viewStudy">
+    <div class="unit-note-box" id="unitNoteBox"></div>
+    <div class="study-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="pill-btn" id="maskEnBtn">👁️ 遮住英文自测</button>
+        <button type="button" class="pill-btn" id="maskZhBtn">👁️ 遮住中文</button>
+      </div>
+      <button type="button" class="pill-btn is-accent" id="startFromStudyBtn" style="font-size:16px;padding:8px 20px">▶ 准备好了，开始计时报默</button>
+    </div>
+    <div class="word-grid" id="studyWordGrid"></div>
+  </section>
+
+  <!-- STAGE 2: LIVE ZERO-SPOILER DICTATION -->
+  <section id="viewDictate" hidden>
+    <div class="dictation-stage">
+      <div class="ds-top-meta">
+        <span class="ds-progress-pill tnum" id="dsProgressText">第 1 / 16 词</span>
+        <span class="ds-clock-pill tnum" id="dsElapsedText">本轮用时 00:00</span>
+        <button type="button" class="pill-btn" id="earlyFinishBtn">提前交卷对答案</button>
+      </div>
+
+      <div class="auto-flow-banner" id="autoFlowBanner">
+        <span id="autoFlowText">🟢 全自动连报已开启：每词报满 3 遍 → 留足写字时间 → 自动跳下一词继续报，全程不用点屏幕</span>
+      </div>
+
+      <!-- Per-Section Inline Audio Strip (EVO-HOOK-15) -->
+      <div class="inline-audio-strip" id="liveAudioStrip" style="justify-content:center;padding:9px 16px">
+        <button type="button" class="ia-play-btn" id="replayWordBtn">🔁 重报本词3遍</button>
+        <span class="ia-status-text" id="liveSpeakStatus">准备播报…</span>
+      </div>
+
+      <!-- Live 3-Repeat Progress Pills -->
+      <div class="repeat-track-bar" id="repeatTrackBar" aria-label="本词三遍播报进度"></div>
+
+      <!-- Tactile SVG Countdown Ring -->
+      <div class="ring-box">
+        <svg class="ring-svg" viewBox="0 0 180 180" aria-hidden="true">
+          <circle class="ring-track" cx="90" cy="90" r="76"></circle>
+          <circle class="ring-bar" id="ringBarCircle" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-sec tnum" id="ringSecondsText">10</span>
+          <span class="ring-sub" id="ringSubLabel">边听边写（秒）</span>
+        </div>
+      </div>
+
+      <div class="non-spoiler-hints" id="nonSpoilerHints"></div>
+
+      <!-- Optional Visual Chinese Meaning (strictly off by default, only for noisy environments) -->
+      <div>
+        <button type="button" class="mini-jump" id="toggleVisualZhBtn">静音环境辅助：屏幕不显中文（纯听报音）</button>
+        <div class="optional-zh-cue" id="visualZhBox" hidden></div>
+      </div>
+
+      <!-- Screen Typing Box (only shown in typing mode) -->
+      <div class="typing-zone" id="typingZone" hidden>
+        <form id="typingForm" autocomplete="off">
+          <input type="text" class="typing-input" id="typingInput" placeholder="在此输入听到的英文…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+            <button type="submit" class="big-ctrl-btn primary">核对本词 (回车)</button>
+            <button type="button" class="big-ctrl-btn" id="typingDontKnowBtn">不会写，看答案并记入重默</button>
+          </div>
+        </form>
+        <div class="repair-box" id="typingRepairBox" hidden>
+          <div style="font-size:15px;font-weight:700;color:var(--vermilion)">已自动加入本轮错词重默单，先看清哪里差一点：</div>
+          <div class="diff-word" id="typingDiffWord"></div>
+          <div style="font-size:16px;font-weight:700" id="typingCorrectMeaning"></div>
+          <div class="wc-tip" id="typingRepairTip" style="margin-top:6px"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="pill-btn is-accent" id="typingRetryMaskBtn">遮住当场重写一次</button>
+            <button type="button" class="pill-btn" id="typingNextAfterRepairBtn">记住了，下一词 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper Mode Main Ergonomic Controls -->
+      <div class="ds-controls" id="paperControlsRow">
+        <button type="button" class="big-ctrl-btn" id="prevWordBtn">← 上一词</button>
+        <button type="button" class="big-ctrl-btn" id="pauseResumeBtn">⏸ 暂停连报</button>
+        <button type="button" class="big-ctrl-btn" id="nextWordNowBtn">⏭ 写得快可提前跳（不点也会自动跳）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: ANSWER CHECK & MISTAKE RE-DICTATION -->
+  <section id="viewCheck" hidden>
+    <div id="passSealMount"></div>
+    <div class="check-banner">
+      <div>
+        <h2 style="font-size:20px" id="checkSummaryTitle">本轮报默结束 · 请对照纸面点选写错的词</h2>
+        <p style="font-size:15px;color:var(--ink-muted);margin:4px 0 0" id="checkSummarySub">默认标为写对；哪一个拼错或漏写了，点右侧按钮标红即可一键重默错词。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" id="checkTopCtas"></div>
+    </div>
+    <div class="check-list" id="checkListContainer"></div>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px" id="checkBottomCtas"></div>
+  </section>
+</main>
+
+<!-- Interactive 10-Unit SVG Mind-Map Modal -->
+<dialog class="modal-box" id="mindMapDialog" closedby="any">
+  <div class="modal-head">
+    <div>
+      <h2 style="font-size:19px">全册 10 单元必默词汇 × 核心语法脑图（沪教四上新教材）</h2>
+      <span style="font-size:14px;color:var(--ink-muted)">点击图中任意单元节点，可直接切换到该单元开始报默</span>
+    </div>
+    <button type="button" class="pill-btn" id="closeMindMapBtn">关闭 ✕</button>
+  </div>
+  <div id="mindMapSvgMount" style="overflow-x:auto"></div>
+</dialog>
+
+<!-- Printable Worksheet & Backup Dialog -->
+<dialog class="modal-box" id="printBackupDialog" closedby="any">
+  <div class="modal-head">
+    <h2 style="font-size:19px">打印本单元纸质默写单 & 学习进度备份</h2>
+    <button type="button" class="pill-btn" id="closePrintBackupBtn">关闭 ✕</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="background:var(--surface);padding:14px;border-radius:8px;border:1px solid var(--line)">
+      <h3 style="font-size:16.5px;margin-bottom:6px">🖨️ 一键打印当前单元 A4「看中文默英文」四线格练习纸</h3>
+      <p style="font-size:14.5px;color:var(--ink-muted)">如果有时不想听语音，可直接打印当前选中单元的中文词单给弟弟在纸上默写。</p>
+      <button type="button" class="pill-btn is-accent" id="triggerPrintBtn">打印当前单元默写纸</button>
+    </div>
+    <div style="background:var(--surface);padding:14px;border-radius:8px;border:1px solid var(--line)">
+      <h3 style="font-size:16.5px;margin-bottom:6px">💾 导出 / 导入过关进度与错词本</h3>
+      <p style="font-size:14.5px;color:var(--ink-muted)">进度自动保存在当前浏览器；跨手机、平板或电脑接力推进时，可导出备份文件再导入。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="pill-btn is-indigo" id="exportProgressBtn">导出进度 JSON</button>
+        <label class="pill-btn" style="cursor:pointer">
+          导入进度 JSON <input type="file" id="importProgressInput" accept="application/json,.json" hidden>
+        </label>
+        <button type="button" class="pill-btn is-vermilion" id="resetUnitProgressBtn">重置当前单元记录</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Print-only A4 Sheet -->
+<section class="print-sheet" id="printSheetMount"></section>
+
+<div class="toast" id="toastBox" hidden></div>
+
+
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../../../assets/v2-records.js" defer></script>
+</body>
+</html>

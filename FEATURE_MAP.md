@@ -15,13 +15,14 @@
 
 ---
 
-## 二、正在使用的 14 个 V2 核心学习软件
+## 二、正在使用的 15 个 V2 核心学习软件
 
 门户里通过 `assets/v2-course-routes.js` 自动把入口指向下列 V2 页面（旧版单页仍保留在 `apps/` 中，不会丢失）：
 
 | 学科 | 软件名称 | 真实入口路径 | 核心功能与练法 | 本机存储键前缀（不可改名） |
 | --- | --- | --- | --- | --- |
 | 英语 | 五上英语 · 逐单元全自动连报默写台 | `apps/v2/english-dictation/index.html?who=kenton` | 沪教五四新教材五上 10 单元 165 词（课本 132 词 + 5 份真卷 16 项高频易错词），20 轨真人双语录音，支持挖半空预热、保底 3–5 遍全自动连报、纸笔零泄题/屏幕敲字母、错词一键重默与 A4 默写纸打印 | `sp2.english-dictation:<who>:<formal\|test>` |
+| 英语 | 四上英语 · 逐单元必默单词报写台 | `apps/v2/english-dictation-4a/index.html?who=eddey` | 沪教五四新教材四上 U1–U10 共 148 项必默词与词组（附 6 个教辅对照词），308 轨真人中英双语录音，支持 60 秒遮词速览、保底 3–5 遍全自动连报、纸笔零泄题/屏幕敲字母、错词一键重默、10 单元语法脑图与 A4 默写纸打印 | `sp2.english-dictation-4a:<who>:<formal\|test>` |
 | 语文 | 五上语文 · 期末复习索引与听报默写 | `apps/v2/chinese-index/index.html?who=kenton&day=1` | 按学校期末复习索引拆 6 天标准复习 + 家长 3 分钟抽查台，19 段独立语音原位嵌进每块内容与每道默写题（含古诗文三阶遮字背诵注释与错词重默池） | `sp2.chinese-index:<who>:<formal\|test>` |
 | 语 / 数 / 英 | 期末真原题复习台 v4.1 | `apps/v2/final-sprint/index.html?who=kenton` / `?who=eddey` | 原卷日期·卷名·题号·原卷错写四要素精准定位 + 顶栏「按卷抽查单」+ 12 段声文同步原位音频与手动拖拽/英语拼默实验台 + 全册脑图 | `sp2.final-sprint:<who>:<formal\|test>` |
 | 语文 | 22 白鹭 · 四步有声背诵课 | `apps/v2/bailu/index.html?who=kenton` | 四部分画面结构导读 + 11 段真人朗读跟读（25 轨独立 MP3）+ 三阶遮字默背 + 易混句辨析与 8 组生字默写 | `sp2.bailu-reciter:<track_a\|track_b>:<formal\|test>` |

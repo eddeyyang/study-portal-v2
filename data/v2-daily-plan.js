@@ -16,7 +16,7 @@ window.V2_DAILY_PLAN = {
     { date: "2026-12-12", tag: "闭卷实测①", title: "首套 CCF 官方原卷闭卷测试（检验 68 分达标线）" },
     { date: "2026-12-15", tag: "报名决定日", title: "核对 ≥6 段重做正确率 ≥85% + 真题实测表现，决定是否报考" },
     { date: "2026-12-16", tag: "报名截止", title: "GESP 12 月认证报名截止核对" },
-    { date: "2026-12-27", tag: "真原题复查日", title: "期末真原题复习台 v4.1 + 五上英语10单元全自动连报默写台上线" }
+    { date: "2026-12-27", tag: "真原题复查日", title: "期末真原题复习台 v4.1 + 哥哥五上/弟弟四上英语10单元全自动连报默写台上线" }
   ],
   days: [
     {
@@ -947,6 +947,16 @@ window.V2_DAILY_PLAN = {
             note: "写完后对照全册考前脑图看清所在单元，晚 20:30 下课直接休息。",
             goal: "原卷易错题独立一次做对，合书说清关键一步。",
             href: "apps/v2/final-sprint/index.html?who=eddey&subj=math"
+          },
+          {
+            id: "v2-plan-1227-e-engdict",
+            badge: "英语全自动报默",
+            minutes: 15,
+            duration: "约15分钟",
+            text: "《四上英语 · 逐单元必默单词报写台》：优先推进期末高频 U9（时间）与 U10（天气），先做 60 秒遮词速览，再开启保底 3 遍全自动纸笔连报并一键重默错词。",
+            note: "写完错词点标红直接进错词重默，晚 20:30 准时停笔。",
+            goal: "U9–U10 必默词与词组拼写准确、不漏字母。",
+            href: "apps/v2/english-dictation-4a/index.html?who=eddey&unit=9"
           }
         ],
         gapSlots: []
