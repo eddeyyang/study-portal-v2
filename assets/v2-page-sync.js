@@ -16,7 +16,7 @@ if (window.V2PageSync) return;
 const SCRIPT = document.currentScript;
 const ROOT_PATH = new URL('../', SCRIPT && SCRIPT.src ? SCRIPT.src : location.href).pathname;
 let PAGE = location.pathname.startsWith(ROOT_PATH) ? location.pathname.slice(ROOT_PATH.length) : location.pathname.replace(/^\/+/, '');
-try { PAGE = decodeURIComponent(PAGE); } catch (e) { }
+try { PAGE = decodeURIComponent(PAGE); } catch (e) { void e; /* expected fallback */ }
 if (!PAGE || PAGE.endsWith('/')) PAGE += 'index.html';
 const Q = new URLSearchParams(location.search);
 const FORMAL_HOSTS = ['eddeyyang.github.io'];
@@ -45,7 +45,7 @@ function who() {
   if (/kenton/.test(p) || /^papers\/k_/.test(p)) return 'kenton';
   if (/eddey/.test(p) || /^papers\/e_/.test(p)) return 'eddey';
   for (const k of ['who', 'kid', 'child']) { const v = (Q.get(k) || '').toLowerCase(); if (v === 'kenton' || v === 'eddey') return v; }
-  try { const s = LS && LS.getItem(SESSION_CHILD); if (s === 'kenton' || s === 'eddey') return s; } catch (e) { }
+  try { const s = LS && LS.getItem(SESSION_CHILD); if (s === 'kenton' || s === 'eddey') return s; } catch (e) { void e; /* expected fallback */ }
   return '';
 }
 const TITLE_SUBJECTS = [['english', /英语/], ['math', /数学/], ['chinese', /语文/], ['coding', /编程|C\+\+/i], ['drone', /无人机/]];
@@ -69,7 +69,7 @@ function note(key, before, after) {
 // learning-sync.js 若在本脚本之后才加载，页面的写入会以沙盒键（dd:test-overlay:v1:…）经过这里，按原键记
 function semantic(key, value) {
   if (!key.startsWith(OVERLAY)) return [key, value];
-  let k = null; try { k = decodeURIComponent(key.slice(OVERLAY.length)); } catch (e) { }
+  let k = null; try { k = decodeURIComponent(key.slice(OVERLAY.length)); } catch (e) { void e; /* expected fallback */ }
   if (!k || k === '__clear__') return null;
   const o = parse(value);
   return [k, o && !o.deleted && o.value != null ? String(o.value) : null];
@@ -80,14 +80,14 @@ if (RECORDING && LS) {
     let before, k = String(key), track = this === LS;
     if (track) { try { before = this.getItem(k); } catch (e) { track = false; } }
     const out = innerSet.apply(this, arguments);
-    if (track) { try { const a = semantic(k, String(value)), b = semantic(k, before); if (a) note(a[0], b ? b[1] : null, a[1]); } catch (e) { } }
+    if (track) { try { const a = semantic(k, String(value)), b = semantic(k, before); if (a) note(a[0], b ? b[1] : null, a[1]); } catch (e) { void e; /* expected fallback */ } }
     return out;
   };
   P.removeItem = function (key) {
     let before, k = String(key), track = this === LS;
     if (track) { try { before = this.getItem(k); } catch (e) { track = false; } }
     const out = innerRemove.apply(this, arguments);
-    if (track) { try { const b = semantic(k, before); if (b) note(b[0], b[1], null); } catch (e) { } }
+    if (track) { try { const b = semantic(k, before); if (b) note(b[0], b[1], null); } catch (e) { void e; /* expected fallback */ } }
     return out;
   };
 }
@@ -170,7 +170,7 @@ function fit(rec) {
 function pendingChanges() {
   const changed = [...cur.keys()].filter(k => cur.get(k) !== base.get(k));
   let items = [];
-  for (const k of changed) { try { items = items.concat(newAttempts(base.get(k), cur.get(k))); } catch (e) { } }
+  for (const k of changed) { try { items = items.concat(newAttempts(base.get(k), cur.get(k))); } catch (e) { void e; /* expected fallback */ } }
   return { changed, items };
 }
 function send(reason, opts) {
@@ -229,13 +229,13 @@ async function finish() {
   if (!r.sent && r.why === 'who-unknown') {
     const w = await pickChild();
     if (!w) return;
-    try { LS && LS.setItem(SESSION_CHILD, w); } catch (e) { }
+    try { LS && LS.setItem(SESSION_CHILD, w); } catch (e) { void e; /* expected fallback */ }
     r = send('finish', { who: w });
   }
   if (!r.sent) { toast(r.why === 'nothing-new' ? '这次还没有新的作答记录' : '没能生成记录，请告诉家长'); return; }
   toast('正在发给家长…');
   let pending = true;
-  try { await window.V2Records.flush(); pending = window.V2Records.isPending ? window.V2Records.isPending(r.id) : false; } catch (e) { }
+  try { await window.V2Records.flush(); pending = window.V2Records.isPending ? window.V2Records.isPending(r.id) : false; } catch (e) { void e; /* expected fallback */ }
   toast(pending ? '已保存，联网后自动发给家长 ✓' : (r.rec.mode === 'test' ? '测试记录已发送（不进学情）✓' : '已发给家长 ✓'));
 }
 function fixUi() {
@@ -249,7 +249,7 @@ function fixUi() {
     banner.dataset.v2style = '1';
     banner.style.setProperty('background', '#efece5', 'important');
     banner.style.setProperty('color', '#5d636c', 'important');
-    banner.style.setProperty('font', '500 12px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif', 'important');
+    banner.style.setProperty('font', '500 13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif', 'important');
     banner.style.setProperty('padding', '5px 12px', 'important');
     banner.style.setProperty('letter-spacing', '.04em', 'important');
     banner.style.setProperty('box-shadow', 'inset 0 -1px 0 rgba(29,36,48,.08)', 'important');
@@ -260,7 +260,7 @@ function fixUi() {
         const orig = parseFloat(b.getAttribute('data-dd-test-original-padding')) || 0;
         b.style.paddingTop = (orig + banner.offsetHeight) + 'px';
       }
-    } catch (e) { }
+    } catch (e) { void e; /* expected fallback */ }
   }
   const btn = document.getElementById('dd-sync-complete');
   if (btn && btn.dataset.v2 !== '1' && RECORDING) {

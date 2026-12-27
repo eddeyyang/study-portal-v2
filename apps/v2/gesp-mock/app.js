@@ -1,7 +1,7 @@
-/* GESP C++ 一级 · 官方真题全真模考与即时判分主引擎（StudyPortal-V2）
+/* GESP C++ 一级 · 官方真题模拟考与自动批改主引擎（StudyPortal-V2）
    职责：
    1. 双孩物理硬隔离（kenton 青蓝 / eddey 珊瑚橙）+ 正式/家长测试隔离存储（sp2.gesp-mock:<who>:<formal|test>）
-   2. 模考大厅 4 大板块：断点续考横幅、3 套官方真卷（120/60分全真机考 + 逐题自测即批）、错题重练舱（连续2次独立首对销号）& 2页PDF手卡、历史成绩档案袋（完整回看成绩单与当时提交的 C++ 源代码）
+   2. 模拟考大厅 4 大板块：断点续考横幅、3 套官方真卷（120/60分计时机考 + 逐题自测即批）、错题专项重练（连续2次独立答对后移出）& 2页PDF图解、历史成绩档案（完整回看成绩单与当时提交的 C++ 源代码）
    3. 机考与自测工作台：单选排除干扰项、判断大双键、编程 Tab 4空格缩进、实时防抖自动保存、GespCppJudge 即时运行与10测试点批改
    4. 自动批改成绩单、<=4列薄弱考点表、V2Records 云端队列上报、一键发给爸爸、Markdown/JSON 导入导出 */
 (function () {
@@ -23,7 +23,7 @@
   var parentTestToggle = false;
   try {
     parentTestToggle = sessionStorage.getItem(PARENT_TOGGLE_KEY) === '1';
-  } catch (e) {}
+  } catch (e) { void e; /* expected fallback */ }
 
   function computeMode() {
     return (location.hostname === 'eddeyyang.github.io' && !isTestParam && !parentTestToggle)
@@ -39,14 +39,14 @@
       short: '哥',
       label: '哥哥 · Kenton',
       call: '哥哥',
-      desc: '青蓝专场 · 独立记录哥哥的历次真题成绩、C++ 代码与待销号错题本'
+      desc: '青蓝专场 · 独立记录哥哥的历次真题成绩、C++ 代码与待巩固错题本'
     },
     eddey: {
       id: 'eddey',
       short: '弟',
       label: '弟弟 · Eddey',
       call: '弟弟',
-      desc: '珊瑚橙专场 · 独立记录弟弟的历次真题成绩、C++ 代码与待销号错题本'
+      desc: '珊瑚橙专场 · 独立记录弟弟的历次真题成绩、C++ 代码与待巩固错题本'
     }
   };
 
@@ -152,7 +152,7 @@
     state.updatedAt = nowIso();
     try {
       localStorage.setItem(getStorageKey(), JSON.stringify(state));
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   /* ================= 2. 题库索引与标准化 ================= */
@@ -406,7 +406,7 @@
     } else {
       if (topExamTools) topExamTools.classList.add('hide');
       if (topHallTools) topHallTools.classList.remove('hide');
-      if (crumbTitle) crumbTitle.textContent = 'GESP C++ 一级 · 官方真题模考舱';
+      if (crumbTitle) crumbTitle.textContent = 'GESP C++ 一级 · 官方真题模拟考';
       if (crumbSub) {
         crumbSub.textContent = ui.view === 'report'
           ? (meta.label + ' · 自动批改成绩单与 C++ 代码回看')
@@ -420,7 +420,7 @@
       var u = new URL(location.href);
       u.searchParams.set('who', newWho);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   function selectWho(newWho) {
@@ -446,14 +446,14 @@
     }
     if (location.hostname !== 'eddeyyang.github.io') {
       parentTestToggle = !parentTestToggle;
-      try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) {}
+      try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) { void e; /* expected fallback */ }
       showToast('本地/预览域名默认保护为「家长测试·不计正式记录」，正式站可自由切换');
       syncHeaderShell();
       return;
     }
     stopExamTicker();
     parentTestToggle = !parentTestToggle;
-    try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) {}
+    try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) { void e; /* expected fallback */ }
     MODE = computeMode();
     state = loadState();
     ui.view = 'hall';
@@ -602,7 +602,7 @@
     }
   }
 
-  /* ================= 7. 批改结算、错题本销号与 V2Records 上报 ================= */
+  /* ================= 7. 批改结算、错题本掌握判定与 V2Records 上报 ================= */
   function safeRunCpp(code, stdin) {
     if (!window.GespCppJudge || typeof window.GespCppJudge.run !== 'function') {
       return {
@@ -663,7 +663,7 @@
 
   function compareSampleOut(actual, expected) {
     if (window.GespCppJudge && typeof window.GespCppJudge.compareOutput === 'function') {
-      try { return window.GespCppJudge.compareOutput(actual, expected); } catch (e) {}
+      try { return window.GespCppJudge.compareOutput(actual, expected); } catch (e) { void e; /* expected fallback */ }
     }
     var norm = function (s) {
       return String(s == null ? '' : s)
@@ -716,7 +716,7 @@
           items: compactItems
         });
       }
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   function finalizeCurrentSession(isAutoTimeout) {
@@ -1042,7 +1042,7 @@
         '<div class="card">' +
           '<span class="tag">双人独立考场 · 100% 物理隔离</span>' +
           '<h1>请选择今天参加 GESP C++ 模考的同学</h1>' +
-          '<p class="muted">哥哥与弟弟拥有各自独立的真题最高分、未交卷 C++ 代码草稿与专属错题销号本，互不干扰。</p>' +
+          '<p class="muted">哥哥与弟弟拥有各自独立的真题最高分、未交卷 C++ 代码草稿与专属错题本，互不干扰。</p>' +
           '<div class="who-grid">' +
             '<button type="button" class="who-card kenton-card" data-action="pick-who" data-who="kenton">' +
               '<span class="who-avatar">哥</span>' +
@@ -1125,10 +1125,10 @@
         '<div class="section-head">' +
           '<div>' +
             '<h1>' + esc(meta.call) + '的 GESP C++ 一级真题考场</h1>' +
-            '<p class="muted" style="margin:0">按推荐顺序循序攻克 · 编程题支持网页直接编译运行自测输入与 10 组边界测试点自动判分</p>' +
+            '<p class="muted" style="margin:0">按推荐顺序逐套练习 · 编程题支持网页直接编译运行自测输入与 10 组边界测试点自动判分</p>' +
           '</div>' +
           '<div class="row">' +
-            '<a class="btn soft sm" href="../gesp-lab/index.html?who=' + esc(WHO) + '">📖 先去「讲透巧背与8段冲刺舱」打底 →</a>' +
+            '<a class="btn soft sm" href="../gesp-lab/index.html?who=' + esc(WHO) + '">📖 先去《核心考点与八段练习》复习 →</a>' +
             '<button type="button" class="btn ghost sm" data-action="open-who-picker">切换考生（当前：' + esc(meta.call) + '）</button>' +
           '</div>' +
         '</div>' +
@@ -1175,7 +1175,7 @@
             '</div>' +
             '<div class="launch-box">' +
               '<div>' +
-                '<div class="launch-label">② 逐题自测即批（带半步脚手架）</div>' +
+                '<div class="launch-label">② 逐题自测即批（带分步提示）</div>' +
                 '<div class="launch-sub">做一题当场批一题：首次错先给半步提示重选；编程题随时批改 10 个测试点查漏</div>' +
               '</div>' +
               '<button type="button" class="btn soft" data-action="start-practice" data-paper="' + esc(p.id) + '">进入逐题自测即批</button>' +
@@ -1187,7 +1187,7 @@
 
     html += '</div></section>';
 
-    /* 板块 3：错题专项重练舱 & 考场急救 PDF 手卡入口 */
+    /* 板块 3：错题专项重练 & 考前重点图解 PDF 入口 */
     var wbInfo = getActiveWrongItems();
     var tagPreview = [];
     wbInfo.active.forEach(function (w) {
@@ -1199,31 +1199,31 @@
         '<div class="dual-hub">' +
           '<div class="card hub-card">' +
             '<div>' +
-              '<span class="tag ' + (wbInfo.active.length > 0 ? 'seal' : 'good') + '">错题专项重练舱 · 连续 2 次独立首对才销号</span>' +
+              '<span class="tag ' + (wbInfo.active.length > 0 ? 'seal' : 'good') + '">错题专项重练 · 连续 2 次独立一次答对后移出</span>' +
               '<div class="row between" style="margin:10px 0 8px">' +
-                '<div><div class="big-num">' + wbInfo.active.length + ' <span style="font-size:17px;font-weight:700">道待销号</span></div></div>' +
-                '<span class="tag good">已毕业销号 ' + wbInfo.graduatedCount + ' 道</span>' +
+                '<div><div class="big-num">' + wbInfo.active.length + ' <span style="font-size:17px;font-weight:700">道待巩固</span></div></div>' +
+                '<span class="tag good">已掌握 ' + wbInfo.graduatedCount + ' 道</span>' +
               '</div>' +
-              '<p class="muted" style="margin-bottom:8px">' +
+              '<div class="muted" style="margin-bottom:8px">' +
                 (wbInfo.active.length > 0
-                  ? ('待攻克薄弱点：' + esc(tagPreview.slice(0, 5).join('、')) + '。每道错题需连续 2 次不看提示一次做对（或编程首交满分 AC）才会正式毕业销号！')
-                  : '太棒了！当前错题本为空。做完真题卷后，答错或靠提示改对的题目会自动收入这里重点追踪。') +
-              '</p>' +
+                  ? ('待巩固知识点：' + esc(tagPreview.slice(0, 5).join('、')) + '。每道错题需连续 2 次不看提示一次做对才会移出待练清单。')
+                  : '当前错题本为空。做完真题卷后，答错或靠提示改对的题目会自动收入这里。') +
+              '</div>' +
             '</div>' +
             '<button type="button" class="btn ' + (wbInfo.active.length > 0 ? 'cinnabar' : 'ghost') + '" data-action="start-wrong-book" ' + (wbInfo.active.length === 0 ? 'disabled' : '') + '>' +
-              (wbInfo.active.length > 0 ? ('★ 只测我的错题（共 ' + wbInfo.active.length + ' 题）') : '暂无待销号错题') +
+              (wbInfo.active.length > 0 ? ('★ 只测我的错题（共 ' + wbInfo.active.length + ' 题）') : '暂无待巩固错题') +
             '</button>' +
           '</div>' +
 
           '<div class="card hub-card">' +
             '<div>' +
-              '<span class="tag">考前 10 分钟急救 · 2 页 A4 彩色图解</span>' +
-              '<h2 style="margin-top:8px">《GESP C++ 一级 · 考场抢分与防坑图解手卡》</h2>' +
-              '<p class="muted" style="margin-bottom:0">浓缩 120 分钟黄金时间分配、必背万能框架、整除 vs 小数除法、<code>if (a == 0)</code> 拆位保命特判、循环跳出末值、<code>long long</code> 速查表与“全错真题定心丸”。</p>' +
+              '<span class="tag">考前 10 分钟速查 · 2 页 A4 彩色图解</span>' +
+              '<h2 style="margin-top:8px">《GESP C++ 一级 · 考前重点与易错点图解》</h2>' +
+              '<p class="muted" style="margin-bottom:0">整理 120 分钟答题时间分配、标准代码框架、整除与小数除法、<code>if (a == 0)</code> 拆位特殊情况判断、循环结束末值、<code>long long</code> 速查表与常见易错真题梳理。</p>' +
             '</div>' +
             '<div class="row">' +
-              '<a class="btn" href="../../../materials/gesp-cpp-level1-cheat-card.pdf" target="_blank" rel="noopener">打开图解 PDF 手卡 ↗</a>' +
-              '<a class="btn ghost" href="../../../materials/gesp-cpp-level1-cheat-card.pdf" download="GESP-CPP一级考场抢分图解手卡.pdf">⬇ 下载打印版 PDF</a>' +
+              '<a class="btn" href="../../../materials/gesp-cpp-level1-cheat-card.pdf" target="_blank" rel="noopener">打开图解 PDF ↗</a>' +
+              '<a class="btn ghost" href="../../../materials/gesp-cpp-level1-cheat-card.pdf" download="GESP-CPP一级考前重点图解.pdf">⬇ 下载打印版 PDF</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1518,7 +1518,7 @@
       } else {
         html += (
           '<div class="fb-box bad">' +
-            '<div class="fb-title">📌 本题未答对（正确答案：' + esc(ansText) + ' · 已收入错题重练舱）</div>' +
+            '<div class="fb-title">📌 本题未答对（正确答案：' + esc(ansText) + ' · 已收入错题重练本）</div>' +
             (q.hint ? '<div style="margin-bottom:6px"><strong>关键突破口：</strong>' + esc(q.hint) + '</div>' : '') +
             '<div><strong>详细解析：</strong>' + esc(q.explain || '') + '</div>' +
           '</div>'
@@ -1657,7 +1657,7 @@
       if (qst.usedHint || (qst.lastGrade && qst.lastGrade.status !== 'AC')) {
         html += (
           '<div class="fb-box hint">' +
-            '<div class="fb-title">💡 半步建模提示 &amp; 常见防坑检查：</div>' +
+            '<div class="fb-title">💡 分步建模提示与常见易错点检查：</div>' +
             '<div>' + esc(q.hint || '') + '</div>' +
             (Array.isArray(q.pitfalls) && q.pitfalls.length
               ? '<ul style="margin:8px 0 0;padding-left:20px">' + q.pitfalls.map(function (pt) { return '<li>' + esc(pt) + '</li>'; }).join('') + '</ul>'
@@ -1755,7 +1755,7 @@
     return html;
   }
 
-  /* ---- 8.4 答题卡抽屉渲染 ---- */
+  /* ---- 8.4 答题卡侧栏渲染 ---- */
   function openSheetDrawer() {
     var s = state.activeSession;
     var overlay = $('#sheetOverlay');
@@ -1961,7 +1961,7 @@
                   '<div class="fb-title">标准满分 C++ 参考代码 &amp; 核心思路</div>' +
                   '<div style="margin-bottom:10px">' + esc(q.explain || '') + '</div>' +
                   (Array.isArray(q.pitfalls) && q.pitfalls.length
-                    ? '<div style="margin-bottom:10px"><strong>必防坑点：</strong>' + esc(q.pitfalls.join('；')) + '</div>'
+                    ? '<div style="margin-bottom:10px"><strong>常见易错点：</strong>' + esc(q.pitfalls.join('；')) + '</div>'
                     : '') +
                   '<pre class="code-block" style="margin:0"><code>' + esc(q.solutionCode || '') + '</code></pre>' +
                 '</div>'
@@ -2000,7 +2000,7 @@
           ? '<span class="tag good">✓ 独立首对 +' + rec.score + '分</span>'
           : (rec.result === 'hinted'
               ? '<span class="tag tea">✨ 提示改对 +' + rec.score + '分</span>'
-              : '<span class="tag seal">✕ 待攻克 ' + rec.score + '/' + rec.maxScore + '分</span>');
+              : '<span class="tag seal">✕ 待巩固 ' + rec.score + '/' + rec.maxScore + '分</span>');
 
         html += '<article class="review-card ' + resCls + '">';
         html += (
@@ -2067,7 +2067,7 @@
     var meta = CHILD_META[WHO];
     if (!rep) {
       var wb = getActiveWrongItems();
-      return meta.label + ' GESP C++ 一级模考进度：已完成 ' + state.history.length + ' 次真题训练，当前待销号错题 ' + wb.active.length + ' 道，已销号 ' + wb.graduatedCount + ' 道。';
+      return meta.label + ' GESP C++ 一级模拟考进度：已完成 ' + state.history.length + ' 次真题训练，当前待巩固错题 ' + wb.active.length + ' 道，已掌握 ' + wb.graduatedCount + ' 道。';
     }
     var modeTxt = rep.examType === 'timed' ? '全真机考' : (rep.examType === 'wrong-redo' ? '错题重练' : '逐题自测');
     var lines = [
@@ -2092,7 +2092,7 @@
       md.push('- 交卷时间：' + formatDateTime(rep.submittedAt));
       md.push('- 模式：' + (rep.examType === 'timed' ? '全真计时机考' : (rep.examType === 'wrong-redo' ? '错题专项重练' : '逐题自测即批')) + ' · 用时：' + formatDuration(rep.durationSec));
       md.push('- 分项得分：单选 ' + rep.singleScore + ' / 判断 ' + rep.judgeScore + ' / 编程 ' + rep.codingScore);
-      md.push('- 独立首对 ' + rep.rightCount + ' 题 · 提示改对 ' + rep.hintedCount + ' 题 · 待攻克 ' + rep.wrongCount + ' 题');
+      md.push('- 独立首对 ' + rep.rightCount + ' 题 · 提示改对 ' + rep.hintedCount + ' 题 · 待巩固 ' + rep.wrongCount + ' 题');
       if (rep.weakTags && rep.weakTags.length) {
         md.push('- 薄弱考点：' + rep.weakTags.join('、'));
       }
@@ -2130,13 +2130,13 @@
     if (window.V2Records && typeof window.V2Records.share === 'function') {
       window.V2Records.share(title, text).then(function (res) {
         if (res === 'shared') showToast('已打开系统分享面板');
-      }).catch(function () {});
+      }).catch(function (err) { void err; /* expected fallback */ });
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         showToast('成绩汇报已复制到剪贴板，可直接粘贴发给爸爸');
-      }).catch(function () {});
+      }).catch(function (err) { void err; /* expected fallback */ });
     }
   }
 
@@ -2268,7 +2268,7 @@
       var wQuestions = wb.active.map(function (w) { return questionCatalog[w.qid]; }).filter(Boolean);
       requestStartSession({
         paperId: 'wrong-book-pack',
-        paperTitle: CHILD_META[WHO].call + '的错题专项销号特训（' + wQuestions.length + ' 题）',
+        paperTitle: CHILD_META[WHO].call + '的错题专项重练（' + wQuestions.length + ' 题）',
         examType: 'wrong-redo',
         durationMinutes: 0,
         questions: wQuestions
@@ -2590,7 +2590,7 @@
       var shQid = target.getAttribute('data-qid');
       openModal({
         title: '确认展开标准满分参考代码？',
-        html: '<p>为了防止未独立思考先看代码，现在展开参考代码后，本题本轮将记为<strong>未独立攻克</strong>并自动收入错题本，留待下次独立重做销号。</p>',
+        html: '<p>为了避免未独立思考就先看代码，现在展开参考代码后，本题本轮将记为<strong>未独立完成</strong>并自动收入错题本，留待下次独立重做巩固。</p>',
         buttons: [
           { label: '我再自己改改看', variant: 'ghost', onClick: closeModal },
           {
@@ -2661,7 +2661,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(codeToCopy).then(function () {
           showToast('已复制提交的 C++ 代码到剪贴板');
-        }).catch(function () {});
+        }).catch(function (err) { void err; /* expected fallback */ });
       }
       return;
     }

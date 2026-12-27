@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>赛考备考看板 · 家庭学习门户</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/styles.css">
 <script src="assets/learning-sync.js"></script>
 <script src="assets/v2-records.js" defer data-v2-sync></script><script src="assets/v2-page-sync.js" defer data-v2-sync></script>
@@ -24,7 +25,7 @@
   .small { font-size:13px; }
   .countdown { display:flex; gap:16px; flex-wrap:wrap; align-items:baseline; }
   .countdown .big { font-size:40px; font-weight:800; color:#2563eb; line-height:1; }
-  .pill { display:inline-block; font-size:12px; padding:3px 10px; border-radius:999px;
+  .pill { display:inline-block; font-size:13px; padding:3px 10px; border-radius:999px;
           background:#eef2f9; color:#3b4658; font-weight:700; }
   .pill.k { background:#e3fbff; color:#0a6b78; }
   .pill.e { background:#fff0e6; color:#a8501f; }
@@ -32,12 +33,12 @@
   .pill.ok { background:#d7f5dd; color:#1c6b34; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th,td { text-align:left; padding:8px 10px; border-bottom:1px solid #eef1f6; vertical-align:top; }
-  th { color:#6b7585; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  th { color:#6b7585; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.03em; }
   .task-row { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #eef1f6;
               border-radius:10px; margin-bottom:8px; }
   .task-row .m { font-weight:700; min-width:88px; }
   .task-row .min { color:#2563eb; font-weight:700; font-size:13px; min-width:54px; }
-  .task-row .c { color:#4b5563; font-size:14px; }
+  .task-row .c { color:#4b5563; font-size:14px; flex:1; }
   .stages { display:grid; gap:8px; }
   .stage { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:10px; border:1px solid #eef1f6; }
   .stage.cur { border-color:#2563eb; background:#eff4ff; }
@@ -46,9 +47,17 @@
   .stage.cur .dot { background:#2563eb; }
   .stage.done .dot { background:#22c55e; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:680px){ .two { grid-template-columns:1fr; } }
+  @media (max-width:680px){
+    .two { grid-template-columns:1fr; }
+    .task-row { flex-wrap:wrap; align-items:flex-start; gap:6px 10px; }
+    .task-row .min { min-width:auto; }
+    .task-row .m { min-width:auto; flex:1; }
+    .task-row .c { flex:1 0 100%; width:100%; order:3; line-height:1.55; }
+    .task-row .btn, .task-row .pill { white-space:nowrap; }
+  }
   .radar-wrap { text-align:center; }
-  .kv { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px dashed #eef1f6; }
+  .kv { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; padding:3px 0; border-bottom:1px dashed #eef1f6; }
+  .kv span { overflow-wrap:anywhere; min-width:0; }
   .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
   .tab { border:1px solid #d3d9e3; background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; cursor:pointer; }
   .tab.on { background:#2563eb; color:#fff; border-color:#2563eb; }
@@ -58,7 +67,8 @@
   .qa .ex { color:#6b7585; font-size:13px; margin-top:3px; }
   details summary { cursor:pointer; font-weight:600; padding:6px 0; }
   code { background:#f1f5f9; padding:1px 5px; border-radius:5px; font-size:13px; }
-  pre { background:#f6f8fb; border:1px solid #e6eaf0; border-radius:10px; padding:12px; overflow:auto; font-size:12.5px; }
+  pre { background:#f6f8fb; border:1px solid #e6eaf0; border-radius:10px; padding:12px; overflow:auto; font-size:13px; }
+  .footer-note { font-size:13px; }
   ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
   @media print {
     body { background:#fff; } .btn,.tabs,.topbar{ display:none !important; }
@@ -109,10 +119,10 @@
     <div id="courseBox"><div class="muted">加载中…</div></div>
   </div>
 
-  <!-- 报考雷达 -->
+  <!-- 报考能力评估 -->
   <div class="card">
-    <h2>📊 报考判断（雷达 / 评分）</h2>
-    <p class="muted small" style="margin-top:-6px">每个维度 0-100，结合《讲透巧背舱》8段乱序再刷正确率与 12.12–13《全真模考舱》闭卷实测分（≥68分硬线）综合拍板。</p>
+    <h2>📊 报考能力评估（多维能力图 / 评分）</h2>
+    <p class="muted small" style="margin-top:-6px">每个维度 0-100，结合《GESP 核心考点与八段练习》8段选项打乱重做正确率与 12.12–13《GESP 真题模拟考》闭卷实测分（≥68分参考达标线）综合评估。</p>
     <div class="two" id="radarBox"></div>
   </div>
 
@@ -144,7 +154,7 @@
   <!-- 数据投喂模板 -->
   <div class="card">
     <h2>📥 怎么投喂数据给 AI</h2>
-    <p class="small muted">每次训练后，可在《讲透巧背舱 · 冲刺日历与评估》点「一键复制今日变化战报」，或把下面这段复制填好发回会话。</p>
+    <p class="small muted">每次训练后，可在《GESP 核心考点与八段练习 · 复习日历与评估》点「一键复制今日进度总结」，或把下面这段复制填好发回会话。</p>
     <details>
       <summary>训练记录模板（点开复制）</summary>
 <pre id="tmplTrain">日期：
@@ -229,7 +239,7 @@ function renderTaskRowHtml(t){
   return `<div class="task-row" ${emptyStyle}>
     <span class="min">${t.min?("⏱"+t.min+"′"):"📌"}</span>
     <span class="m">${esc(t.m)}</span>
-    <span class="c" style="flex:1">${esc(t.c)}</span>
+    <span class="c">${esc(t.c)}</span>
     ${actionLink}
   </div>`;
 }
@@ -242,7 +252,7 @@ function renderToday(){
   const cd = diffDays(today, PLAN.examDate);
   document.getElementById("cdNum").textContent = cd>=0 ? cd : "已过";
   let showDate = today, prefix = "";
-  if(today < start){ showDate = start; prefix = "（开营从 "+start+" 起，先看第一天）"; }
+  if(today < start){ showDate = start; prefix = "（备考安排从 "+start+" 起，先看第一天）"; }
   else if(today > end){
     document.getElementById("stageNow").textContent = "备考期已结束";
     document.getElementById("todayTasks").innerHTML = '<div class="muted">本轮认证已结束，复盘结果并规划下一阶段。</div>';
@@ -303,7 +313,7 @@ async function renderCourse(){
     `<div class="small muted" style="margin-top:8px">⚠️ 出题对齐：${esc(c.alignWithBank)}</div>`;
 }
 
-// SVG 雷达图
+// SVG 多维能力图
 function radarSVG(dims, scores, color){
   const N=dims.length, R=70, cx=100, cy=95;
   const pt=(i,r)=>{ const a=-Math.PI/2 + i*2*Math.PI/N; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };

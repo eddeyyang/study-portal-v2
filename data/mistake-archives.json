@@ -1,26 +1,45 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-27",
   "privacy": "Public-safe mistake and review records. No original screenshots, real names, school data, credentials, or private answer sheets.",
   "kenton": [
     {
-      "id": "kenton-final-weekend-sprint-20261225",
-      "title": "哥哥 · 期末周末复习（错题与思维整理）",
-      "subject": "数学",
-      "topic": "因数倍数、英语 Did/词性、小数余数与面积、文言背默与阅读审题",
-      "added": "2026-12-25",
-      "updated": "2026-12-25",
-      "source": "近期语数英错题与周末四步复习整理",
+      "id": "kenton-chinese-index-20261226",
+      "title": "哥哥 · 五上语文期末复习索引与听报默写",
+      "subject": "语文",
+      "topic": "字音多音字、8篇必背古诗文与单字注释、说明文删词四步法、每题听音动笔默写与错词重默池",
+      "added": "2026-12-26",
+      "updated": "2026-12-27",
+      "source": "学校《五上语文期末复习索引》分段原位音频版",
       "status": "review",
-      "statusLabel": "周末冲刺",
+      "statusLabel": "复习+听报默写",
       "needReview": true,
-      "summary": "周六周日每天两站约 35 分钟：先盲猜激活记忆，再亲手点亮 3 步做题判断树，最后 6 题跨科打乱混练并顺口自问为什么不选错项。",
+      "summary": "拆为 6 天复习与家长 3 分钟抽查台，19 段真人语音原位嵌在每块内容与每道默写题内：先学正音 → 朗读 → 三阶遮字背诵与注释 → 听音动笔默写（错词自动入池重默）。",
       "reviewSteps": [
-        "每站先盲猜一步再解锁 3 步判断树。",
-        "拖动或切换右侧互动图解看懂算理与句型。",
-        "完成 6 题语数英打乱混练并合书复述关键一步。"
+        "按天点击模块，先听原位正音并完成多音字快测。",
+        "逐级遮字背诵古诗文并翻牌核对必考单字注释。",
+        "逐题点击原位语音在纸上默写，写错词条标记进入重默池。"
       ],
-      "file": "apps/v2/final-sprint/index.html?who=kenton"
+      "file": "apps/v2/chinese-index/index.html?who=kenton&day=1"
+    },
+    {
+      "id": "kenton-final-weekend-sprint-20261225",
+      "title": "哥哥 · 期末真原题复习台 v4.1（原卷溯源与动手实验）",
+      "subject": "数学",
+      "topic": "原卷四要素精准定位（日期·卷名·题号·原卷错写）、按卷抽查单、语数英动手拖拽与拼默",
+      "added": "2026-12-25",
+      "updated": "2026-12-27",
+      "source": "近期语数英实体试卷与练习册原卷错题汇总（v4.1）",
+      "status": "review",
+      "statusLabel": "真原题精修 v4.1",
+      "needReview": true,
+      "summary": "每题标清原卷日期、卷名、题号与原卷错写，配顶栏「按卷抽查单」与 6 段声文同步原位讲解音频、手动拖拽实验台及全册考前脑图定位。",
+      "reviewSteps": [
+        "先点原位语音边听边手动拖拽图形或拼词磁贴。",
+        "独立完成原卷真题闯关，必要时先遮住旧错再作答。",
+        "翻开对应练习册落笔完成，并用顶栏「按卷抽查单」对照原卷复查。"
+      ],
+      "file": "apps/v2/final-sprint/index.html?who=kenton&subj=math"
     },
     {
       "id": "kenton-eng-math-core-clinic-20261208",
@@ -122,22 +141,22 @@
   "eddey": [
     {
       "id": "eddey-final-weekend-sprint-20261225",
-      "title": "弟弟 · 期末周末复习（错题与思维整理）",
+      "title": "弟弟 · 期末真原题复习台 v4.1（原卷溯源与动手实验）",
       "subject": "数学",
-      "topic": "分数正反审题与单位、线与角顺推、四则巧算逆推括号、英语钟点与语文转述",
+      "topic": "原卷四要素精准定位（日期·卷名·题号·原卷错写）、按卷抽查单、语数英动手拖拽与拼词",
       "added": "2026-12-25",
-      "updated": "2026-12-25",
-      "source": "近期语数英错题及周练卷10原卷核对整理",
+      "updated": "2026-12-27",
+      "source": "近期语数英实体试卷与练习册原卷错题汇总（v4.1）",
       "status": "review",
-      "statusLabel": "周末冲刺",
+      "statusLabel": "真原题精修 v4.1",
       "needReview": true,
-      "summary": "周六周日每天两站约 35 分钟：先盲猜激活记忆，再亲手点亮 3 步做题判断树，最后 6 题跨科打乱混练并顺口自问为什么不选错项。",
+      "summary": "每题标清原卷日期、卷名、题号与原卷错写，配顶栏「按卷抽查单」、6 段声文同步原位讲解音频、手动拖拽分级/几何/书信/英语磁贴实验台及防橡皮擦改错确认。",
       "reviewSteps": [
-        "每站先盲猜一步再解锁 3 步判断树。",
-        "拖动或切换右侧互动图解看懂分数、角度与钟面刻度。",
-        "完成 6 题语数英打乱混练并合书复述关键一步。"
+        "先点原位语音边听边手动拖拽红隔板、几何图形或拼词磁贴。",
+        "独立完成原卷真题闯关，圈出铁证词不轻易改掉第一反应。",
+        "翻开对应练习册落笔完成，并用顶栏「按卷抽查单」对照原卷复查。"
       ],
-      "file": "apps/v2/final-sprint/index.html?who=eddey"
+      "file": "apps/v2/final-sprint/index.html?who=eddey&subj=math"
     },
     {
       "id": "eddey-eng-math-core-clinic-20261208",

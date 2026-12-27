@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>22 白鹭 · 四步画面骨架有声背诵舱</title>
+<title>22 白鹭 · 四步有声背诵课</title>
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="egret-watercolor.jpg">
 <style>
@@ -1068,14 +1068,43 @@
     .dual-lab { grid-template-columns: 1fr; }
     .vs-pair { grid-template-columns: 1fr; }
   }
+  @media (max-width: 640px) {
+    .masthead {
+      height: auto;
+      min-height: 54px;
+      padding: 8px 12px;
+      gap: 6px 8px;
+      flex-wrap: wrap;
+      white-space: normal;
+      overflow-x: visible;
+    }
+    .brand-wrap {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .brand-title { font-size: 16px; }
+    .progress-pill {
+      margin-left: auto;
+      font-size: 13px;
+      padding: 3px 10px;
+    }
+    .top-actions {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .top-actions .btn-pill {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+  }
   @media (max-width: 520px) {
     .drawers-grid { grid-template-columns: 1fr; }
     .birds-ruler { grid-template-columns: 1fr; }
     .para-row { grid-template-columns: 1fr; gap: 8px; }
     .para-text { font-size: 20px; }
     .mantra-headline { font-size: 21px; }
-    .masthead { padding: 0 12px; gap: 8px; }
-    .brand-title { font-size: 16px; }
     .part-selector-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
@@ -1086,7 +1115,7 @@
   <div class="brand-wrap">
     <button type="button" class="btn-pill" data-action="portal-home" id="portalBackBtn" title="返回家庭学习室">← 学习室</button>
     <span class="lesson-num">22</span>
-    <span class="brand-title">白鹭 · 四步有声背诵舱</span>
+    <span class="brand-title">白鹭 · 四步有声背诵课</span>
     <span class="progress-pill" id="topMasteryBadge">已通关 0 / 11 段</span>
   </div>
   <div class="top-actions">
@@ -1116,7 +1145,7 @@
     </button>
     <button type="button" class="route-step" data-action="switch-tab" data-tab="check">
       <span class="route-step-top"><span>第 4 步</span><span>防错字满分</span></span>
-      <span class="route-step-name">抓虫与默写关</span>
+      <span class="route-step-name">易混句与默写</span>
     </button>
   </nav>
 
@@ -1125,7 +1154,7 @@
     <div class="mantra-left">
       <span class="mantra-kicker">全文 11 段速记总口诀（先装框架，不硬啃）</span>
       <h1 class="mantra-headline">一顶诗帽 · 四那四嫌 · 早晚三画 · 三折回诗</h1>
-      <p class="mantra-sub">散文最怕顺读十遍“假熟”——把 11 段装进下面 4 个画面抽屉，听完 86 秒真人导学就能顺出全文骨架。</p>
+      <p class="mantra-sub">散文容易顺读几遍却记不牢——把 11 段按内容分成下面 4 个画面部分，听完 86 秒真人导读就能理清全文脉络。</p>
       <div class="tag-row">
         <span class="tag-chip">① 开头戴帽：精巧的诗 (1段)</span>
         <span class="tag-chip">② 外形特写：对比+四那四嫌 (2-5段)</span>
@@ -1143,14 +1172,14 @@
   <!-- ==================== STAGE 1: METHOD & LIVING VISUAL ANCHORS ==================== -->
   <section class="stage-panel is-visible" id="panel-method">
     <div class="section-head">
-      <h2 class="section-title">一、四个画面抽屉（点任意抽屉听对应段落真人示范）</h2>
+      <h2 class="section-title">一、四个画面部分（点任意部分听对应段落真人示范）</h2>
       <span class="section-hint">先把“每块写什么、怎么转弯”记牢，背诵绝不串段</span>
     </div>
 
     <div class="drawers-grid" id="drawersGrid">
       <button type="button" class="drawer-tile is-selected" data-action="play-drawer" data-drawer="0">
         <div>
-          <div class="drawer-badge"><span>抽屉 ① · 第 1 段</span><span>共 10 字</span></div>
+          <div class="drawer-badge"><span>第 1 部分 · 第 1 段</span><span>共 10 字</span></div>
           <div class="drawer-name" style="margin-top:6px;">一顶总起诗帽</div>
           <p class="drawer-formula" style="margin-top:6px;">开口先定调：<strong>精巧的诗</strong>（注意开头是“精巧”，结尾升级成“韵在骨子里的散文诗”）。</p>
         </div>
@@ -1159,7 +1188,7 @@
 
       <button type="button" class="drawer-tile" data-action="play-drawer" data-drawer="1">
         <div>
-          <div class="drawer-badge"><span>抽屉 ② · 第 2–5 段</span><span>外形美</span></div>
+          <div class="drawer-badge"><span>第 2 部分 · 第 2–5 段</span><span>外形美</span></div>
           <div class="drawer-name" style="margin-top:6px;">总夸 → 三鸟比 → 四那四嫌</div>
           <p class="drawer-formula" style="margin-top:6px;">2总夸色素身段适宜 → 3比白鹤/朱鹭/苍鹭 → 4转折“然而常见被忘却” → 5从头到脚四个“那”+增减素黛。</p>
         </div>
@@ -1168,7 +1197,7 @@
 
       <button type="button" class="drawer-tile" data-action="play-drawer" data-drawer="2">
         <div>
-          <div class="drawer-badge"><span>抽屉 ③ · 第 6–8 段</span><span>画面美</span></div>
+          <div class="drawer-badge"><span>第 3 部分 · 第 6–8 段</span><span>画面美</span></div>
           <div class="drawer-name" style="margin-top:6px;">按时间推三幅动态画</div>
           <p class="drawer-formula" style="margin-top:6px;">6白天清水田钓鱼（玻璃框里的<strong>画</strong>·镜匣）→ 7晴天清晨小树绝顶（望哨吗？）→ 8黄昏空中低飞（清澄形象化）。</p>
         </div>
@@ -1177,7 +1206,7 @@
 
       <button type="button" class="drawer-tile" data-action="play-drawer" data-drawer="3">
         <div>
-          <div class="drawer-badge"><span>抽屉 ④ · 第 9–11 段</span><span>回音升华</span></div>
+          <div class="drawer-badge"><span>第 4 部分 · 第 9–11 段</span><span>回音升华</span></div>
           <div class="drawer-name" style="margin-top:6px;">歌 → 摇头否定 → 散文诗</div>
           <p class="drawer-formula" style="margin-top:6px;">9嫌不会唱歌？反问本身就是优美的歌 → 10破折号急转：不，歌太铿锵 → 11落回韵在骨子里的散文诗。</p>
         </div>
@@ -1299,14 +1328,14 @@
       <div class="toolbar-group" aria-label="消隐难度选择">
         <button type="button" class="btn-pill is-active" data-action="set-level" data-level="1">第1阶 · 骨架路标导背</button>
         <button type="button" class="btn-pill" data-action="set-level" data-level="2">第2阶 · 仅留每句首字</button>
-        <button type="button" class="btn-pill" data-action="set-level" data-level="3">第3阶 · 全遮脱稿盲背</button>
+        <button type="button" class="btn-pill" data-action="set-level" data-level="3">第3阶 · 无提示独立背诵</button>
       </div>
-      <div class="toolbar-group" aria-label="抽屉范围筛选">
+      <div class="toolbar-group" aria-label="段落部分筛选">
         <button type="button" class="btn-pill is-active" data-action="filter-drawer" data-dfilter="all">全部11段</button>
-        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="0">抽屉①</button>
-        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="1">抽屉②(2-5)</button>
-        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="2">抽屉③(6-8)</button>
-        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="3">抽屉④(9-11)</button>
+        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="0">第1部分</button>
+        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="1">第2部分(2-5)</button>
+        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="2">第3部分(6-8)</button>
+        <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="3">第4部分(9-11)</button>
         <button type="button" class="btn-pill" data-action="filter-drawer" data-dfilter="encore" id="encoreFilterBtn">待返场 (0)</button>
       </div>
     </div>
@@ -1318,22 +1347,22 @@
     <div id="clozeListContainer"></div>
 
     <div class="stage-next-row">
-      <button type="button" class="btn-primary" data-action="switch-tab" data-tab="check">最后一步：抓易背错陷阱与必考默写 →</button>
+      <button type="button" class="btn-primary" data-action="switch-tab" data-tab="check">最后一步：易混句辨析与生字默写 →</button>
     </div>
   </section>
 
   <!-- ==================== STAGE 4: REFEREE & DICTATION ==================== -->
   <section class="stage-panel" id="panel-check">
     <div class="section-head">
-      <h2 class="section-title">一、正误并排“小裁判抓虫”（6 处最容易多字、改字的高频坑）</h2>
-      <span class="section-hint" id="refereeScoreText">已抓出 0 / 6 处易混点</span>
+      <h2 class="section-title">一、正误对照辨析（6 处最容易多字、改字的易错句）</h2>
+      <span class="section-hint" id="refereeScoreText">已辨析 0 / 6 处易混句</span>
     </div>
     <p class="section-hint" style="margin-bottom:16px;">每组左右两句只有一句是<strong>课本一字不差的原句</strong>，请直接点击正确的那一句：</p>
 
     <div class="referee-grid" id="refereeContainer"></div>
 
     <div class="section-head" style="margin-top:16px;">
-      <h2 class="section-title">二、必考易错生字默写销号（背熟更要写对，不丢冤枉分）</h2>
+      <h2 class="section-title">二、必考易错生字默写巩固（背熟更要写对，不丢冤枉分）</h2>
       <span class="section-hint" id="dictScoreText">默写通关 0 / 8 词</span>
     </div>
 
@@ -1396,7 +1425,7 @@
     <h3 class="section-title" style="font-size:26px;">白鹭散文诗 · 通关达成！</h3>
     <canvas id="celebrateCanvas" width="500" height="190"></canvas>
     <p id="celebrateDesc" style="font-size:17px; color:var(--muted); margin-bottom:18px;">
-      四个画面抽屉与常考易错字全部拿下！现在可以合上屏幕，完整背给家人听一遍啦。
+      四个画面部分与常考易错字全部掌握！现在可以合上屏幕，完整背给家人听一遍啦。
     </p>
     <button type="button" class="btn-primary" data-action="close-celebrate">继续巩固</button>
   </div>
@@ -1505,10 +1534,10 @@
   ];
 
   const DRAWER_META = [
-    { idx: 0, title: "抽屉 ① · 总起戴诗帽（第 1 段）", pids: [1], anchor: "开口定调：精巧的诗" },
-    { idx: 1, title: "抽屉 ② · 外形对比与四那四嫌（第 2–5 段）", pids: [2, 3, 4, 5], anchor: "总夸适宜 → 三鸟对比 → 常见忘却 → 四那四嫌" },
-    { idx: 2, title: "抽屉 ③ · 早晚三幅动态画（第 6–8 段）", pids: [6, 7, 8], anchor: "水田钓鱼图 → 清晨绝顶图 → 黄昏低飞图" },
-    { idx: 3, title: "抽屉 ④ · 歌与诗三折回音（第 9–11 段）", pids: [9, 10, 11], anchor: "反问优美的歌 → 摇头嫌太铿锵 → 韵在骨子里的散文诗" }
+    { idx: 0, title: "第 1 部分 · 开头总起（第 1 段）", pids: [1], anchor: "开口定调：精巧的诗" },
+    { idx: 1, title: "第 2 部分 · 外形对比与四个“那”（第 2–5 段）", pids: [2, 3, 4, 5], anchor: "总夸适宜 → 三鸟对比 → 常见忘却 → 四个“那”与四个“则嫌”" },
+    { idx: 2, title: "第 3 部分 · 早晚三幅动态画（第 6–8 段）", pids: [6, 7, 8], anchor: "水田钓鱼图 → 清晨绝顶图 → 黄昏低飞图" },
+    { idx: 3, title: "第 4 部分 · 歌与诗三层回音（第 9–11 段）", pids: [9, 10, 11], anchor: "反问优美的歌 → 摇头嫌太铿锵 → 韵在骨子里的散文诗" }
   ];
 
   function buildParagraphs(variants) {
@@ -1617,7 +1646,7 @@
         id: 11, drawer: 3, audio: "p11", splitRatio: 0.42,
         text: "白鹭实在是一首诗，一首韵在骨子里的散文诗。",
         annotated: "白鹭实在是一首诗，一首<span class='note-hi'>韵在骨子里的散文诗</span>。",
-        clue: "【结尾第三折：首尾闭环】比第1段多出“实在”和“一首韵在骨子里的散文诗”，全文圆满收束！",
+        clue: "【结尾第三层：首尾呼应】比第1段多出“实在”和“一首韵在骨子里的散文诗”，全文自然收束！",
         halfHint: "收尾最后一锤定音（呼应开头第1句）：白鹭“实在”是一首诗，一首什么样的散文诗？（5个字：__在__里的）",
         l1Parts: ["白鹭实在是一首诗，一首", { m: "韵在骨子里的散文诗" }, "。"]
       }
@@ -1631,7 +1660,7 @@
       left: "整个的田便成了一幅嵌在玻璃框里的画面。",
       right: "整个的田便成了一幅嵌在玻璃框里的画。",
       correctSide: "right",
-      explain: "抓虫成功！第 96 页课本原文是「嵌在玻璃框里的画」（单字“画”，没有“面”字），背诵默写多加一个“面”字极易被扣字分。"
+      explain: "辨析正确！第 96 页课本原文是「嵌在玻璃框里的画」（单字“画”，没有“面”字），背诵默写多加一个“面”字很容易被扣分。"
     },
     {
       id: "r2",
@@ -1639,7 +1668,7 @@
       left: "增之一分则嫌长，减之一分则嫌短，素之一忽则嫌白，黛之一忽则嫌黑。",
       right: "增之一分则嫌长，减之一分则嫌短，素之一分则嫌白，黛之一分则嫌黑。",
       correctSide: "left",
-      explain: "抓虫成功！前两句讲长短用「一分」，后两句讲白（素）黑（黛）深浅用更细微的「一忽」，连背四个“一分”是第一大高频错点！"
+      explain: "辨析正确！前两句讲长短用「一分」，后两句讲白（素）黑（黛）深浅用更细微的「一忽」，连背四个“一分”是最常见的错法。"
     },
     {
       id: "r3",
@@ -1647,7 +1676,7 @@
       left: "那是清澈的形象化，而且具有生命了。",
       right: "那是清澄的形象化，而且具有生命了。",
       correctSide: "right",
-      explain: "抓虫成功！原文是「清澄（chéng）的形象化」（右边是登高的登），不是“清澈”，背诵和默写都要特别留神！"
+      explain: "辨析正确！原文是「清澄（chéng）的形象化」（右边是登高的登），不是“清澈”，背诵和默写都要特别留意。"
     },
     {
       id: "r4",
@@ -1655,7 +1684,7 @@
       left: "晴天的清晨，每每看见它孤独地站立于小树的绝顶",
       right: "晴天的清晨，常常看见它孤独地站在小树的顶上",
       correctSide: "left",
-      explain: "抓虫成功！郭沫若原文用的是雅致的「每每」「站立于」「绝顶」，口语顺嘴溜成“常常站在顶上”会连丢三处原词分。"
+      explain: "辨析正确！郭沫若原文用的是雅致的「每每」「站立于」「绝顶」，口语顺嘴说成“常常站在顶上”会连续丢掉三处原词。"
     },
     {
       id: "r5",
@@ -1663,7 +1692,7 @@
       left: "白鹤太大而嫌生硬，即使如灰色的朱鹭或粉红的苍鹭",
       right: "白鹤太大而嫌生硬，即使如粉红的朱鹭或灰色的苍鹭",
       correctSide: "right",
-      explain: "抓虫成功！「朱」就是朱红、粉红，所以是“粉红的朱鹭”；「苍」是青灰色，所以是“灰色的苍鹭”，颜色和鸟名天然锁死！"
+      explain: "辨析正确！「朱」就是朱红、粉红，所以是“粉红的朱鹭”；「苍」是青灰色，所以是“灰色的苍鹭”，颜色和鸟名一一对应。"
     },
     {
       id: "r6",
@@ -1671,7 +1700,7 @@
       left: "——不，歌未免太铿锵了。白鹭实在是一首诗，一首韵在骨子里的散文诗。",
       right: "——不，歌实在太洪亮了。白鹭真是一首诗，一首藏在骨子里的散文诗。",
       correctSide: "left",
-      explain: "抓虫成功！第 10 段用「未免太铿锵了」，第 11 段用「实在」和「韵在骨子里」——一个“韵”字写活了白鹭无声胜有声的神韵。"
+      explain: "辨析正确！第 10 段用「未免太铿锵了」，第 11 段用「实在」和「韵在骨子里」——一个“韵”字写出了白鹭无声胜有声的神韵。"
     }
   ];
 
@@ -3033,7 +3062,7 @@
       html += "<div class='drawer-section'>";
       html += "<div class='drawer-section-header'>";
       html += "<div class='drawer-section-title'><span>" + dm.title + "</span></div>";
-      html += "<button type='button' class='btn-pill' data-action='play-drawer' data-drawer='" + dm.idx + "'>▶ 连播本抽屉</button>";
+      html += "<button type='button' class='btn-pill' data-action='play-drawer' data-drawer='" + dm.idx + "'>▶ 连播本部分</button>";
       html += "</div>";
 
       dm.pids.forEach(function (pid) {
@@ -3163,7 +3192,7 @@
   function renderReferee() {
     const container = document.getElementById("refereeContainer");
     const solvedCount = Object.keys(state.refereeSolved).length;
-    document.getElementById("refereeScoreText").textContent = "已抓出 " + solvedCount + " / " + REFEREE_ITEMS.length + " 处易混点";
+    document.getElementById("refereeScoreText").textContent = "已辨析 " + solvedCount + " / " + REFEREE_ITEMS.length + " 处易混句";
 
     let html = "";
     REFEREE_ITEMS.forEach(function (item, idx) {
@@ -3195,7 +3224,7 @@
     if (solvedCount === DICTATION_ITEMS.length) {
       container.innerHTML = "<div style='text-align:center; padding:12px;'>" +
         "<h3 class='section-title' style='color:var(--ok); margin-bottom:8px;'>✓ 8 组必考易错字全部默写通关！</h3>" +
-        "<p style='color:var(--muted); margin-bottom:16px;'>蓑毛、长喙、黛、嵌、镜匣、嗜好、清澄、铿锵 全部零失误销号。</p>" +
+        "<p style='color:var(--muted); margin-bottom:16px;'>蓑毛、长喙、黛、嵌、镜匣、嗜好、清澄、铿锵 全部默写正确。</p>" +
         "<button type='button' class='btn-pill' data-action='reset-dictation'>重新混排再测一轮</button></div>";
       return;
     }
@@ -3204,7 +3233,7 @@
     const item = DICTATION_ITEMS.find(function (d) { return d.id === currId; }) || DICTATION_ITEMS[0];
 
     let html = "<div style='display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;'>";
-    html += "<span class='tag-chip'>第 " + item.pid + " 段必考字词 · 待销号剩余 " + (DICTATION_ITEMS.length - solvedCount) + " 题</span>";
+    html += "<span class='tag-chip'>第 " + item.pid + " 段必考字词 · 剩余待默写 " + (DICTATION_ITEMS.length - solvedCount) + " 题</span>";
     html += "<div style='display:flex; gap:8px; flex-wrap:wrap;'>";
     html += "<button type='button' class='btn-pill' data-action='play-dict-word' data-wkey='" + item.wordAudio + "'><svg class='ico-svg' viewBox='0 0 24 24'><polygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'></polygon><path d='M15.54 8.46a5 5 0 0 1 0 7.07'></path></svg>听本词标准读音</button>";
     html += "<button type='button' class='btn-pill' data-action='play-para' data-pid='" + item.pid + "'>▶ 听本段原声</button>";
@@ -3432,7 +3461,7 @@
       if (isAudioCurrentlyActive() && currentTrackLabel.indexOf("背诵窍门导学") !== -1) {
         stopAudio();
       } else {
-        enqueueTracks([{ key: "coach", pid: null, label: "四抽屉画面记忆法 · 真人老师背诵窍门导学" }]);
+        enqueueTracks([{ key: "coach", pid: null, label: "四部分画面记忆法 · 真人老师背诵窍门导读" }]);
       }
     } else if (action === "play-drawer") {
       playDrawerGroup(Number(btn.getAttribute("data-drawer")));

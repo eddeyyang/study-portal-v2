@@ -32,13 +32,13 @@
   var parentTestToggle = false;
   try {
     parentTestToggle = sessionStorage.getItem(PARENT_TOGGLE_KEY) === '1';
-  } catch (e) {}
+  } catch (e) { void e; /* expected fallback */ }
 
   function computeMode() {
     var globalParentTest = false;
     try {
       globalParentTest = localStorage.getItem('dd:system:parent-test-mode:v1') === '1';
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
     return (location.hostname === 'eddeyyang.github.io' && !isTestParam && !parentTestToggle && !globalParentTest)
       ? 'formal'
       : 'test';
@@ -54,7 +54,7 @@
   try {
     var savedTheme = localStorage.getItem(THEME_KEY);
     if (THEMES.some(function (t) { return t.id === savedTheme; })) currentTheme = savedTheme;
-  } catch (e) {}
+  } catch (e) { void e; /* expected fallback */ }
 
   function storageKey(who, mode) {
     return 'sp2.gesp-lab:' + who + ':' + mode;
@@ -94,7 +94,7 @@
         migrated.history = lp.history || [];
         return migrated;
       }
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
     return defaultProfile(who);
   }
 
@@ -106,7 +106,7 @@
     dirtyForReport = true;
     try {
       localStorage.setItem(storageKey(WHO, MODE), JSON.stringify(profile));
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   function reportProgress(eventKind, extra) {
@@ -127,7 +127,7 @@
         ts: new Date().toISOString()
       });
       dirtyForReport = false;
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   /* ==================== 2. 双通道真人神经网络语音 + 轻叩音效（禁用浏览器自带机械朗读） ==================== */
@@ -141,7 +141,7 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function (err) { void err; /* expected fallback */ });
     return audioCtx;
   }
 
@@ -180,16 +180,16 @@
         osc.start(now);
         osc.stop(now + 0.06);
       }
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   function stopTeacherVoice() {
     var el = document.getElementById('teacherAudio');
     if (el) {
-      try { el.pause(); el.currentTime = 0; } catch (e) {}
+      try { el.pause(); el.currentTime = 0; } catch (e) { void e; /* expected fallback */ }
     }
     if (currentBufferSource) {
-      try { currentBufferSource.stop(); } catch (e) {}
+      try { currentBufferSource.stop(); } catch (e) { void e; /* expected fallback */ }
       currentBufferSource = null;
     }
     var dock = document.getElementById('audioDock');
@@ -420,7 +420,7 @@
       if (state.tab === 'bank' && state.activeSeg) u.searchParams.set('seg', String(state.activeSeg));
       else u.searchParams.delete('seg');
       history.replaceState(null, '', u.pathname + u.search + u.hash);
-    } catch (e) {}
+    } catch (e) { void e; /* expected fallback */ }
   }
 
   /* ==================== 5. 分三步默记填空渲染辅助 ==================== */
@@ -1338,7 +1338,7 @@
     state.quizList = rawList.map(function (q) {
       return {
         q: q,
-        // 再刷时强制打乱 ABCD 选项顺序，严防背答案位置！
+        // 重做时打乱 ABCD 选项顺序，避免记住答案位置
         optOrder: mode === 'retest' ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3]
       };
     });
@@ -1855,7 +1855,7 @@
       playTone('tap');
       var idx = THEMES.findIndex(function (t) { return t.id === currentTheme; });
       currentTheme = THEMES[(idx + 1) % THEMES.length].id;
-      try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+      try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) { void e; /* expected fallback */ }
       syncShell();
       showToast('已切换为「' + THEMES[(idx + 1) % THEMES.length].label + '」护眼纸色');
     } else if (act === 'toggle-sound') {
@@ -1869,7 +1869,7 @@
         return;
       }
       parentTestToggle = !parentTestToggle;
-      try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) {}
+      try { sessionStorage.setItem(PARENT_TOGGLE_KEY, parentTestToggle ? '1' : '0'); } catch (e) { void e; /* expected fallback */ }
       MODE = computeMode();
       profile = loadProfile(WHO);
       render();
@@ -2104,7 +2104,7 @@
       var origChoice = curEntry.optOrder[pos];
       state.quizPicked = pos;
       var isOk = origChoice === curEntry.q.ans;
-      // 如果看了半步线索才选对，在首刷时也同时放入错题解释池巩固！
+      // 如果看了分步提示才选对，初做时也同步加入错题解释列表巩固
       var pureIndependentOk = isOk && !state.quizHintShown;
       state.quizAnswers[curEntry.q.id] = {
         correct: isOk,

@@ -1,12 +1,7 @@
-/* 考前脑图 · Claude 设计版（2026-11-01）
-   一屏一张真正的脑图：中心是本科，分支是单元（带主线），叶子是关键关系。
-   节点两种标记：★ 知识重点、红圈"错 N"错题重点（数学直接按这学期错题本统计，语文按订正记录）。
-   点节点：一句关键关系 + 关系链 → 马上出题（知识题 + 这学期错过的原题重做），当场判对错。
-   「快速过一遍」：错题多、没做过的节点优先，抽 10 题，几分钟做完告诉你还要再看哪几个节点。
-   知识节点来自正式站同步的 assets/review-atlas/content.js 与 memory.js；v2 自己加的东西在 overlay.js。
-   期中手册（沪学习 5上《期中复习知识手册》＋《知识梳理》，家长 2026-11-01 交来）提炼出的易错点、补充卡、单词提醒和"学到再看"分支
-   在 data/midterm-handbook.json，按孩子 → 科目存放；知识点是重写的，题目是原创的，不含手册原题、原文和图片。
-   记录按孩子、科目、正式/测试分开存在这台设备：sp2.exam-map:<who>:<subject>:<formal|test>；做完一轮自动上报学情链路。 */
+/* 考前脑图 · 期末全册升级版（2026-12-26）
+   1. 期末全册开放时自动激活“多边形的面积”等全部后半册分支（不再灰显“学到再看”），并接入 essentials.js 的期末新增分支；
+   2. 支持 ?focus=<nodeId>&from=sprint 从《期末周末复习》一键定位高亮当前题目所在脑图分支与叶子节点；
+   3. 每个考点卡新增「📝 本子记这句（短而直接）」，一眼看清错题本上记哪十几个字。 */
 (() => {
 'use strict';
 const params = new URLSearchParams(location.search);
@@ -16,6 +11,9 @@ const TEST = ['1', 'true'].includes(params.get('test')) || params.get('mode') ==
 const OV = window.ExamMapOverlay || {};
 let who = ['kenton', 'eddey'].includes(params.get('who')) ? params.get('who') : (['kenton', 'eddey'].includes(params.get('child')) ? params.get('child') : null);
 let subject = SUBJECTS[params.get('subject')] ? params.get('subject') : 'math';
+let focusId = String(params.get('focus') || '').trim();
+const fromSprint = params.get('from') === 'sprint';
+let focusScrolled = false;
 let graph = null, state = null, storageOK = true, quiz = null, banks = {}, englishPoints = {}, handbook = null;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -35,7 +33,7 @@ const icons = {
 
 /* ---------- 记录 ---------- */
 function fresh() { return { v: 1, who, subject, mode: TEST ? 'test' : 'formal', nodes: {}, rounds: [], path: null }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY()) || 'null'); if (s && s.v === 1 && s.who === who && s.subject === subject) { state = s; return; } } catch (e) { } state = fresh(); }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY()) || 'null'); if (s && s.v === 1 && s.who === who && s.subject === subject) { state = s; return; } } catch (e) { void e; /* expected fallback */ } state = fresh(); }
 function save() { try { localStorage.setItem(KEY(), JSON.stringify(state)); storageOK = true; } catch (e) { storageOK = false; } }
 function rec(id) { return state.nodes[id] || (state.nodes[id] = { asked: 0, right: 0, wrong: 0, lastAt: null, lastClean: null }); }
 function nodeStatus(id) { const r = state.nodes[id]; if (!r || !r.asked) return 'new'; return r.lastClean ? 'pass' : 'again'; }
@@ -49,25 +47,32 @@ async function loadBank() {
 }
 function chainOf(t) {
   const m = t.model || {};
-  if (OV.chains && OV.chains[t.id]) return { passage: '', rows: OV.chains[t.id].slice() }; // 复制一份：并入的例子不能写回 overlay，否则每次重建都会重复
+  if (OV.chains && OV.chains[t.id]) return { passage: '', rows: OV.chains[t.id].slice() };
   if (m.states && m.states.length) return { passage: m.passage || '', rows: m.states.map(s => ({ label: s.label, parts: s.parts, why: s.why || '', mark: s.mark || '', dialog: !!s.dialog })) };
   return { passage: '', rows: [] };
 }
-const hbLabel = () => (handbook && handbook.label) || '期中手册';
+const hbLabel = () => (handbook && handbook.label) || '复习知识手册';
 function buildGraph(bank) {
   const data = window.ReviewAtlasData, mem = window.ReviewAtlasMemory || {};
   const child = data.children[who];
   const maxUnit = Number(OV.examScope?.[who]?.[subject]) || Infinity;
-  const units = child.units[subject].slice(0, maxUnit === Infinity ? undefined : maxUnit), topics = child.topics[subject].filter(t => t.unit <= maxUnit);
+  const isFinalOpen = maxUnit === Infinity;
+  const units = child.units[subject].slice(0, isFinalOpen ? undefined : maxUnit), topics = child.topics[subject].filter(t => t.unit <= maxUnit);
   const hiddenUnits = child.units[subject].length - units.length;
   const keys = (OV.keyNodes?.[who]?.[subject]) || {};
   const notes = (OV.notes?.[who]?.[subject]) || {};
+  const ES = window.ExamMapEssentials || {};
   const nodes = new Map();
-  const mk = (t, extra = {}) => ({ id: t.id, title: t.title, cardTitle: t.cardTitle || t.title, memo: t.memo || '', quote: t.quote || '', unit: t.unit, source: t.source, idea: t.idea, recall: t.recall, tip: t.tip, tips: (t.tips || []).slice(), chain: chainOf(t), questions: (t.questions || []).map(q => ({ ...q, kind: 'atlas' })), bankItems: [], mistakes: 0, key: keys[t.id] || '', note: notes[t.id] || null, ...extra });
+  const mk = (t, extra = {}) => ({ id: t.id, title: t.title, cardTitle: t.cardTitle || t.title, memo: t.memo || '', noteLine: t.noteLine || (ES.noteLines?.[t.id] || ''), quote: t.quote || '', unit: t.unit, source: t.source, idea: t.idea, recall: t.recall, tip: t.tip, tips: (t.tips || []).slice(), chain: chainOf(t), questions: (t.questions || []).map(q => ({ ...q, kind: 'atlas' })), bankItems: [], mistakes: 0, key: keys[t.id] || '', note: notes[t.id] || null, ...extra });
   topics.forEach(t => nodes.set(t.id, mk(t)));
   const branches = units.map((u, i) => ({ id: `u${i + 1}`, unit: i + 1, label: u[0], desc: u[1], chain: u[2], leaves: topics.filter(t => t.unit === i + 1).map(t => t.id) }));
-  // 必考必会补充节点（essentials.js）：按单元插进分支；英语语法点来自 data/english-grammar.json，与已有节点讲同一件事的合并进去
-  const ES = window.ExamMapEssentials || {};
+  // 期末后半册新增主分支（essentials.js finalBranches）
+  for (const fb of ((ES.finalBranches?.[who]?.[subject]) || [])) {
+    if (fb.unit <= maxUnit && !branches.some(b => b.unit === fb.unit)) {
+      branches.push({ id: `uf${fb.unit}`, unit: fb.unit, label: fb.label, desc: fb.desc || '', chain: fb.chain || '', leaves: [] });
+    }
+  }
+  // 必考必会与期末补充节点（essentials.js）
   const extraList = [...((ES[who] || {})[subject] || []), ...(subject === 'english' ? (englishPoints[who] || []).map(p => ({ id: p.id, unit: p.unit, title: p.title, cardTitle: p.sub || p.title, memo: p.sub ? p.title : '', quote: p.quote || '', source: p.source, idea: p.idea, recall: p.recall || '', model: { type: 'relation', states: p.states }, questions: p.questions, tip: p.tip, essential: true, mergeInto: (ES.englishMerge?.[who] || {})[p.id] })) : [])];
   for (const x of extraList) {
     if (!(x.unit <= maxUnit)) continue;
@@ -85,9 +90,10 @@ function buildGraph(bank) {
     }
     if (nodes.has(x.id)) continue;
     nodes.set(x.id, mk(x, { essential: true }));
-    const b = branches[x.unit - 1]; if (b) b.leaves.push(x.id);
+    const b = branches.find(br => br.unit === x.unit) || branches[x.unit - 1];
+    if (b) b.leaves.push(x.id);
   }
-  // 期中手册（data/midterm-handbook.json）：易错、例子、题并入已有卡；补充卡按单元挂上；"学到再看"分支最后接上
+  // 手册补充（data/midterm-handbook.json）：期末全册开放时自动激活 optional 分支（如“多边形的面积”）
   const HB = ((handbook || {})[who] || {})[subject] || null;
   const hbName = hbLabel();
   const hbBranches = [], hbUnit0 = [];
@@ -98,17 +104,23 @@ function buildGraph(bank) {
       target.chain.rows.push(...(m.rows || []).map(r => ({ label: r.label, parts: r.parts, why: r.why || '', mark: r.mark || '', dialog: !!r.dialog })));
       target.tips = [...(target.tips || []), ...(m.tips || [])];
       target.questions.push(...(m.questions || []).map(q => ({ ...q, kind: 'atlas', from: 'handbook' })));
-      target.handbook = true; // 不改 ★：星号只留给原来的重点和新补的卡，否则几乎全是星就没意义了
+      target.handbook = true;
       if (!String(target.source || '').includes(hbName)) target.source = [target.source, hbName].filter(Boolean).join('；');
     }
-    for (const b of (HB.branches || [])) if (b.unit <= maxUnit) hbBranches.push({ id: `hb${b.unit}`, unit: b.unit, label: b.label, desc: b.desc || '', chain: b.chain || '', leaves: [], optional: !!b.optional });
+    for (const b of (HB.branches || [])) {
+      if (b.unit <= maxUnit) {
+        const isOpt = isFinalOpen ? false : !!b.optional;
+        const cleanChain = isFinalOpen ? String(b.chain || '').replace(/^学到再看\s*·\s*/, '') : (b.chain || '');
+        hbBranches.push({ id: `hb${b.unit}`, unit: b.unit, label: b.label, desc: b.desc || '', chain: cleanChain, leaves: [], optional: isOpt });
+      }
+    }
     for (const x of (HB.nodes || [])) {
       if (nodes.has(x.id) || x.unit > maxUnit) continue;
       const hb = hbBranches.find(b => b.unit === x.unit);
-      const home = hb || (x.unit ? branches.find(b => b.unit === x.unit) : null);
-      if (!home && x.unit) continue;
+      const homeBranch = hb || (x.unit ? branches.find(b => b.unit === x.unit) : null);
+      if (!homeBranch && x.unit) continue;
       nodes.set(x.id, mk({ ...x, model: { type: 'relation', states: x.rows || [] } }, { essential: true, handbook: true, optional: !!(hb && hb.optional) }));
-      if (home) home.leaves.push(x.id); else hbUnit0.push(x.id);
+      if (homeBranch) homeBranch.leaves.push(x.id); else hbUnit0.push(x.id);
     }
   }
   // 错题本：补充节点 + 每题落到节点
@@ -117,7 +129,8 @@ function buildGraph(bank) {
     (OV.extraNodes?.[who] || []).forEach(x => {
       const s = syl.get(x.category) || {};
       nodes.set(x.id, mk({ id: x.id, title: x.title || s.title, unit: x.unit, source: '本学期数学错题本 · 学习路线', idea: s.coreInsight || '', recall: s.check || '', tip: '', model: { type: 'relation', states: [{ label: '步骤', parts: s.sequence || [] }] }, questions: [] }, { category: x.category, key: keys[x.id] || '' }));
-      if (x.unit > 0 && branches[x.unit - 1]) branches[x.unit - 1].leaves.push(x.id);
+      const b = x.unit > 0 ? (branches.find(br => br.unit === x.unit) || branches[x.unit - 1]) : null;
+      if (b) b.leaves.push(x.id);
     });
     const xb = OV.extraBranch?.[who];
     const extras0 = (OV.extraNodes?.[who] || []).filter(x => x.unit === 0).map(x => x.id);
@@ -130,8 +143,7 @@ function buildGraph(bank) {
     }
     for (const n of nodes.values()) if (n.bankItems.length) { const cat = n.bankItems[0].category; const s = syl.get(cat); n.bankInsight = s?.coreInsight || ''; n.breakpoints = topBreakpoints(n.bankItems); }
   }
-  // 背默 / 单词分支（来自正式站的读写背清单）
-  // 期中手册的单词补充：已有词加"易错"提醒，补上手册列出的词组，陷阱题按单元挂到对应的单词卡
+  // 背默 / 单词分支
   const HW = (HB && HB.words) || {};
   const list = [
     ...((mem[who] || {})[subject] || []).map(it => HW.notes && HW.notes[it.text] ? { ...it, note: [it.note, HW.notes[it.text]].filter(Boolean).join('；') } : it),
@@ -148,16 +160,20 @@ function buildGraph(bank) {
       const title = subject === 'chinese' ? `第${u}单元 词语${recite.length ? ' · 背默 ' + recite.length + ' 篇' : ''}` : `Unit ${u} 单词词组 ${words.length}`;
       const traps = (HW.traps || []).filter(q => Number(q.unit) === Number(u)).map(q => ({ ...q, kind: 'atlas', from: 'handbook' }));
       const hbItems = items.some(i => i.handbook || i.note);
-      nodes.set(id, { id, title, unit: u, source: [subject === 'chinese' ? '课内词语表 · 教辅背默清单' : '课本 Words to use · 教辅词表', hbItems || traps.length ? hbName : ''].filter(Boolean).join('；'), idea: subject === 'chinese' ? (recite.length ? '看拼音写词语，默写段落抓住易错字。' : '看拼音写词语，字形、字音一起过。') : '中文意思 → 拼出英文；词组整个记。', recall: subject === 'chinese' ? '哪几个字最容易写错？' : '哪些词是整个词组一起用的？', tip: '', tips: [], chain: { passage: '', rows: recite.slice(0, 4).map(r => ({ label: r.title || r.lesson, parts: [r.examHint || '按原文默写'] })) }, questions: [], traps, memoryItems: items, mistakes: notes[id]?.count || 0, key: '', note: notes[id] || null, memory: true });
+      nodes.set(id, { id, title, unit: u, source: [subject === 'chinese' ? '课内词语表 · 教辅背默清单' : '课本 Words to use · 教辅词表', hbItems || traps.length ? hbName : ''].filter(Boolean).join('；'), idea: subject === 'chinese' ? (recite.length ? '看拼音写词语，默写段落抓住易错字。' : '看拼音写词语，字形、字音一起过。') : '中文意思 → 拼出英文；词组整个记。', recall: subject === 'chinese' ? '哪几个字最容易写错？' : '哪些词是整个词组一起用的？', tip: '', tips: [], chain: { passage: '', rows: recite.slice(0, 4).map(r => ({ label: r.title || r.lesson, parts: [r.examHint || '按原文默写'] })) }, questions: [], traps, memoryItems: items, mistakes: notes[id]?.count || 0, key: '', note: notes[id] || null, memory: true, noteLine: ES.noteLines?.[id] || '' });
       leaves.push(id);
     }
     branches.push({ id: 'um', unit: 0, label: subject === 'chinese' ? '词语与背默' : '单词与词组', desc: subject === 'chinese' ? '看拼音写词语 · 必背默写' : '按单元过词', chain: subject === 'chinese' ? '拼音 → 字形 → 整段默写' : '中文 → 拼写 → 句子里用', leaves: [...hbUnit0.splice(0), ...leaves] });
   }
-  // 手册里不属于某个单元的卡（如英语读音）没有单词分支可挂时，单独成一条；"学到再看"分支放在最后
-  if (hbUnit0.length) branches.push({ id: 'hb0', unit: 0, label: '期中手册补充', desc: '', chain: '易错 → 做题', leaves: hbUnit0.splice(0) });
+  if (hbUnit0.length) branches.push({ id: 'hb0', unit: 0, label: '重点知识补充', desc: '', chain: '易错 → 做题', leaves: hbUnit0.splice(0) });
   for (const b of hbBranches) if (b.leaves.length) branches.push(b);
-  for (const n of nodes.values()) { if (n.note && !n.mistakes) n.mistakes = n.note.count || 0; if (!n.memo && ES.memos?.[n.id]) n.memo = ES.memos[n.id]; }
-  return { center: { label: SUBJECTS[subject], sub: CHILD[who].grade }, branches, nodes, scope: maxUnit === Infinity ? null : { maxUnit, hiddenUnits } };
+  for (const n of nodes.values()) {
+    if (n.note && !n.mistakes) n.mistakes = n.note.count || 0;
+    if (!n.memo && ES.memos?.[n.id]) n.memo = ES.memos[n.id];
+    if (!n.noteLine && ES.noteLines?.[n.id]) n.noteLine = ES.noteLines[n.id];
+  }
+  const activeBranches = branches.filter(b => b.leaves.length > 0);
+  return { center: { label: SUBJECTS[subject], sub: CHILD[who].grade }, branches: activeBranches, nodes, scope: isFinalOpen ? null : { maxUnit, hiddenUnits } };
 }
 function topBreakpoints(items) {
   const c = new Map();
@@ -180,7 +196,6 @@ function memoryQuestions(n, count) {
     const ws = shuffle(items.filter(i => i.text && i.meaning));
     for (const w of ws.slice(0, count)) out.push({ kind: 'word', prompt: `写出英文：${w.meaning}`, answer: w.text, aliases: w.accepted || [], why: `${w.text} — ${w.meaning}${w.lesson ? ' · ' + w.lesson : ''}${w.note ? '。' + w.note : ''}`, lang: 'en' });
   }
-  // 期中手册的陷阱题（复数、词形、易错字音字形）：每轮约四成，至少 1 道
   const traps = shuffle(n.traps || []), nt = Math.min(traps.length, Math.max(1, Math.round(count * 0.4)));
   return shuffle([...shuffle(out).slice(0, count - nt), ...traps.slice(0, nt)]);
 }
@@ -231,7 +246,6 @@ function judge(q, raw) {
   const g = normText(raw).replace(/\s/g, ''); if (!g) return false;
   const list = [q.answer, ...(q.aliases || []), ...(q.answers || [])].filter(x => x != null && x !== '').map(a => normText(a).replace(/\s/g, ''));
   if (list.includes(g)) return true;
-  // 逗号序列：逐项比较数字
   const gp = g.split(','), ok = list.some(a => { const ap = a.split(','); return ap.length === gp.length && ap.every((x, i) => x === gp[i] || numEqual(normNumStr(gp[i]), normNumStr(x))); });
   return ok;
 }
@@ -239,7 +253,6 @@ function judge(q, raw) {
 /* ---------- 画脑图 ---------- */
 function measure(text, size) { let w = 0; for (const ch of String(text)) w += /[一-鿿，。！？；：、“”（）《》—…]/.test(ch) ? size : /[A-Z]/.test(ch) ? size * .68 : /[a-z0-9]/.test(ch) ? size * .56 : size * .45; return w; }
 function wrapText(text, size, maxW, maxLines = 2) {
-  // 中文逐字折行；英文按整词折行（空格处），词太长再逐字
   const tokens = String(text).match(/[A-Za-z0-9'’.,-]+\s*|[^A-Za-z0-9]/g) || [];
   const lines = []; let cur = '';
   for (const tk of tokens) {
@@ -254,7 +267,6 @@ function wrapText(text, size, maxW, maxLines = 2) {
 }
 function layout(g, W) {
   const wide = W >= 760;
-  // 分支框按文字量定宽：标题 13px、主线 10px；放不下的主线折成两行
   const bMax = wide ? 168 : 124;
   const bdim = new Map();
   for (const b of g.branches) {
@@ -264,7 +276,7 @@ function layout(g, W) {
     bdim.set(b.id, { labelLines, bw, chainLines, h: 8 + labelLines.length * 17 + chainLines.length * 13 + 8 });
   }
   const branchCol = Math.max(...[...bdim.values()].map(d => d.bw));
-  const S = wide ? { leafFont: 14, leafW: Math.min(250, (W - 112) / 2 - branchCol - 52), branchW: branchCol, centerW: 112, gapX: 26, leafH: 42, leafGap: 10, groupGap: 24 } : { leafFont: 12.5, leafW: W - 44 - 12 - branchCol - 12, branchW: branchCol, centerW: 44, gapX: 12, leafH: 40, leafGap: 8, groupGap: 20 };
+  const S = wide ? { leafFont: 14, leafW: Math.min(254, (W - 112) / 2 - branchCol - 52), branchW: branchCol, centerW: 112, gapX: 26, leafH: 42, leafGap: 10, groupGap: 24 } : { leafFont: 12.5, leafW: W - 44 - 12 - branchCol - 12, branchW: branchCol, centerW: 44, gapX: 12, leafH: 40, leafGap: 8, groupGap: 20 };
   const nodes = [], links = [];
   const sides = wide ? splitSides(g.branches) : [g.branches];
   let maxH = 0;
@@ -297,8 +309,13 @@ function layout(g, W) {
   for (const b of nodes.filter(n => n.kind === 'branch')) {
     const sign = b.side === 'L' ? -1 : 1;
     const bx = sign > 0 ? b.x : b.x + b.w, bxFar = sign > 0 ? b.x + b.w : b.x;
-    links.push({ x1: cx, y1: cy, x2: bx, y2: b.y + b.h / 2, kind: 'trunk' });
-    for (const lid of b.b.leaves) { const l = nodes.find(n => n.kind === 'leaf' && n.id === lid); const lx = sign > 0 ? l.x : l.x + l.w; links.push({ x1: bxFar, y1: b.y + b.h / 2, x2: lx, y2: l.y + l.h / 2, kind: 'twig' }); }
+    const bFocused = focusId && b.b.leaves.includes(focusId);
+    links.push({ x1: cx, y1: cy, x2: bx, y2: b.y + b.h / 2, kind: bFocused ? 'trunk is-focus-link' : 'trunk' });
+    for (const lid of b.b.leaves) {
+      const l = nodes.find(n => n.kind === 'leaf' && n.id === lid);
+      const lx = sign > 0 ? l.x : l.x + l.w;
+      links.push({ x1: bxFar, y1: b.y + b.h / 2, x2: lx, y2: l.y + l.h / 2, kind: lid === focusId ? 'twig is-focus-link' : 'twig' });
+    }
   }
   return { W, H, cx, cy, S, nodes, links, wide };
 }
@@ -310,7 +327,6 @@ function renderMap() {
   const path = k => `M${k.x1},${k.y1} C${(k.x1 + k.x2) / 2},${k.y1} ${(k.x1 + k.x2) / 2},${k.y2} ${k.x2},${k.y2}`;
   let s = `<svg class="mind" viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}" role="img" aria-label="${esc(SUBJECTS[subject])}知识脑图">`;
   s += `<g class="links">${L.links.map(k => `<path class="${k.kind}" d="${path(k)}"/>`).join('')}</g>`;
-  // 中心
   const cw = L.S.centerW, ch = L.wide ? 64 : 92;
   s += `<g class="center" transform="translate(${L.cx - cw / 2},${L.cy - ch / 2})"><rect width="${cw}" height="${ch}" rx="${L.wide ? 16 : 14}"/>`;
   if (L.wide) s += `<text x="${cw / 2}" y="30" text-anchor="middle" class="c-main">${esc(graph.center.label)}</text><text x="${cw / 2}" y="50" text-anchor="middle" class="c-sub">${esc(graph.center.sub)}</text>`;
@@ -319,21 +335,35 @@ function renderMap() {
   for (const nd of L.nodes) {
     if (nd.kind === 'branch') {
       const b = nd.b, hot = b.leaves.some(id => graph.nodes.get(id).mistakes);
-      s += `<g class="branch${hot ? ' hot' : ''}${b.optional ? ' opt' : ''}" transform="translate(${nd.x},${nd.y})"><rect width="${nd.w}" height="${nd.h}" rx="12"/><text x="10" y="20" class="b-main">${nd.d.labelLines.map((ln, i) => `<tspan x="10" dy="${i ? 17 : 0}">${esc(ln)}</tspan>`).join('')}</text><text x="10" y="${20 + nd.d.labelLines.length * 17 - 1}" class="b-chain">${nd.d.chainLines.map((ln, i) => `<tspan x="10" dy="${i ? 13 : 0}">${esc(ln)}</tspan>`).join('')}</text></g>`;
+      const bFocus = focusId && b.leaves.includes(focusId);
+      s += `<g class="branch${hot ? ' hot' : ''}${b.optional ? ' opt' : ''}${bFocus ? ' is-focus-branch' : ''}" transform="translate(${nd.x},${nd.y})"><rect width="${nd.w}" height="${nd.h}" rx="12"/><text x="10" y="20" class="b-main">${nd.d.labelLines.map((ln, i) => `<tspan x="10" dy="${i ? 17 : 0}">${esc(ln)}</tspan>`).join('')}</text><text x="10" y="${20 + nd.d.labelLines.length * 17 - 1}" class="b-chain">${nd.d.chainLines.map((ln, i) => `<tspan x="10" dy="${i ? 13 : 0}">${esc(ln)}</tspan>`).join('')}</text></g>`;
     } else {
-      const n = nd.n, st = nodeStatus(n.id);
-      s += `<g class="leaf st-${st}${n.mistakes ? ' has-mist' : ''}${n.optional ? ' opt' : ''}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.title)}${n.mistakes ? '，错题 ' + n.mistakes : ''}" transform="translate(${nd.x},${nd.y})"><rect class="leaf-bg" width="${nd.w}" height="${nd.h}" rx="11"/>`;
+      const n = nd.n, st = nodeStatus(n.id), isF = n.id === focusId;
+      s += `<g class="leaf st-${st}${n.mistakes ? ' has-mist' : ''}${n.optional ? ' opt' : ''}${isF ? ' is-focus' : ''}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.title)}${n.mistakes ? '，错题 ' + n.mistakes : ''}" transform="translate(${nd.x},${nd.y})"><rect class="leaf-bg" width="${nd.w}" height="${nd.h}" rx="11"/>`;
       s += `<circle class="dot" cx="16" cy="${nd.h / 2}" r="5"/>${st === 'pass' ? `<path class="dot-check" d="m13 ${nd.h / 2} 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`;
       let tx = 30;
       if (n.key || n.essential) { s += `<path class="star" transform="translate(${tx - 2},${nd.h / 2 - 7}) scale(.58)" d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8Z"/>`; tx += 17; }
       const lh = L.S.leafFont + 3, y0 = nd.h / 2 - ((nd.lines.length - 1) * lh) / 2;
       s += `<text x="${tx}" y="${y0}" class="l-title" dominant-baseline="central">${nd.lines.map((ln, i) => `<tspan x="${tx}" dy="${i ? lh : 0}">${esc(ln)}</tspan>`).join('')}</text>`;
-      if (n.mistakes) { const label = `错${n.mistakes}`, bw = measure(label, 11) + 12; const bx = L.wide ? nd.w - bw - 8 : nd.w - bw - 6, by = L.wide ? nd.h / 2 - 10 : -9; s += `<g class="mist" transform="translate(${bx},${by})"><rect width="${bw}" height="20" rx="10"/><text x="${bw / 2}" y="10" text-anchor="middle" dominant-baseline="central">${esc(label)}</text></g>`; }
+      if (isF) {
+        const pLabel = '当前讲这题', pw = 70;
+        s += `<g class="focus-tag" transform="translate(${nd.w - pw - 6},-11)"><rect width="${pw}" height="20" rx="10"/><text x="${pw / 2}" y="10" text-anchor="middle" dominant-baseline="central">${pLabel}</text></g>`;
+      } else if (n.mistakes) {
+        const label = `错${n.mistakes}`, bw = measure(label, 11) + 12; const bx = L.wide ? nd.w - bw - 8 : nd.w - bw - 6, by = L.wide ? nd.h / 2 - 10 : -9;
+        s += `<g class="mist" transform="translate(${bx},${by})"><rect width="${bw}" height="20" rx="10"/><text x="${bw / 2}" y="10" text-anchor="middle" dominant-baseline="central">${esc(label)}</text></g>`;
+      }
       s += `</g>`;
     }
   }
   s += `</svg>`;
   host.innerHTML = s;
+  if (focusId && !focusScrolled) {
+    const targetEl = host.querySelector('.leaf.is-focus');
+    if (targetEl) {
+      focusScrolled = true;
+      setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    }
+  }
 }
 
 /* ---------- 画面 ---------- */
@@ -348,26 +378,43 @@ function statText() {
   const ids = coreIds(), passed = ids.filter(id => nodeStatus(id) === 'pass').length, again = ids.filter(id => nodeStatus(id) === 'again').length, opt = optCount();
   return `${ids.length} 张卡，每张约 3 分钟，全部看完约 ${ids.length * 3} 分钟 · 过关 ${passed} · 再看 ${again} · 未做 ${ids.length - passed - again}${opt ? ` · 另有 ${opt} 张学到再看` : ''}`;
 }
+function focusBannerHtml() {
+  if (!focusId || !graph.nodes.has(focusId)) return '';
+  const n = graph.nodes.get(focusId);
+  const br = graph.branches.find(b => b.leaves.includes(focusId));
+  const noteTxt = n.noteLine || n.memo || n.idea;
+  return `<section class="focus-banner">
+    <div class="fb-main">
+      <span class="fb-pill">脑图定位</span>
+      <b>${esc(SUBJECTS[subject])} → ${esc(br ? br.label : '本单元')} → ${esc(n.title)}</b>
+      ${noteTxt ? `<p class="fb-note"><span>本子记这句：</span>${esc(noteTxt)}</p>` : ''}
+    </div>
+    <div class="fb-btns">
+      <button class="primary" data-act="open" data-node="${esc(n.id)}">点开看卡片并练 5 题</button>
+      ${fromSprint ? `<a class="ghost" href="../final-sprint/index.html?who=${encodeURIComponent(who)}">← 回期末周末复习</a>` : `<button class="ghost" data-act="clear-focus">查看全图</button>`}
+    </div>
+  </section>`;
+}
 function home() {
   document.body.dataset.screen = 'map'; document.body.dataset.who = who;
   const total = coreIds().length;
   const mist = [...graph.nodes.values()].reduce((a, n) => a + n.mistakes, 0);
   const rem = OV.reminders?.[who]?.[subject] || [];
   const hbOn = [...graph.nodes.values()].some(n => n.handbook || n.traps?.length), opt = optCount();
-  $('#app').innerHTML = `<header class="topbar"><a class="icon-btn" href="../../../index.html" aria-label="回学习门户">${icons.back}</a><div class="crumb"><b>${esc(CHILD[who].label)} · ${esc(SUBJECTS[subject])}脑图</b><small>${graph.scope ? `考试范围到 ${subject === 'english' ? 'Unit' : '第'} ${graph.scope.maxUnit}${subject === 'english' ? '' : ' 单元'} · ` : '考前复习 · '}${esc(CHILD[who].grade)} · ${total} 节点${mist ? ' · 错题 ' + mist : ''}</small></div>${TEST ? '<span class="test-chip">测试，不计入</span>' : ''}<button class="me-chip" data-act="switch" title="换一个人"><i>${CHILD[who].initial}</i><span class="t">${esc(CHILD[who].en)}</span></button></header>
+  $('#app').innerHTML = `<header class="topbar"><a class="icon-btn" href="${fromSprint ? `../final-sprint/index.html?who=${encodeURIComponent(who)}` : '../../../index.html'}" aria-label="返回">${icons.back}</a><div class="crumb"><b>${esc(CHILD[who].label)} · ${esc(SUBJECTS[subject])}全册考前脑图</b><small>${graph.scope ? `考试范围到 ${subject === 'english' ? 'Unit' : '第'} ${graph.scope.maxUnit}${subject === 'english' ? '' : ' 单元'} · ` : '期末全册开放 · '}${esc(CHILD[who].grade)} · ${total} 节点${mist ? ' · 错题 ' + mist : ''}</small></div>${TEST ? '<span class="test-chip">测试，不计入</span>' : ''}<button class="me-chip" data-act="switch" title="换一个人"><i>${CHILD[who].initial}</i><span class="t">${esc(CHILD[who].en)}</span></button></header>
   <nav class="tabs" aria-label="科目">${Object.entries(SUBJECTS).map(([k, v]) => `<button class="tab${k === subject ? ' on' : ''}" data-act="subject" data-subject="${k}" aria-pressed="${k === subject}">${v}</button>`).join('')}</nav>
+  ${focusBannerHtml()}
   <section class="bar"><button class="primary" data-act="path">${icons.book}按顺序学 · ${(() => { const ps = pathState(); return ps.i >= ps.order.length ? '已看完，再来一遍' : `第 ${ps.i + 1} / ${ps.order.length} 张`; })()}</button><button class="ghost" data-act="quick">${icons.bolt}快速过一遍 · 10 题</button><button class="ghost no-print" data-act="print">${icons.print}打印</button></section>
   <p class="stat num">${statText()}</p>
   <section id="map" class="map-host" aria-live="polite"></section>
-  <section class="legend"><span><i class="lg-star">${icons.star}</i>必考必会</span><span><i class="lg-mist">错N</i>错题重点（这学期错过的题数）</span><span><i class="lg-dot new"></i>未做</span><span><i class="lg-dot again"></i>再看</span><span><i class="lg-dot pass"></i>过关</span>${opt ? '<span><i class="lg-opt"></i>学到再看（不排进按顺序学）</span>' : ''}</section>
+  <section class="legend"><span><i class="lg-star">${icons.star}</i>必考必会</span><span><i class="lg-mist">错N</i>错题重点（这学期错过的题数）</span><span><i class="lg-dot new"></i>未做</span><span><i class="lg-dot again"></i>再看</span><span><i class="lg-dot pass"></i>过关</span>${opt ? '<span><i class="lg-opt"></i>学到再看</span>' : ''}</section>
   ${rem.length ? `<section class="reminders"><h2>考场三件事</h2><ol>${rem.map(r => `<li>${esc(r)}</li>`).join('')}</ol></section>` : ''}
-  <section class="src"><p>${graph.scope ? `<b>考试范围只到 ${subject === 'english' ? 'Unit ' + graph.scope.maxUnit : '第 ' + graph.scope.maxUnit + ' 单元'}</b>（${esc((OV.examScopeNote && typeof OV.examScopeNote === 'object' ? OV.examScopeNote[subject] : OV.examScopeNote) || '家长告知')}）${graph.scope.hiddenUnits ? `，之后 ${graph.scope.hiddenUnits} 个单元的节点和单词已收起` : ''}。</p><p>` : ''}知识节点来自正式站《知识连起来》的同步内容；${subject === 'math' ? '错题数按这学期数学错题本逐题归类统计' : (mist ? '错题重点来自 10 月订正记录' : '语文、英语还没有结构化错题记录，有记录后会自动标出')}。${hbOn ? `沪学习 5上期中复习知识手册和知识梳理里的考点、易错点已经提炼并进相关卡片（卡片底部出处写着"${esc(hbLabel())}"），新补的卡同样标 ★；题目都是重新出的。` : ''}${opt ? `最后一条分支是手册里提前讲的内容，学校还没定考不考，学到再看，不排进按顺序学。` : ''}点任一节点：先看关系，再做 5 题。${storageOK ? '' : '这台设备不能保存记录，本次结果只在当前页面有效。'}</p></section>`;
+  <section class="src"><p>全册知识节点与期末核心考点已完整汇总；点任一节点可先看一句话关系与<b>短而直接的笔记记法</b>，再当场做 5 题检验。${hbOn ? `复习手册易错点与补充卡已全部并入（标 ★）。` : ''}${storageOK ? '' : '这台设备不能保存记录，本次结果只在当前页面有效。'}</p></section>`;
   renderMap();
 }
 
 /* ---------- 节点面板 ---------- */
 const isLatin = str => !/[\u4e00-\u9fff]/.test(str) && /[A-Za-z]/.test(str);
-// \u8bfb\u97f3\u9898\u3001\u8bfb\u97f3\u4f8b\u5b50\uff1a\u6570\u636e\u91cc\u7528\u5927\u5199\u5b57\u6bcd\u6807"\u753b\u7ebf\u90e8\u5206"\uff0c\u663e\u793a\u6210\u5c0f\u5199\u52a0\u4e0b\u5212\u7ebf\uff08PHone \u2192 phone\uff0cph \u753b\u7ebf\uff09
 const capsHtml = s => esc(s).replace(/[A-Z]+/g, m => `<u>${m.toLowerCase()}</u>`);
 function exampleHtml(row) {
   const parts = row.parts || [];
@@ -376,7 +423,6 @@ function exampleHtml(row) {
     const keyIdx = parts.length >= 3 ? 1 : (parts.length === 2 ? 1 : 0);
     const fmt = row.mark === 'caps' ? capsHtml : esc;
     const spans = parts.map((p, i) => `<span class="${i === keyIdx ? 'key' : ''}">${fmt(p)}</span>`);
-    // 对话例子：以"—"开头的一句另起一行，一问一答看得清
     const lines = [];
     spans.forEach((sp, i) => { if (!lines.length || (row.dialog && /^—/.test(parts[i]))) lines.push([sp]); else lines[lines.length - 1].push(sp); });
     return `<div class="ex sent${row.mark === 'caps' ? ' caps' : ''}${row.dialog ? ' dialog' : ''}"><small>${esc(row.label)}</small>${lines.map(l => `<p class="en">${l.join(' ')}</p>`).join('')}${row.why ? `<p class="zh">${esc(row.why)}</p>` : ''}</div>`;
@@ -386,6 +432,7 @@ function exampleHtml(row) {
 }
 function cardHtml(n, opts = {}) {
   const r = state.nodes[n.id];
+  const br = graph.branches.find(b => b.leaves.includes(n.id));
   const examples = n.chain.rows.length ? `<section class="blk"><h3>例子</h3>${n.chain.passage ? `<p class="passage">${esc(n.chain.passage)}</p>` : ''}${n.quote ? `<p class="quote">课本原句：${esc(n.quote)}</p>` : ''}<div class="exs">${n.chain.rows.map(exampleHtml).join('')}</div></section>` : (n.quote ? `<section class="blk"><h3>例子</h3><p class="quote">课本原句：${esc(n.quote)}</p></section>` : '');
   let mist = '';
   if (n.bankItems?.length) mist = `<section class="mist-box"><h3><span class="pill">错 ${n.mistakes}</span>这学期在这里错过 ${n.mistakes} 题</h3>${n.bankInsight ? `<p class="insight">${esc(n.bankInsight)}</p>` : ''}${n.breakpoints?.length ? `<ul>${n.breakpoints.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</section>`;
@@ -395,13 +442,14 @@ function cardHtml(n, opts = {}) {
   const watch = [n.tip ? `<li><b>易错</b>${esc(n.tip)}</li>` : '', ...(n.tips || []).map(t => `<li><b>易错</b>${esc(t)}</li>`), ...memNotes.map(i => `<li><b>易错</b><span><i class="w">${esc(i.text)}</i>${esc(i.note)}</span></li>`), n.recall ? `<li><b>想一想</b>${esc(n.recall)}</li>` : ''].filter(Boolean).join('');
   const hist = r?.asked ? `<p class="tiny">做过 ${r.asked} 题，对 ${r.right}，错 ${r.wrong}；最近 ${r.lastAt ? r.lastAt.slice(0, 10) : ''}${r.lastClean ? ' 全对' : ' 有错'}</p>` : '';
   const qcount = n.memory ? 5 : n.bankItems.length ? Math.min(3, n.questions.length) + Math.min(2, n.bankItems.length) : Math.min(5, n.questions.length);
-  const head = opts.path ? `<small>按顺序学 · 第 ${opts.path.i + 1} / ${opts.path.total} 张 · 还剩约 ${Math.max(3, (opts.path.total - opts.path.i) * 3)} 分钟</small>` : `<small>${esc(SUBJECTS[subject])}${n.unit ? ' · 第 ' + n.unit + ' 单元' : ''}${n.optional ? ' · <b class="k opt">学到再看</b>' : n.key ? ' · <b class="k">★ ' + esc(n.key) + '</b>' : n.essential ? ' · <b class="k">★ 必考必会</b>' : ''}</small>`;
+  const head = opts.path ? `<small>按顺序学 · 第 ${opts.path.i + 1} / ${opts.path.total} 张 · 还剩约 ${Math.max(3, (opts.path.total - opts.path.i) * 3)} 分钟</small>` : `<small>${esc(SUBJECTS[subject])}${br ? ' · ' + esc(br.label) : (n.unit ? ' · 第 ' + n.unit + ' 单元' : '')}${n.optional ? ' · <b class="k opt">学到再看</b>' : n.key ? ' · <b class="k">★ ' + esc(n.key) + '</b>' : n.essential ? ' · <b class="k">★ 必考必会</b>' : ''}</small>`;
+  const shortNote = n.noteLine || n.memo || '';
   const actions = opts.path
     ? `<div class="sh-actions"><button class="primary" data-act="path-quiz" data-node="${esc(n.id)}">${icons.bolt}记住了，做 2 题</button><button class="ghost" data-act="path-next">跳过这张</button></div>`
     : `<div class="sh-actions"><button class="primary" data-act="quiz" data-node="${esc(n.id)}">${icons.bolt}开始出题 · ${qcount} 题</button></div>`;
   return `<header class="sh-head"><div>${head}<h2>${esc(n.cardTitle || n.title)}</h2></div><button class="icon-btn" data-act="close" aria-label="关闭">${icons.x}</button></header>
   ${opts.path ? `<div class="track"><span class="done" style="flex:${opts.path.i}"></span><span class="cur" style="flex:1"></span><span style="flex:${Math.max(0, opts.path.total - opts.path.i - 1)}"></span></div>` : ''}
-  <section class="blk remember"><h3>记住这一句</h3><p class="idea">${esc(n.idea)}</p>${(n.extraIdea || []).map(x => `<p class="idea extra">${esc(x)}</p>`).join('')}${n.memo ? `<p class="memo"><span>口诀</span>${esc(n.memo)}</p>` : ''}</section>
+  <section class="blk remember"><h3>记住这一句</h3><p class="idea">${esc(n.idea)}</p>${(n.extraIdea || []).map(x => `<p class="idea extra">${esc(x)}</p>`).join('')}${shortNote ? `<p class="note-short"><span>本子记这句</span><b>${esc(shortNote)}</b></p>` : ''}</section>
   ${examples}${memList}${mist}${watch ? `<section class="blk"><h3>注意</h3><ul class="watch">${watch}</ul></section>` : ''}${hist}
   ${actions}<p class="tiny src">${esc(n.source || '')}</p>`;
 }
@@ -409,8 +457,8 @@ function openNode(id, opts = {}) {
   const n = graph.nodes.get(id); if (!n) return;
   sheet(cardHtml(n, opts));
 }
-/* ---------- 按顺序学：一张卡 → 2 题 → 下一张 ---------- */
-function pathOrder() { const out = []; for (const b of graph.branches) for (const id of b.leaves) if (!graph.nodes.get(id)?.optional) out.push(id); return out; } // "学到再看"的卡不排进按顺序学
+/* ---------- 按顺序学 ---------- */
+function pathOrder() { const out = []; for (const b of graph.branches) for (const id of b.leaves) if (!graph.nodes.get(id)?.optional) out.push(id); return out; }
 function pathState() { if (!state.path || !Array.isArray(state.path.order)) state.path = { i: 0, order: pathOrder(), startedAt: today() }; const cur = pathOrder(); if (cur.join() !== state.path.order.join()) { state.path.order = cur; state.path.i = Math.min(state.path.i, cur.length); } return state.path; }
 function pathOpen() {
   const ps = pathState(); const total = ps.order.length;
@@ -421,7 +469,7 @@ function pathNext() { const ps = pathState(); ps.i = Math.min(ps.i + 1, ps.order
 function pathFinish() {
   const ps = pathState(); const again = ps.order.filter(id => nodeStatus(id) === 'again').map(id => graph.nodes.get(id));
   sheet(`<header class="sh-head"><div><small>按顺序学</small><h2>这一科 ${ps.order.length} 张卡全部看完</h2></div><button class="icon-btn" data-act="close" aria-label="关闭">${icons.x}</button></header>
-  ${again.length ? `<section class="again"><h3>做题时有错、考前再看一眼的</h3>${again.map(n => `<button class="again-item" data-act="open" data-node="${esc(n.id)}"><b>${esc(n.cardTitle || n.title)}</b><span>${esc(n.idea)}</span></button>`).join('')}</section>` : '<p class="idea">做题全对。明天再「快速过一遍」10 题，换组题检验。</p>'}
+  ${again.length ? `<section class="again"><h3>做题时有错、考前再看一眼的</h3>${again.map(n => `<button class="again-item" data-act="open" data-node="${esc(n.id)}"><b>${esc(n.cardTitle || n.title)}</b><span>${esc(n.noteLine || n.idea)}</span></button>`).join('')}</section>` : '<p class="idea">做题全对。明天再「快速过一遍」10 题，换组题检验。</p>'}
   <div class="sh-actions"><button class="primary" data-act="close">回到脑图</button><button class="ghost" data-act="path-restart">从头再学一遍</button></div>`);
 }
 function memorySummary(n) {
@@ -435,7 +483,6 @@ function sheet(html) { const el = $('#sheet'); el.innerHTML = `<div class="sh-pa
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; document.body.classList.remove('sheet-open'); quiz = null; }
 
 /* ---------- 答题 ---------- */
-// 知识题的选择项每次打乱顺序，免得孩子摸出"总选 A"；错题本原题保持原样（选项里可能有"以上都对"之类）
 function prepQ(q) {
   if (q.type !== 'choice' || q.kind === 'bank' || !Array.isArray(q.options) || q.options.length < 2) return q;
   const order = shuffle(q.options.map((_, i) => i));
@@ -474,13 +521,14 @@ function showQ() {
 function answerQ(raw, selfOk) {
   const q = quiz.qs[quiz.i];
   const ok = q.type === 'open' ? !!selfOk : judge(q, raw);
-  quiz.results[quiz.i] = { ok, answer: String((q.type === 'choice' ? (q.options || [])[Number(raw)] : raw) ?? '').slice(0, 80), self: q.type === 'open' }; // 选择题记下选的文字，方便归档时看懂
+  quiz.results[quiz.i] = { ok, answer: String((q.type === 'choice' ? (q.options || [])[Number(raw)] : raw) ?? '').slice(0, 80), self: q.type === 'open' };
   const r = rec(q.node); r.asked++; if (ok) r.right++; else r.wrong++; r.lastAt = new Date().toISOString();
   if (q.kind === 'bank') { r.usedBank = [...new Set([...(r.usedBank || []), q.id])].slice(-40); }
   save();
   const n = graph.nodes.get(q.node);
   const ansText = q.type === 'choice' ? (q.options || [])[q.answer] : (q.answer ?? (q.answers || [])[0]);
-  $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><p class="verdict">${ok ? icons.check + '对了' : icons.x + '不对'}</p>${!ok ? `<p>参考答案：<b>${q.mark === 'caps' ? capsHtml(ansText) : esc(ansText)}${q.unit ? ' ' + esc(q.unit) : ''}</b></p>` : ''}${q.why ? `<p>${esc(q.why)}</p>` : ''}${!ok && q.hint ? `<p class="hint">关键关系：${esc(q.hint)}</p>` : ''}${!ok && n.idea && q.kind !== 'bank' ? `<p class="hint">关键关系：${esc(n.idea)}</p>` : ''}${q.source ? `<p class="tiny">出处：${esc(q.source)}</p>` : ''}</div><div class="q-actions"><button class="primary" data-act="next">${quiz.i + 1 < quiz.qs.length ? '下一题' : '看结果'}</button></div>`;
+  const noteTxt = n.noteLine || n.memo || '';
+  $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><p class="verdict">${ok ? icons.check + '对了' : icons.x + '不对'}</p>${!ok ? `<p>参考答案：<b>${q.mark === 'caps' ? capsHtml(ansText) : esc(ansText)}${q.unit ? ' ' + esc(q.unit) : ''}</b></p>` : ''}${q.why ? `<p>${esc(q.why)}</p>` : ''}${noteTxt ? `<p class="hint">本子记这句：${esc(noteTxt)}</p>` : (!ok && n.idea ? `<p class="hint">关键关系：${esc(n.idea)}</p>` : '')}${q.source ? `<p class="tiny">出处：${esc(q.source)}</p>` : ''}</div><div class="q-actions"><button class="primary" data-act="next">${quiz.i + 1 < quiz.qs.length ? '下一题' : '看结果'}</button></div>`;
   $('#sheet').querySelectorAll('.option, #ans, [data-act=submit], [data-act=reveal]').forEach(el => { el.disabled = true; });
   const nb = $('#fb .primary'); if (nb) nb.focus();
 }
@@ -499,7 +547,7 @@ function finishQuiz() {
   report(byNode, right);
   const again = [...byNode.entries()].filter(([, e]) => e.no).map(([id]) => graph.nodes.get(id));
   sheet(`<header class="sh-head"><div><small>${esc(quiz.label)}</small><h2>${right} / ${rs.length} 对${right === rs.length ? '，全部过关' : ''}</h2></div><button class="icon-btn" data-act="close" aria-label="关闭">${icons.x}</button></header>
-  ${again.length ? `<section class="again"><h3>还要再看的节点</h3>${again.map(n => `<button class="again-item" data-act="open" data-node="${esc(n.id)}"><b>${esc(n.title)}</b><span>${esc(n.idea)}</span></button>`).join('')}</section>` : '<p class="idea">这一轮没有错。明天换一组题再做一次，才算真的记住。</p>'}
+  ${again.length ? `<section class="again"><h3>还要再看的节点（直接记括号里这句）</h3>${again.map(n => `<button class="again-item" data-act="open" data-node="${esc(n.id)}"><b>${esc(n.title)}</b><span>${esc(n.noteLine || n.idea)}</span></button>`).join('')}</section>` : '<p class="idea">这一轮没有错。明天换一组题再做一次，才算真的记住。</p>'}
   <div class="sh-actions">${quiz.kind === 'path' ? `<button class="primary" data-act="path-next">下一张</button><button class="ghost" data-act="open" data-node="${esc(quiz.nodeId)}">再看这张卡</button>` : `<button class="primary" data-act="close">回到脑图</button>${quiz.kind === 'quick' ? '<button class="ghost" data-act="quick">再来 10 题</button>' : `<button class="ghost" data-act="quiz" data-node="${esc(quiz.nodeId)}">换题再做</button>`}<button class="ghost" data-act="share">发给爸爸</button>`}</div>`);
   quiz = { ...quiz, done: true };
   renderMapSoon();
@@ -512,7 +560,7 @@ function reportText(byNode, right, total) {
 function report(byNode, right) {
   quiz.text = reportText(byNode, right, quiz.qs.length);
   if (!window.V2Records) return;
-  try { window.V2Records.enqueue({ app: 'exam-map', who, subject, mode: TEST ? 'test' : 'formal', roundId: quiz.id, label: quiz.label, total: quiz.qs.length, right, items: quiz.qs.map((q, i) => ({ node: q.node, title: graph.nodes.get(q.node).title, kind: q.kind, id: q.id || '', result: quiz.results[i]?.ok ? 'right' : 'wrong', self: !!quiz.results[i]?.self, answer: quiz.results[i]?.answer || '', prompt: String(q.prompt || '').slice(0, 120), ref: String((q.type === 'choice' ? (q.options || [])[q.answer] : (q.answer ?? (q.answers || [])[0])) ?? '').slice(0, 60) })), text: quiz.text }); } catch (e) { }
+  try { window.V2Records.enqueue({ app: 'exam-map', who, subject, mode: TEST ? 'test' : 'formal', roundId: quiz.id, label: quiz.label, total: quiz.qs.length, right, items: quiz.qs.map((q, i) => ({ node: q.node, title: graph.nodes.get(q.node).title, kind: q.kind, id: q.id || '', result: quiz.results[i]?.ok ? 'right' : 'wrong', self: !!quiz.results[i]?.self, answer: quiz.results[i]?.answer || '', prompt: String(q.prompt || '').slice(0, 120), ref: String((q.type === 'choice' ? (q.options || [])[q.answer] : (q.answer ?? (q.answers || [])[0])) ?? '').slice(0, 60) })), text: quiz.text }); } catch (e) { void e; /* expected fallback */ }
 }
 let rafMap = 0; function renderMapSoon() { cancelAnimationFrame(rafMap); rafMap = requestAnimationFrame(() => { renderMap(); refreshStats(); }); }
 function refreshStats() { const el = $('p.stat'); if (!el || !graph) return; el.textContent = statText(); const pb = $('[data-act=path]'); if (pb) { const ps = pathState(); pb.innerHTML = `${icons.book}按顺序学 · ${ps.i >= ps.order.length ? '已看完，再来一遍' : `第 ${ps.i + 1} / ${ps.order.length} 张`}`; } }
@@ -523,9 +571,10 @@ document.addEventListener('click', async e => {
   const leaf = e.target.closest('.leaf[data-node]'); if (leaf) { openNode(leaf.dataset.node); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const act = btn.dataset.act;
-  if (act === 'who') { who = btn.dataset.who; history.replaceState(null, '', `?who=${who}&subject=${subject}${TEST ? '&test=1' : ''}`); await boot(); return; }
+  if (act === 'who') { who = btn.dataset.who; focusId = ''; history.replaceState(null, '', `?who=${who}&subject=${subject}${TEST ? '&test=1' : ''}`); await boot(); return; }
   if (act === 'switch') { who = null; chooser(); return; }
-  if (act === 'subject') { subject = btn.dataset.subject; history.replaceState(null, '', `?who=${who}&subject=${subject}${TEST ? '&test=1' : ''}`); await boot(); return; }
+  if (act === 'subject') { subject = btn.dataset.subject; focusId = ''; history.replaceState(null, '', `?who=${who}&subject=${subject}${TEST ? '&test=1' : ''}`); await boot(); return; }
+  if (act === 'clear-focus') { focusId = ''; history.replaceState(null, '', `?who=${who}&subject=${subject}${TEST ? '&test=1' : ''}`); home(); return; }
   if (act === 'print') { window.print(); return; }
   if (act === 'quick') { startQuick(); return; }
   if (act === 'path') { pathOpen(); return; }

@@ -1,100 +1,77 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FBF9F5">
-<title>期末周末复习 · 错题与思维整理</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="sprint.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12月27日周日上午 · 原卷精准溯源 + 声文同步手动拖拽期末复习台 v4.1</title>
+  <link rel="stylesheet" href="sprint.css" />
 </head>
 <body data-who="kenton">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="back-link" id="backPortalLink" href="../../../index.html?who=kenton" aria-label="返回学习室">← 学习室</a>
+        <span class="back-link" style="background:transparent;border:0;padding:0 4px">📚 期末真原题复习台</span>
+        <div class="who-switcher" role="group" aria-label="选择学习档案">
+          <button type="button" class="who-btn active" data-who-btn="kenton" aria-pressed="true">哥哥 · 五上</button>
+          <button type="button" class="who-btn" data-who-btn="eddey" aria-pressed="false">弟弟 · 四上</button>
+        </div>
+      </div>
 
-<header class="topbar" id="topbar">
-  <div class="topbar-inner">
-    <div class="brand-group">
-      <a class="back-portal-link" id="backPortalLink" href="../../../index.html?who=kenton" aria-label="返回学习室">← 学习室</a>
-      <div class="brand-copy">
-        <span class="brand-title" id="brandTitle">期末周末复习</span>
-        <span class="brand-sub" id="brandSub">五年级上 · 周六周日四站精修</span>
+      <nav class="subj-pills" id="subjPills" aria-label="语数英学科切换"></nav>
+
+      <div class="top-tools">
+        <button type="button" class="tool-btn is-binder" id="openBinderBtn">📂 按卷抽查单</button>
+        <button type="button" class="tool-btn is-map" id="openMapBtn">🗺️ 全册脑图</button>
+        <button type="button" class="tool-btn" id="resetProgressBtn">↺ 重做本档</button>
       </div>
     </div>
+  </header>
 
-    <nav class="station-nav" id="stationNav" aria-label="周末复习站导航">
-      <button type="button" class="nav-step" data-goto="0" aria-current="step"><span class="step-dot">1</span>周六①</button>
-      <button type="button" class="nav-step" data-goto="1"><span class="step-dot">2</span>周六②</button>
-      <button type="button" class="nav-step" data-goto="2"><span class="step-dot">3</span>周日③</button>
-      <button type="button" class="nav-step" data-goto="3"><span class="step-dot">4</span>周日④</button>
-      <button type="button" class="nav-step" data-goto="4"><span class="step-dot">5</span>混练闯关</button>
-    </nav>
+  <main class="shell">
+    <div id="habitNailMount" class="habit-nail-wrap" aria-label="考场防复发三颗笔尖钉子"></div>
+    <nav class="step-rail" id="stepRail" aria-label="单屏闯关步进条"></nav>
+    <section id="stageMount" aria-live="polite"></section>
+  </main>
 
-    <div class="top-tools">
-      <button type="button" class="dock-toggle" id="drawerToggleBtn" aria-expanded="false" aria-controls="methodDrawer">方法 · 节奏</button>
-      <span class="mode-tag" id="slotBadge">高年级学习轨</span>
-      <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" title="音效开关" aria-label="音效开关">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIconOn" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        </svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIconOff" hidden aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-      </button>
+  <dialog id="binderDialog" class="sp-dialog" closedby="any" aria-labelledby="binderTitle">
+    <div class="dlg-head">
+      <div>
+        <h2 id="binderTitle" style="font-size:19px">📂 按实体试卷/练习册抽查总单（原卷日期 · 题号 · 原卷怎么错）</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="mm-tabs" id="binderWhoTabs"></div>
+        <button type="button" class="tool-btn" id="printBinderBtn">🖨️ 打印抽查单</button>
+        <button type="button" class="tool-btn" id="closeBinderBtn">✕ 关闭</button>
+      </div>
     </div>
-  </div>
-</header>
+    <div class="dlg-body">
+      <div id="binderSummaryBar" class="binder-summary-bar"></div>
+      <div id="binderBody" class="binder-sheets-list"></div>
+    </div>
+  </dialog>
 
-<aside class="corner-drawer" id="methodDrawer" hidden aria-label="周末复习方法与节奏抽屉">
-  <div class="drawer-head">
-    <h2>周末四步高效复习法</h2>
-    <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="关闭">关闭</button>
-  </div>
-  <ol class="drawer-steps">
-    <li><b>先猜 1 分钟：</b>先选出第一直觉，激活大脑记忆，再看判断树记得更牢。</li>
-    <li><b>点亮 3 步树：</b>把零散错题连成“第一眼看哪里 → 怎么算 → 怎么查”的顺序。</li>
-    <li><b>混练加自问：</b>语数英打乱顺序做，答完自问一句“为什么不选旁边错项”。</li>
-    <li><b>合书说一遍：</b>收起解析口述关键一步，每天只练两站约 35 分钟。</li>
-  </ol>
-  <label class="lite-toggle">
-    <input type="checkbox" id="liteModeToggle">
-    <span>校内作业满 60 分钟：切到 8 分钟单站轻量模式</span>
-  </label>
-  <div class="drawer-links">
-    <a class="drawer-link" id="examMapLink" href="../exam-map/index.html?who=kenton&subject=math">打开全册考前脑图（已开放全学期）→</a>
-    <a class="drawer-link" id="mistakesLink" href="../core-clinic/index.html?who=kenton">查看此前英数每日复习课 →</a>
-  </div>
-  <p class="drawer-note">情绪与时长提醒：晚上 22:00 后或孩子明显疲劳时停下来休息 20 分钟，明天精神好再接着看。</p>
-</aside>
+  <dialog id="mmDialog" class="sp-dialog" closedby="any" aria-labelledby="mmTitle">
+    <div class="dlg-head">
+      <h2 id="mmTitle" style="font-size:19px">全册考纲与真题过关脑图</h2>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="mm-tabs" id="mmTabs"></div>
+        <button type="button" class="tool-btn" id="closeMmBtn">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="dlg-body">
+      <div class="mm-svg-box" id="mmSvgBox"></div>
+      <div class="mm-detail" id="mmDetail"></div>
+    </div>
+  </dialog>
 
-<main class="canvas-wrap">
-  <section class="choice-bar" id="choiceBar" aria-label="自选今日先攻站点">
-    <span class="choice-label" id="choicePrompt">今天这两站你先攻哪一个？</span>
-    <div class="choice-btns" id="choiceBtns"></div>
-  </section>
+  <div id="spToast" class="toast" role="status" hidden></div>
 
-  <div class="speed-strip" id="speedStrip" aria-label="考场20秒速解">
-    <span class="speed-badge">考场 20 秒速解</span>
-    <div class="speed-steps" id="speedSteps"></div>
-  </div>
-
-  <section id="stationMount" aria-live="polite">
-    <p class="loading-tip">正在加载周末错题与思维判断树…</p>
-  </section>
-</main>
-
-<audio id="coachAudio" preload="none" playsinline></audio>
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-<noscript>
-  <p style="padding:24px;font-size:19px;">请开启浏览器 JavaScript 以使用互动判断树、画布实验台与真人语音讲解。</p>
-</noscript>
-
-<script src="../../../assets/v2-records.js" defer></script>
-<script src="kenton-data.js" defer></script>
-<script src="eddey-data.js" defer></script>
-<script src="stages.js" defer></script>
-<script src="app.js" defer></script>
+  <script src="../../../assets/v2-records.js" defer></script>
+  <script src="mindmap-data.js" defer></script>
+  <script src="kenton-data.js" defer></script>
+  <script src="eddey-data.js" defer></script>
+  <script src="stages.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
