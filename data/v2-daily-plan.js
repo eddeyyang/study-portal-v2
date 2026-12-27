@@ -16,7 +16,7 @@ window.V2_DAILY_PLAN = {
     { date: "2026-12-12", tag: "闭卷实测①", title: "首套 CCF 官方原卷闭卷测试（检验 68 分达标线）" },
     { date: "2026-12-15", tag: "报名决定日", title: "核对 ≥6 段重做正确率 ≥85% + 真题实测表现，决定是否报考" },
     { date: "2026-12-16", tag: "报名截止", title: "GESP 12 月认证报名截止核对" },
-    { date: "2026-12-27", tag: "真原题复查日", title: "期末真原题复习台 v4.1（原卷四要素定位 + 按卷抽查单 + 原位语音拖拽）" }
+    { date: "2026-12-27", tag: "真原题复查日", title: "期末真原题复习台 v4.1 + 五上英语10单元全自动连报默写台上线" }
   ],
   days: [
     {
@@ -922,6 +922,16 @@ window.V2_DAILY_PLAN = {
             note: "下午编程正课结束后不再额外加练。",
             goal: "错词重默池清空，重点古诗文与单字注释准确默出。",
             href: "apps/v2/chinese-index/index.html?who=kenton&day=2"
+          },
+          {
+            id: "v2-plan-1227-k-engdict",
+            badge: "英语全自动报默",
+            minutes: 15,
+            duration: "约15分钟",
+            text: "《五上英语 · 逐单元全自动连报默写台》：优先冲刺 U6–U10 期末高频单元与全册 16 项真卷易错词，每词保底连报 3 遍纸笔零泄题默写并一键重默错词。",
+            note: "先点「挖半空自补」热身 2 分钟再开连报，晚 20:30 准时停笔。",
+            goal: "本轮真卷高频词拼写与过去式、副词词尾零失误。",
+            href: "apps/v2/english-dictation/index.html?who=kenton&unit=6"
           }
         ],
         gapSlots: []

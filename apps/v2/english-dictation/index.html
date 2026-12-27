@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#FBF9F5">
+<title>五年级上册英语 · 逐单元全自动连报默写台（沪教五四新教材 10单元全量版）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="back-link" id="backPortalLink" href="../../../index.html?who=kenton">← 学习室</a>
+      <span class="brand-mark">5A</span>
+      <h1 class="brand-title">五上英语 · 逐单元全自动报默台</h1>
+      <span class="brand-sub">沪教五四新教材 10单元165词</span>
+      <span class="pass-badge" id="topPassBadge">已通关 0 / 10 单元</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-tool urgent" id="btnQuickFinal">⚡ 期末急用 U6–U10</button>
+      <button type="button" class="btn-tool" id="btnOpenMindmap">🗺️ 全册10单元脑图</button>
+      <button type="button" class="btn-tool" id="btnOpenPapers">📂 真卷易错抽查单</button>
+      <button type="button" class="btn-tool" id="btnOpenPrint">🖨️ A4默写纸打印</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 10-Unit Selector Rail -->
+  <nav class="unit-rail-wrap" aria-label="单元选择">
+    <div class="unit-rail" id="unitRail"></div>
+  </nav>
+
+  <!-- Active Unit Context + Scope Pills + Inline Audio Strip (EVO-HOOK-15) -->
+  <section class="unit-header-card">
+    <div class="unit-title-row">
+      <h2 class="unit-heading" id="unitHeading">Unit 1 · 学校社团 <span class="unit-en-sub">Clubs in our school</span></h2>
+      <div class="short-note-pill" id="unitShortNote">本单元短记：I'm going to join...；take photos 拍照片；easy变easier</div>
+    </div>
+
+    <div class="scope-row" id="scopeRow"></div>
+
+    <div class="inline-audio-strip">
+      <div class="inline-audio-left">
+        <button type="button" class="btn-primary-play" id="btnStartAutoHero">▶ 一键全自动连报（保底报3遍）</button>
+        <button type="button" class="btn-secondary-audio" id="btnSampleFirst" data-audio-test="1">🔊 试听本组首词真音</button>
+      </div>
+      <div class="inline-audio-meta" id="batchEstimateText">本组 14 词 · 报 3 遍 · 预计约 3 分 30 秒自动连报到底</div>
+    </div>
+  </section>
+
+  <!-- 1-Second Glance Settings Card -->
+  <section class="settings-card" aria-label="报默参数设置">
+    <div class="setting-group">
+      <span class="setting-label">老师怎么报（声音模式）</span>
+      <div class="seg-row" id="voiceModeGroup">
+        <button type="button" class="seg-btn" data-voice="zh">只读中文</button>
+        <button type="button" class="seg-btn" data-voice="en">只读英文</button>
+        <button type="button" class="seg-btn" data-voice="en_zh">先英后中</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">每词连报遍数（保底 3 遍起）</span>
+      <div class="seg-row" id="repeatGroup">
+        <button type="button" class="seg-btn" data-rep="3">报 3 遍</button>
+        <button type="button" class="seg-btn" data-rep="4">报 4 遍</button>
+        <button type="button" class="seg-btn" data-rep="5">报 5 遍</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">默写方式</span>
+      <div class="seg-row" id="writeModeGroup">
+        <button type="button" class="seg-btn" data-wmode="paper">纸笔默写本</button>
+        <button type="button" class="seg-btn" data-wmode="type">屏幕敲字母</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">收笔留白与单次时长提醒</span>
+      <div class="stepper-row">
+        <button type="button" class="step-btn" id="btnPauseMinus" aria-label="缩短留白">−</button>
+        <span class="step-val" id="pauseValLabel">标准 8秒+</span>
+        <button type="button" class="step-btn" id="btnPausePlus" aria-label="延长留白">+</button>
+        <button type="button" class="seg-btn" id="btnCapCycle" style="white-space:nowrap; padding:6px 12px;">15分钟提醒</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Stage Tabs -->
+  <div class="stage-tabs" role="tablist">
+    <button type="button" class="stage-tab active" id="tabStep1" data-step="preview">① 默前速览与挖半空预热</button>
+    <button type="button" class="stage-tab" id="tabStep2" data-step="dictate">② 零泄题全自动连报默写</button>
+    <button type="button" class="stage-tab" id="tabStep3" data-step="grade">③ 一屏大字对答案与重默</button>
+  </div>
+
+  <!-- STEP 1: Preview & Half-Mask Warmup -->
+  <section id="panelPreview">
+    <div class="preview-toolbar">
+      <span class="preview-hint" id="previewCountHint">点任意词卡即听真人发音；默前可切「挖半空自补」先遮中间易错字母热身。</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-tool" id="btnToggleMask">🧩 切换挖半空自补</button>
+        <button type="button" class="btn-tool" id="btnStartFromPreview" style="background:var(--brand); color:#fff; border-color:var(--brand);">▶ 开始本组全自动连报</button>
+      </div>
+    </div>
+    <div class="word-grid" id="previewGrid"></div>
+  </section>
+
+  <!-- STEP 2: Hands-Free Auto-Advance Dictation Stage -->
+  <section id="panelDictate" hidden>
+    <div class="dictation-stage">
+      <div class="dict-top-bar">
+        <span class="dict-progress-pill" id="dictWordCounter">第 1 / 14 词</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="wc-btn" id="btnToggleClue">💡 显示词性字数提示</button>
+          <span class="dict-timer-pill" id="dictSessionTimer">已默 00:00 · 15分钟温和提醒</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="dictProgressBar" style="width: 7%;"></div>
+      </div>
+
+      <div class="repeat-pills" id="repeatPillsRow"></div>
+
+      <div class="dict-center-box">
+        <p class="dict-status-main" id="dictMainStatus">准备开始全自动连报</p>
+        <p class="dict-prompt-clue" id="dictPromptClue">点击下方「开始连报」，全程自动报足 3 遍并跳下一词，中途不用点屏幕</p>
+        <p class="dict-sub-clue" id="dictSubClue">纸笔模式下屏幕零英文泄题，安心低头在默写本上书写</p>
+
+        <div id="typingArea" class="typing-box-wrap" hidden>
+          <input type="text" id="typingInput" class="typing-input" placeholder="在此敲入英文单词或词组..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <div class="countdown-bar-wrap" aria-hidden="true">
+          <div class="countdown-bar-fill" id="countdownBarFill"></div>
+        </div>
+      </div>
+
+      <div class="dict-controls">
+        <button type="button" class="btn-ctrl primary" id="btnPauseResume">▶ 开始全自动连报</button>
+        <button type="button" class="btn-ctrl" id="btnReplayCurrent">🔊 本词重听</button>
+        <button type="button" class="btn-ctrl" id="btnPrevWord">⏮ 上一词</button>
+        <button type="button" class="btn-ctrl" id="btnNextWord">写完跳下一词 ⏭</button>
+        <button type="button" class="btn-ctrl finish" id="btnFinishEarly">✓ 提前交卷对答案</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: Single-Screen Big-Font Grading & 1-Click Mistake Re-Dictation -->
+  <section id="panelGrade" hidden>
+    <div class="grade-banner">
+      <div>
+        <h3 class="grade-title" id="gradeSummaryTitle">本组默写完成 · 请对照默写本点选写错的词</h3>
+        <p class="grade-sub" id="gradeSummarySub">默认全部标绿「写对」；点一下写错或漏写的词卡即标红收入错词本，可一键只重默错词。</p>
+      </div>
+      <div class="grade-actions">
+        <button type="button" class="btn-primary-play" id="btnRedictateWrong">🔥 只重默本轮错词（保底3遍）</button>
+        <button type="button" class="btn-ctrl finish" id="btnStampUnitPass">🎉 盖本单元通关章</button>
+        <button type="button" class="btn-ctrl" id="btnGoNextUnit">推进下一单元 →</button>
+      </div>
+    </div>
+    <div class="grade-grid" id="gradeGrid"></div>
+  </section>
+</main>
+
+<!-- Modal 1: 10-Unit Interactive Mindmap -->
+<dialog class="app-modal" id="modalMindmap">
+  <div class="modal-head">
+    <h3 class="modal-title">🗺️ 沪教五四新教材五上英语 · 全册 10 单元词库脑图与笔记本短记</h3>
+    <button type="button" class="btn-tool" id="btnCloseMindmap">关闭 ✕</button>
+  </div>
+  <div class="modal-body">
+    <div style="background:var(--bg-card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px;">
+      <svg viewBox="0 0 880 180" style="width:100%; height:auto; display:block;" role="img" aria-label="五上英语10单元脉络图">
+        <rect x="330" y="64" width="220" height="52" rx="12" fill="#18588E"/>
+        <text x="440" y="87" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="bold">五上英语全册 165 词条</text>
+        <text x="440" y="106" text-anchor="middle" fill="#DCE9F5" font-size="14">课本词表132词 + 真卷高频16词</text>
+        <line x1="330" y1="90" x2="210" y2="42" stroke="#18588E" stroke-width="2"/>
+        <line x1="330" y1="90" x2="210" y2="138" stroke="#18588E" stroke-width="2"/>
+        <line x1="550" y1="90" x2="670" y2="42" stroke="#D94E28" stroke-width="2"/>
+        <line x1="550" y1="90" x2="670" y2="138" stroke="#1E6B52" stroke-width="2"/>
+        <rect x="24" y="16" width="200" height="52" rx="10" fill="#EDF3F8" stroke="#18588E"/>
+        <text x="124" y="39" text-anchor="middle" fill="#18588E" font-size="15" font-weight="bold">U1–U2 校园与传统游戏</text>
+        <text x="124" y="58" text-anchor="middle" fill="#4A524D" font-size="14">30词 · going to / 连字符词</text>
+        <rect x="24" y="112" width="200" height="52" rx="10" fill="#EDF3F8" stroke="#18588E"/>
+        <text x="124" y="135" text-anchor="middle" fill="#18588E" font-size="15" font-weight="bold">U3–U5 动植物与看医生</text>
+        <text x="124" y="154" text-anchor="middle" fill="#4A524D" font-size="14">49词 · 双写字母 / 医疗词汇</text>
+        <rect x="656" y="16" width="204" height="52" rx="10" fill="#FDF0EC" stroke="#D94E28"/>
+        <text x="758" y="39" text-anchor="middle" fill="#D94E28" font-size="15" font-weight="bold">U6–U8 挑战·科学家·发明</text>
+        <text x="758" y="58" text-anchor="middle" fill="#4A524D" font-size="14">50词 · 过去式 / 词性转换重灾区</text>
+        <rect x="656" y="112" width="204" height="52" rx="10" fill="#EAF4F0" stroke="#1E6B52"/>
+        <text x="758" y="135" text-anchor="middle" fill="#1E6B52" font-size="15" font-weight="bold">U9–U10 电脑安全与环保</text>
+        <text x="758" y="154" text-anchor="middle" fill="#4A524D" font-size="14">36词 · 副词 -ly / 环保动词短语</text>
+      </svg>
+    </div>
+    <p style="margin:0 0 8px; font-size:15px; color:var(--ink-sec); font-weight:600;">点任意单元卡片可直接切入该单元并开始全自动报默：</p>
+    <div class="mindmap-grid" id="mindmapGrid"></div>
+  </div>
+</dialog>
+
+<!-- Modal 2: 4-Element Physical Exam Paper Provenance Checklist (EVO-HOOK-17) -->
+<dialog class="app-modal" id="modalPapers">
+  <div class="modal-head">
+    <h3 class="modal-title">📂 真卷高频易错抽查单（原卷日期 · 卷名 · 题号 · 真实错因四要素）</h3>
+    <button type="button" class="btn-tool" id="btnClosePapers">关闭 ✕</button>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <span style="font-size:15px; font-weight:600; color:var(--ink-sec);">汇总近期 5 份实体练习卷与课本排查出的 16 项高频拼写与词形易错词：</span>
+      <button type="button" class="btn-primary-play" id="btnPlayAllExamTraps">🔥 一键连报全册16项真卷易错（报3遍）</button>
+    </div>
+    <div id="papersContainer"></div>
+  </div>
+</dialog>
+
+<!-- Modal 3: Printable A4 Dictation Sheet -->
+<dialog class="app-modal" id="modalPrint">
+  <div class="modal-head no-print">
+    <h3 class="modal-title">🖨️ A4 默写纸打印预览</h3>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn-tool" id="btnPrintBlank">模板A：编号空白四线三格</button>
+      <button type="button" class="btn-tool" id="btnPrintZh">模板B：看中文默英文自测单</button>
+      <button type="button" class="btn-tool" id="btnTriggerPrint" style="background:var(--brand); color:#fff; border-color:var(--brand);">🖨️ 立即打印 A4</button>
+      <button type="button" class="btn-tool" id="btnClosePrint">关闭 ✕</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="print-preview-sheet" id="printSheetBody"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="appToast" role="status" aria-live="polite"></div>
+
+
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../../../assets/v2-records.js" defer></script>
+</body>
+</html>
